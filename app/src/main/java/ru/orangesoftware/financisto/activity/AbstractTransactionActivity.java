@@ -12,7 +12,6 @@ import android.widget.*;
 import com.wdullaer.materialdatetimepicker.date.DatePickerDialog;
 import com.wdullaer.materialdatetimepicker.time.TimePickerDialog;
 
-import io.reactivex.disposables.CompositeDisposable;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.datetime.DateUtils;
 import ru.orangesoftware.financisto.db.DatabaseHelper.AccountColumns;
@@ -85,8 +84,6 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     protected DateFormat tf;
 
     protected Transaction transaction = new Transaction();
-
-    protected CompositeDisposable disposable = new CompositeDisposable();
 
     public AbstractTransactionActivity() {
     }
@@ -458,7 +455,6 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
     @Override
     protected void onDestroy() {
-        disposable.dispose();
         if (categorySelector != null) categorySelector.onDestroy();
         super.onDestroy();
     }
