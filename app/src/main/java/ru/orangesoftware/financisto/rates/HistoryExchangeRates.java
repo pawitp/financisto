@@ -8,8 +8,6 @@
 
 package ru.orangesoftware.financisto.rates;
 
-import gnu.trove.map.TLongObjectMap;
-import gnu.trove.map.hash.TLongObjectHashMap;
 import ru.orangesoftware.financisto.model.Currency;
 
 import java.util.*;
@@ -25,7 +23,7 @@ public class HistoryExchangeRates implements ExchangeRateProvider, ExchangeRates
 
     private static final ExchangeRate r = new ExchangeRate();
     
-    private final TLongObjectMap<TLongObjectMap<SortedSet<ExchangeRate>>> rates = new TLongObjectHashMap<TLongObjectMap<SortedSet<ExchangeRate>>>();
+    private final Map<Long, Map<Long, SortedSet<ExchangeRate>>> rates = new HashMap<>();
 
     @Override
     public void addRate(ExchangeRate r) {
@@ -59,26 +57,16 @@ public class HistoryExchangeRates implements ExchangeRateProvider, ExchangeRates
     }
 
     private SortedSet<ExchangeRate> getRates(long fromCurrencyId, long toCurrencyId) {
-        TLongObjectMap<SortedSet<ExchangeRate>> map = getMapFor(fromCurrencyId);
+        Map<Long, SortedSet<ExchangeRate>> map = getMapFor(fromCurrencyId);
         return getSetFor(map, toCurrencyId);
     }
 
-    private TLongObjectMap<SortedSet<ExchangeRate>> getMapFor(long fromCurrencyId) {
-        TLongObjectMap<SortedSet<ExchangeRate>> m = rates.get(fromCurrencyId);
-        if (m == null) {
-            m = new TLongObjectHashMap<SortedSet<ExchangeRate>>();
-            rates.put(fromCurrencyId, m);
-        }
-        return m;
+    private Map<Long, SortedSet<ExchangeRate>> getMapFor(long fromCurrencyId) {
+        return rates.computeIfAbsent(fromCurrencyId, k -> new HashMap<>());
     }
     
-    private SortedSet<ExchangeRate> getSetFor(TLongObjectMap<SortedSet<ExchangeRate>> rates, long date) {
-        SortedSet<ExchangeRate> s = rates.get(date);
-        if (s == null) {
-            s = new TreeSet<ExchangeRate>();
-            rates.put(date, s);
-        }
-        return s;
+    private SortedSet<ExchangeRate> getSetFor(Map<Long, SortedSet<ExchangeRate>> rates, long date) {
+        return rates.computeIfAbsent(date, k -> new TreeSet<>());
     }
 
 }

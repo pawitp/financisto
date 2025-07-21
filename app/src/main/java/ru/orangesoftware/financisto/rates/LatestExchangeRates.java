@@ -8,11 +8,11 @@
 
 package ru.orangesoftware.financisto.rates;
 
-import gnu.trove.map.TLongObjectMap;
-import gnu.trove.map.hash.TLongObjectHashMap;
 import ru.orangesoftware.financisto.model.Currency;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Created by IntelliJ IDEA.
@@ -21,20 +21,15 @@ import java.util.List;
  */
 public class LatestExchangeRates implements ExchangeRateProvider, ExchangeRatesCollection {
 
-    private final TLongObjectMap<TLongObjectMap<ExchangeRate>> rates = new TLongObjectHashMap<TLongObjectMap<ExchangeRate>>();
+    private final Map<Long, Map<Long, ExchangeRate>> rates = new HashMap<>();
 
     @Override
     public ExchangeRate getRate(Currency fromCurrency, Currency toCurrency) {
         if (fromCurrency.id == toCurrency.id) {
             return ExchangeRate.ONE;
         }
-        TLongObjectMap<ExchangeRate> rateMap = getMapFor(fromCurrency.id);
-        ExchangeRate rate = rateMap.get(toCurrency.id);
-        if (rate == null) {
-            rate = ExchangeRate.NA;
-            rateMap.put(toCurrency.id, rate);
-        }
-        return rate;
+        Map<Long, ExchangeRate> rateMap = getMapFor(fromCurrency.id);
+        return rateMap.computeIfAbsent(toCurrency.id, k -> ExchangeRate.NA);
     }
 
     @Override
@@ -49,17 +44,12 @@ public class LatestExchangeRates implements ExchangeRateProvider, ExchangeRatesC
 
     @Override
     public void addRate(ExchangeRate r) {
-        TLongObjectMap<ExchangeRate> rateMap = getMapFor(r.fromCurrencyId);
+        Map<Long, ExchangeRate> rateMap = getMapFor(r.fromCurrencyId);
         rateMap.put(r.toCurrencyId, r);
     }
 
-    private TLongObjectMap<ExchangeRate> getMapFor(long fromCurrencyId) {
-        TLongObjectMap<ExchangeRate> m = rates.get(fromCurrencyId);
-        if (m == null) {
-            m = new TLongObjectHashMap<ExchangeRate>();
-            rates.put(fromCurrencyId, m);
-        }
-        return m;
+    private Map<Long, ExchangeRate> getMapFor(long fromCurrencyId) {
+        return rates.computeIfAbsent(fromCurrencyId, k -> new HashMap<>());
     }
 
 }
