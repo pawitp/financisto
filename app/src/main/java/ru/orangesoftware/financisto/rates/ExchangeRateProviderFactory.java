@@ -21,12 +21,6 @@ import ru.orangesoftware.financisto.http.HttpClientWrapper;
  */
 public enum ExchangeRateProviderFactory {
 
-    webservicex(){
-        @Override
-        public ExchangeRateProvider createProvider(SharedPreferences sharedPreferences) {
-            return new WebserviceXConversionRateDownloader(createDefaultWrapper(), System.currentTimeMillis());
-        }
-    },
     openexchangerates(){
         @Override
         public ExchangeRateProvider createProvider(SharedPreferences sharedPreferences) {
