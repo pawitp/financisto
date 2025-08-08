@@ -92,6 +92,10 @@ public class BlotterOperations {
         db.duplicateTransactionAsTemplate(targetTransaction.id);
     }
 
+    public void unreconcileTransaction() {
+        db.updateTransactionStatus(targetTransaction.id, TransactionStatus.UR);
+    }
+
     public void reconcileTransaction() {
         db.updateTransactionStatus(targetTransaction.id, TransactionStatus.RC);
     }

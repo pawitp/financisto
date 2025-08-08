@@ -233,6 +233,7 @@ public class BlotterActivity extends AbstractListActivity {
         transactionActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_edit, R.string.edit));
         transactionActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_trash, R.string.delete));
         transactionActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_copy, R.string.duplicate));
+        transactionActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_tick, R.string.unreconcile));
         transactionActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_double_tick, R.string.reconcile));
         transactionActionGrid.setOnQuickActionClickListener(transactionActionListener);
     }
@@ -253,6 +254,9 @@ public class BlotterActivity extends AbstractListActivity {
                     duplicateTransaction(selectedId, 1);
                     break;
                 case 4:
+                    unreconcileTransaction(selectedId);
+                    break;
+                case 5:
                     reconcileTransaction(selectedId);
                     break;
             }
@@ -290,6 +294,11 @@ public class BlotterActivity extends AbstractListActivity {
         }
     };
 
+
+    private void unreconcileTransaction(long selectedId) {
+        new BlotterOperations(this, db, selectedId).unreconcileTransaction();
+        recreateCursor();
+    }
 
     private void reconcileTransaction(long selectedId) {
         new BlotterOperations(this, db, selectedId).reconcileTransaction();

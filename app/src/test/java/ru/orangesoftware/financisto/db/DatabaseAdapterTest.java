@@ -284,6 +284,24 @@ public class DatabaseAdapterTest extends AbstractDbTest {
         }
     }
 
+    @Test
+    public void should_unreconcile_single_transaction() {
+        // Create a single transaction with reconciled status
+        Transaction t = TransactionBuilder.withDb(db)
+                .account(a1)
+                .amount(100)
+                .withStatus(TransactionStatus.RC)
+                .create();
+        db.insertOrUpdate(t);
+
+        // Act: set to unreconciled
+        db.updateTransactionStatus(t.id, TransactionStatus.UR);
+
+        // Assert
+        Transaction updated = db.getTransaction(t.id);
+        assertEquals(TransactionStatus.UR, updated.status);
+    }
+
     private String fetchFirstPayee(String s) {
         try (Cursor c = db.getAllPayeesLike(s)) {
             if (c.moveToFirst()) {
