@@ -427,6 +427,13 @@ public class DatabaseAdapter extends MyEntityManager {
         Transaction t = getTransaction(id);
         t.status = status;
         updateTransaction(t);
+
+        if (t.splits != null) {
+            for (Transaction split : t.splits) {
+                split.status = status;
+                updateTransaction(split);
+            }
+        }
     }
 
     public void deleteTransaction(long id) {
@@ -1756,4 +1763,3 @@ public class DatabaseAdapter extends MyEntityManager {
                 new String[]{String.valueOf(account.id)});
     }
 }
-

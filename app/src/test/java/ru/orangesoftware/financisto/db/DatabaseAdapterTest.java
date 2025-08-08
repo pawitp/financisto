@@ -2,7 +2,6 @@ package ru.orangesoftware.financisto.db;
 
 import android.database.Cursor;
 
-import org.junit.Assert;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -19,6 +18,7 @@ import ru.orangesoftware.financisto.model.Payee;
 import ru.orangesoftware.financisto.model.Project;
 import ru.orangesoftware.financisto.model.RestoredTransaction;
 import ru.orangesoftware.financisto.model.Transaction;
+import ru.orangesoftware.financisto.model.TransactionStatus;
 import ru.orangesoftware.financisto.test.AccountBuilder;
 import ru.orangesoftware.financisto.test.CategoryBuilder;
 import ru.orangesoftware.financisto.test.CurrencyBuilder;
@@ -258,6 +258,30 @@ public class DatabaseAdapterTest extends AbstractDbTest {
         final List<Long> res = db.findAccountsByNumber("5431");
         assertEquals(1, res.size());
         assertEquals((Long) account.id, res.get(0));
+    }
+
+    @Test
+    public void should_reconcile_parent_and_split_children() {
+        // Create a parent transaction with two splits
+        Transaction parent = TransactionBuilder.withDb(db)
+                .account(a1)
+                .amount(1000)
+                .withStatus(TransactionStatus.UR)
+                .withSplit(Category.noCategory(), 50)
+                .withSplit(Category.noCategory(), 950)
+                .create();
+        db.insertOrUpdate(parent);
+
+        // Act: update status on parent
+        db.updateTransactionStatus(parent.id, TransactionStatus.RC);
+
+        // Assert: parent and children are reconciled
+        Transaction updatedParent = db.getTransaction(parent.id);
+        assertEquals(TransactionStatus.RC, updatedParent.status);
+        assertEquals(2, updatedParent.splits.size());
+        for (Transaction s : updatedParent.splits) {
+            assertEquals(TransactionStatus.RC, s.status);
+        }
     }
 
     private String fetchFirstPayee(String s) {
