@@ -12,15 +12,14 @@ import android.content.Context;
 import android.util.Log;
 
 import androidx.work.Constraints;
-import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.ExistingWorkPolicy;
 import androidx.work.NetworkType;
-import androidx.work.PeriodicWorkRequest;
+import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.concurrent.TimeUnit;
 
 import ru.orangesoftware.financisto.utils.MyPreferences;
 
@@ -53,15 +52,15 @@ public class DailyAutoBackupScheduler {
                 .setRequiresBatteryNotLow(true)
                 .build();
 
-        PeriodicWorkRequest backupWorkRequest =
-                new PeriodicWorkRequest.Builder(AutoBackupWorker.class, 24, TimeUnit.HOURS)
+        OneTimeWorkRequest backupWorkRequest =
+                new OneTimeWorkRequest.Builder(AutoBackupWorker.class)
                 .setConstraints(constraints)
                 .setInitialDelay(initialDelay)
                 .build();
 
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+        WorkManager.getInstance(context).enqueueUniqueWork(
                 AUTO_BACKUP_WORK_NAME,
-                ExistingPeriodicWorkPolicy.UPDATE,
+                ExistingWorkPolicy.REPLACE,
                 backupWorkRequest
         );
 

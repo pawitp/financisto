@@ -43,6 +43,7 @@ public class AutoBackupWorker extends Worker {
             Log.i(TAG, "Auto-backup completed in " + (System.currentTimeMillis() - t0) + "ms");
 
             MyPreferences.notifyAutobackupSucceeded(getApplicationContext());
+            DailyAutoBackupScheduler.scheduleNextAutoBackup(getApplicationContext());
             return Result.success();
         } catch (Exception e) {
             Log.e(TAG, "Auto-backup failed", e);
