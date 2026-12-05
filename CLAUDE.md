@@ -57,9 +57,8 @@ Financisto is an Android personal finance tracker written in Java using traditio
 - Multi-currency support with exchange rates
 - Split transactions and transfers
 - Budgeting with period tracking
-- QIF/CSV import/export
-- Cloud backup (Dropbox, Google Drive)
-- SMS transaction parsing
+- CSV export
+- Cloud backup (Dropbox)
 - Recurring transactions
 
 ## Important Files
@@ -102,5 +101,5 @@ Key entities in `model/` package:
 
 ### Legacy Considerations
 - Uses deprecated `TabActivity` pattern
-- Migrating from API level 28 to API level 34
-- Uses older Android support libraries (some migration to AndroidX started)
+- Minimum Android API level 33, target API level 34
+- Uses AndroidX libraries

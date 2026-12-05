@@ -19,8 +19,6 @@ import ru.orangesoftware.financisto.export.Export;
 import ru.orangesoftware.financisto.utils.Utils;
 
 import java.io.*;
-import java.nio.MappedByteBuffer;
-import java.nio.channels.FileChannel;
 
 import static ru.orangesoftware.financisto.backup.Backup.*;
 import static ru.orangesoftware.financisto.db.DatabaseHelper.ACCOUNT_TABLE;
@@ -58,23 +56,6 @@ public class DatabaseExport extends Export {
         bw.write(String.valueOf(db.getVersion()));
         bw.write("\n");
         bw.write("#START\n");
-    }
-
-    public static void copy(File source, File dest) throws IOException {
-        FileChannel in = null, out = null;
-        try {
-            in = new FileInputStream(source).getChannel();
-            out = new FileOutputStream(dest).getChannel();
-
-            long size = in.size();
-            MappedByteBuffer buf = in.map(FileChannel.MapMode.READ_ONLY, 0, size);
-
-            out.write(buf);
-
-        } finally {
-            if (in != null) in.close();
-            if (out != null) out.close();
-        }
     }
 
     @Override
