@@ -11,8 +11,10 @@ package ru.orangesoftware.financisto.backup;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 
-import org.apache.commons.io.FileUtils;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+import org.robolectric.annotation.Config;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -20,6 +22,8 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.List;
 import java.util.Map;
 import java.util.zip.GZIPInputStream;
@@ -35,13 +39,19 @@ import ru.orangesoftware.financisto.utils.Utils;
 import static org.hamcrest.core.StringContains.containsString;
 import static org.junit.Assert.*;
 
+@Config(shadows = BackupDocumentsProvider.ResolverShadow.class)
 public class DatabaseBackupTest extends AbstractImportExportTest {
+
+    @Rule
+    public final TemporaryFolder backupFolder = new TemporaryFolder();
 
     Account a1;
     private Map<String, Category> categoriesMap;
 
+    @Override
     public void setUp() throws Exception {
         super.setUp();
+        BackupDocumentsProvider.install(getContext(), backupFolder.getRoot());
         a1 = createFirstAccount();
         categoriesMap = CategoryBuilder.createDefaultHierarchy(db);
         TransactionBuilder.withDb(db).dateTime(DateTime.date(2011, 8, 3).at(22, 34, 55, 10))
@@ -104,13 +114,12 @@ public class DatabaseBackupTest extends AbstractImportExportTest {
     }
 
     private BufferedReader createFileReader(String fileName, boolean useGzip) throws IOException {
-        File backupPath = getContext().getCacheDir();
-        File file = new File(backupPath, fileName);
+        File file = new File(backupFolder.getRoot(), fileName);
         InputStream in = new FileInputStream(file);
         if (useGzip) {
             in = new GZIPInputStream(in);
         }
-        InputStreamReader r = new InputStreamReader(in);
+        InputStreamReader r = new InputStreamReader(in, StandardCharsets.UTF_8);
         return new BufferedReader(r);
     }
 
@@ -122,9 +131,8 @@ public class DatabaseBackupTest extends AbstractImportExportTest {
     }
 
     private String fileAsString(String backupFile) throws IOException {
-        File backupPath = context.getCacheDir();
-        File file = new File(backupPath, backupFile);
-        return FileUtils.readFileToString(file, "UTF-8");
+        byte[] bytes = Files.readAllBytes(backupFolder.getRoot().toPath().resolve(backupFile));
+        return new String(bytes, StandardCharsets.UTF_8);
     }
 
 }

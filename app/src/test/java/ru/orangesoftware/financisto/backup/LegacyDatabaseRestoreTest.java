@@ -8,13 +8,14 @@
 
 package ru.orangesoftware.financisto.backup;
 
-import android.content.Context;
-
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+import org.robolectric.annotation.Config;
 
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.List;
 
 import ru.orangesoftware.financisto.db.AbstractDbTest;
@@ -29,7 +30,11 @@ import ru.orangesoftware.financisto.utils.FileUtils;
 import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.*;
 
+@Config(shadows = BackupDocumentsProvider.ResolverShadow.class)
 public class LegacyDatabaseRestoreTest extends AbstractDbTest {
+
+    @Rule
+    public final TemporaryFolder backupFolder = new TemporaryFolder();
 
     @Test
     public void should_restore_database_from_legacy_financisto1_backup_file() throws Exception {
@@ -258,27 +263,10 @@ public class LegacyDatabaseRestoreTest extends AbstractDbTest {
     }
 
     private void restoreDatabase(String fileContent) throws IOException {
-        Context context = getContext();
-        String fileName = createBackupFile(fileContent);
-        try {
-            DatabaseImport databaseImport = DatabaseImport.createFromFileBackup(context, db, fileName);
-            databaseImport.importDatabase();
-        } finally {
-            deleteBackupFile(fileName);
-        }
-    }
-
-    private String createBackupFile(String fileContent) throws IOException {
-        String fileName = "backup_" + System.currentTimeMillis() + ".backup";
-        FileOutputStream out = new FileOutputStream(new File(getContext().getCacheDir(), fileName));
-        out.write(fileContent.getBytes());
-        out.flush();
-        out.close();
-        return fileName;
-    }
-
-    private void deleteBackupFile(String fileName) {
-        new File(getContext().getCacheDir(), fileName).delete();
+        BackupDocumentsProvider.install(getContext(), backupFolder.getRoot());
+        String fileName = "legacy.backup";
+        Files.write(backupFolder.getRoot().toPath().resolve(fileName), fileContent.getBytes(StandardCharsets.UTF_8));
+        DatabaseImport.createFromFileBackup(getContext(), db, fileName).importDatabase();
     }
 
 }
