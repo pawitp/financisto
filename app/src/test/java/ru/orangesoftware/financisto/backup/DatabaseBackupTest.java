@@ -17,6 +17,7 @@ import org.junit.rules.TemporaryFolder;
 import org.robolectric.annotation.Config;
 
 import java.io.BufferedReader;
+import java.io.EOFException;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -24,6 +25,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.zip.GZIPInputStream;
@@ -31,6 +34,7 @@ import java.util.zip.GZIPInputStream;
 import ru.orangesoftware.financisto.export.AbstractImportExportTest;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.Category;
+import ru.orangesoftware.financisto.model.TransactionInfo;
 import ru.orangesoftware.financisto.test.CategoryBuilder;
 import ru.orangesoftware.financisto.test.DateTime;
 import ru.orangesoftware.financisto.test.TransactionBuilder;
@@ -87,6 +91,36 @@ public class DatabaseBackupTest extends AbstractImportExportTest {
         assertHeader(fileName, true);
         restoreDatabase(fileName);
         assertAccounts();
+    }
+
+    @Test
+    public void should_keep_existing_data_when_backup_is_missing_end_marker() throws Exception {
+        String fileName = "truncated.backup";
+        Path file = backupFolder.getRoot().toPath().resolve(fileName);
+        Files.write(file, "PACKAGE:ru.orangesoftware.financisto\n#START\n".getBytes(StandardCharsets.UTF_8));
+
+        assertThrows(EOFException.class, () -> restoreDatabase(fileName));
+        assertExistingTransaction();
+    }
+
+    @Test
+    public void should_keep_existing_data_when_gzip_trailer_is_truncated() throws Exception {
+        String fileName = backupDatabase(true);
+        Path file = backupFolder.getRoot().toPath().resolve(fileName);
+        byte[] compressedBackup = Files.readAllBytes(file);
+        Files.write(file, Arrays.copyOf(compressedBackup, compressedBackup.length - 1));
+        Account newAccount = createSecondAccount();
+
+        assertThrows(IOException.class, () -> restoreDatabase(fileName));
+        assertNotNull(db.getAccount(newAccount.id));
+        assertExistingTransaction();
+    }
+
+    private void assertExistingTransaction() {
+        assertEquals("My Cash Account", db.getAccount(a1.id).title);
+        List<TransactionInfo> transactions = db.getTransactionsForAccount(a1.id);
+        assertEquals(1, transactions.size());
+        assertEquals(-123456, transactions.get(0).fromAmount);
     }
 
     private String backupDatabase(boolean useGzip) throws Exception {

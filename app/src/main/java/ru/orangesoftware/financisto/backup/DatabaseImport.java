@@ -19,6 +19,7 @@ import androidx.documentfile.provider.DocumentFile;
 import com.dropbox.core.util.IOUtil;
 
 import java.io.BufferedReader;
+import java.io.EOFException;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -106,6 +107,18 @@ public class DatabaseImport extends FullDatabaseImport {
         String tableName = null;
         long rowNum = 0;
         while ((line = br.readLine()) != null) {
+            if ("#END".equals(line)) {
+                if (insideEntity) {
+                    throw new IOException("Backup ends with an incomplete record");
+                }
+                // Read through EOF so gzip verifies its trailer before the restore commits.
+                while ((line = br.readLine()) != null) {
+                    if (!line.trim().isEmpty()) {
+                        throw new IOException("Unexpected data after the backup end marker");
+                    }
+                }
+                return;
+            }
             if (line.startsWith("$")) {
                 if ("$$".equals(line)) {
                     if (tableName != null && values.size() > 0) {
@@ -142,6 +155,7 @@ public class DatabaseImport extends FullDatabaseImport {
                 }
             }
         }
+        throw new EOFException("Backup is incomplete: missing #END marker");
     }
 
     private void runRestoreAlterscripts() throws IOException {
