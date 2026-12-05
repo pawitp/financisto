@@ -235,6 +235,7 @@ public class DatabaseAdapter extends MyEntityManager {
             if (multiplier > 1) {
                 transaction.fromAmount *= multiplier;
                 transaction.toAmount *= multiplier;
+                transaction.originalFromAmount *= multiplier;
             }
             long transactionId = insertTransaction(transaction);
             Map<Long, String> attributesMap = getAllAttributesForTransaction(id);
@@ -248,10 +249,11 @@ public class DatabaseAdapter extends MyEntityManager {
             if (attributes.size() > 0) {
                 insertAttributes(transactionId, attributes);
             }
-            List<Transaction> splits = getSplitsForTransaction(id);
+            List<Transaction> splits = getSplitsForReinsert(id, transaction.originalCurrencyId > 0);
             if (multiplier > 1) {
                 for (Transaction split : splits) {
                     split.fromAmount *= multiplier;
+                    split.toAmount *= multiplier;
                     split.remoteKey = null;
                 }
             }
@@ -287,19 +289,20 @@ public class DatabaseAdapter extends MyEntityManager {
         if (transaction.id == -1) {
             transactionId = insertTransaction(transaction);
         } else {
-            updateTransaction(transaction);
             transactionId = transaction.id;
+            // Delete old splits before updating the parent: a transfer split has a running balance row
+            // with the parent's datetime in its target account, which must not be taken into account
+            // when the parent is moved to that account.
+            deleteSplitsForParentTransaction(transactionId);
+            updateTransaction(transaction);
             db().delete(TRANSACTION_ATTRIBUTE_TABLE, TransactionAttributeColumns.TRANSACTION_ID + "=?",
                     new String[]{String.valueOf(transactionId)});
-            deleteSplitsForParentTransaction(transactionId);
         }
         if (attributes != null) {
             insertAttributes(transactionId, attributes);
         }
         transaction.id = transactionId;
         insertSplits(transaction);
-        updateAccountLastTransactionDate(transaction.fromAccountId);
-        updateAccountLastTransactionDate(transaction.toAccountId);
         return transactionId;
     }
 
@@ -350,6 +353,21 @@ public class DatabaseAdapter extends MyEntityManager {
                 insertAttributes(splitId, split.categoryAttributes);
             }
         }
+    }
+
+    /**
+     * Loads splits so that they can be passed to {@link #insertSplits(Transaction)} again:
+     * insertSplits expects split amounts in the original currency (as TransactionActivity provides them)
+     * and converts them to the account currency itself, but only if the parent has an original currency.
+     */
+    private List<Transaction> getSplitsForReinsert(long parentId, boolean parentHasOriginalCurrency) {
+        List<Transaction> splits = getSplitsForTransaction(parentId);
+        if (parentHasOriginalCurrency) {
+            for (Transaction split : splits) {
+                split.fromAmount = split.originalFromAmount;
+            }
+        }
+        return splits;
     }
 
     private void updateSplitOriginalAmount(Transaction parent, Transaction split) {
@@ -417,23 +435,19 @@ public class DatabaseAdapter extends MyEntityManager {
         t.updatedOn = System.currentTimeMillis();
         db().update(TRANSACTION_TABLE, t.toValues(), TransactionColumns._id + "=?",
                 new String[]{String.valueOf(t.id)});
-        if (oldT != null) {
-            updateAccountLastTransactionDate(oldT.fromAccountId);
-            updateAccountLastTransactionDate(oldT.toAccountId);
-        }
     }
 
+    /**
+     * Changes the status of a transaction and its splits. The status does not affect balances,
+     * so this must not go through updateTransaction (which would e.g. create running balance rows
+     * for split children).
+     */
     public void updateTransactionStatus(long id, TransactionStatus status) {
-        Transaction t = getTransaction(id);
-        t.status = status;
-        updateTransaction(t);
-
-        if (t.splits != null) {
-            for (Transaction split : t.splits) {
-                split.status = status;
-                updateTransaction(split);
-            }
-        }
+        ContentValues values = new ContentValues();
+        values.put(TransactionColumns.status.name(), status.name());
+        String sid = String.valueOf(id);
+        db().update(TRANSACTION_TABLE, values,
+                TransactionColumns._id + "=? OR " + TransactionColumns.parent_id + "=?", new String[]{sid, sid});
     }
 
     public void deleteTransaction(long id) {
@@ -452,8 +466,6 @@ public class DatabaseAdapter extends MyEntityManager {
         if (t.isNotTemplateLike()) {
             revertFromAccountBalance(t);
             revertToAccountBalance(t);
-            updateAccountLastTransactionDate(t.fromAccountId);
-            updateAccountLastTransactionDate(t.toAccountId);
             updateLocationCount(t.locationId, -1);
         }
         String[] sid = new String[]{String.valueOf(id)};
@@ -467,7 +479,8 @@ public class DatabaseAdapter extends MyEntityManager {
         List<Transaction> splits = getSplitsForTransaction(parentId);
         SQLiteDatabase db = db();
         for (Transaction split : splits) {
-            if (split.isTransfer()) {
+            // templates never affect balances (see insertTransaction), so there is nothing to revert
+            if (split.isTransfer() && split.isNotTemplateLike()) {
                 revertToAccountBalance(split);
             }
             db.delete(TRANSACTION_ATTRIBUTE_TABLE, TransactionAttributeColumns.TRANSACTION_ID + "=?",
@@ -525,6 +538,8 @@ public class DatabaseAdapter extends MyEntityManager {
         SQLiteDatabase db = db();
         db.execSQL(INSERT_RUNNING_BALANCE, new Object[]{accountId, transactionId, datetime, previousTransactionBalance + amount});
         db.execSQL(UPDATE_RUNNING_BALANCE, new Object[]{deltaAmount, accountId, datetime});
+        // last_transaction_date is derived from running_balance, keep it in sync on every change
+        updateAccountLastTransactionDate(accountId);
     }
 
     private void updateRunningBalance(Transaction oldTransaction, Transaction newTransaction) {
@@ -543,6 +558,7 @@ public class DatabaseAdapter extends MyEntityManager {
         SQLiteDatabase db = db();
         db.execSQL(DELETE_RUNNING_BALANCE, new Object[]{accountId, transactionId});
         db.execSQL(UPDATE_RUNNING_BALANCE, new Object[]{-amount, accountId, dateTime});
+        updateAccountLastTransactionDate(accountId);
     }
 
     private long fetchAccountBalanceAtTheTime(long accountId, long datetime) {
@@ -1199,41 +1215,6 @@ public class DatabaseAdapter extends MyEntityManager {
         }
         sb.append(")");
         return sb.toString();
-    }
-
-    private static final String UPDATE_LAST_RECURRENCE =
-            "UPDATE " + TRANSACTION_TABLE + " SET " + TransactionColumns.last_recurrence + "=? WHERE " + TransactionColumns._id + "=?";
-
-    public long[] storeMissedSchedules(List<RestoredTransaction> restored, long now) {
-        SQLiteDatabase db = db();
-        db.beginTransaction();
-        try {
-            int count = restored.size();
-            long[] restoredIds = new long[count];
-            HashMap<Long, Transaction> transactions = new HashMap<Long, Transaction>();
-            for (int i = 0; i < count; i++) {
-                RestoredTransaction rt = restored.get(i);
-                long transactionId = rt.transactionId;
-                Transaction t = transactions.get(transactionId);
-                if (t == null) {
-                    t = getTransaction(transactionId);
-                    transactions.put(transactionId, t);
-                }
-                t.id = -1;
-                t.dateTime = rt.dateTime.getTime();
-                t.status = TransactionStatus.UR;
-                t.isTemplate = 0;
-                restoredIds[i] = insertOrUpdate(t);
-                t.id = transactionId;
-            }
-            for (Transaction t : transactions.values()) {
-                db.execSQL(UPDATE_LAST_RECURRENCE, new Object[]{now, t.id});
-            }
-            db.setTransactionSuccessful();
-            return restoredIds;
-        } finally {
-            db.endTransaction();
-        }
     }
 
     /**

@@ -20,6 +20,7 @@ import ru.orangesoftware.financisto.db.DatabaseHelper.BlotterColumns;
 
 import javax.persistence.*;
 
+import java.util.Collection;
 import java.util.Date;
 import java.util.EnumMap;
 import java.util.List;
@@ -144,6 +145,21 @@ public class Transaction extends TransactionBase {
 
     public boolean isSplitParent() {
         return categoryId == Category.SPLIT_CATEGORY_ID;
+    }
+
+    /**
+     * Split children always take the parent's account, so a transfer split pointing to that account
+     * would become a transfer from an account to itself.
+     */
+    public static boolean hasTransferSplitToAccount(Collection<Transaction> splits, long accountId) {
+        if (splits != null) {
+            for (Transaction split : splits) {
+                if (split.isTransfer() && split.toAccountId == accountId) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public String getSystemAttribute(SystemAttribute sa) {

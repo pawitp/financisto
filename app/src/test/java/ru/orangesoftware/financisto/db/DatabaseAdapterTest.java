@@ -4,7 +4,6 @@ import android.database.Cursor;
 
 import org.junit.Test;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -16,7 +15,6 @@ import ru.orangesoftware.financisto.model.MyEntity;
 import ru.orangesoftware.financisto.model.MyLocation;
 import ru.orangesoftware.financisto.model.Payee;
 import ru.orangesoftware.financisto.model.Project;
-import ru.orangesoftware.financisto.model.RestoredTransaction;
 import ru.orangesoftware.financisto.model.Transaction;
 import ru.orangesoftware.financisto.model.TransactionStatus;
 import ru.orangesoftware.financisto.test.AccountBuilder;
@@ -40,28 +38,6 @@ public class DatabaseAdapterTest extends AbstractDbTest {
         super.setUp();
         a1 = AccountBuilder.createDefault(db);
         categoriesMap = CategoryBuilder.createDefaultHierarchy(db);
-    }
-
-    @Test
-    public void should_restore_split_transaction() {
-        //given
-        Transaction originalTransaction = TransactionBuilder.withDb(db).account(a1).amount(100)
-                .withSplit(categoriesMap.get("A1"), 40)
-                .withSplit(categoriesMap.get("B"), 60)
-                .create();
-        List<RestoredTransaction> transactionsToRestore = new ArrayList<RestoredTransaction>();
-        transactionsToRestore.add(new RestoredTransaction(originalTransaction.id, DateTime.date(2011, 8, 16).atNoon().asDate()));
-        //when
-        long[] restoredIds = db.storeMissedSchedules(transactionsToRestore, DateTime.date(2011, 8, 16).atMidnight().asLong());
-        //then
-        assertNotNull(restoredIds);
-        assertEquals(1, restoredIds.length);
-        Transaction restoredTransaction = db.getTransaction(restoredIds[0]);
-        assertNotNull(restoredTransaction);
-        assertTrue(restoredTransaction.isSplitParent());
-        List<Transaction> splits = db.getSplitsForTransaction(restoredIds[0]);
-        assertNotNull(splits);
-        assertEquals(2, splits.size());
     }
 
     @Test

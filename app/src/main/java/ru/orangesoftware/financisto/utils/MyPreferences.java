@@ -396,7 +396,9 @@ public class MyPreferences {
     }
 
     public static boolean shouldRebuildRunningBalance(Context context) {
-        return getOneTimeFlag(context, "should_rebuild_running_balance");
+        // bump the suffix to force one more rebuild after fixing a bug which corrupted running balances
+        // (2: reconciling a split transaction added running balance rows for its splits)
+        return getOneTimeFlag(context, "should_rebuild_running_balance_2");
     }
 
     public static boolean shouldUpdateHomeCurrency(Context context) {

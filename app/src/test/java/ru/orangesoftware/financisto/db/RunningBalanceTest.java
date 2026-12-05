@@ -2,12 +2,14 @@ package ru.orangesoftware.financisto.db;
 
 import org.junit.Test;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.Category;
 import ru.orangesoftware.financisto.model.Transaction;
+import ru.orangesoftware.financisto.model.TransactionStatus;
 import ru.orangesoftware.financisto.test.AccountBuilder;
 import ru.orangesoftware.financisto.test.CategoryBuilder;
 import ru.orangesoftware.financisto.test.DateTime;
@@ -691,6 +693,145 @@ public class RunningBalanceTest extends AbstractDbTest {
         assertAccountBalanceForTransaction(t21, a2, 500);
         assertAccountBalanceForTransaction(transfer, a2, 300);
         assertFinalBalanceForAccount(a2, 300);
+    }
+
+    @Test
+    public void should_not_change_running_balance_when_updating_status_of_split_transaction() {
+        Transaction t1 = TransactionBuilder.withDb(db).account(a1).amount(-100).dateTime(DateTime.date(2024, 1, 1).atNoon()).create();
+        Transaction t2 = TransactionBuilder.withDb(db).account(a1).amount(-1000).dateTime(DateTime.date(2024, 1, 2).atNoon())
+                .withSplit(categoriesMap.get("A"), -600)
+                .withSplit(categoriesMap.get("B"), -400)
+                .create();
+        Transaction t3 = TransactionBuilder.withDb(db).account(a1).amount(50).dateTime(DateTime.date(2024, 1, 3).atNoon()).create();
+
+        db.updateTransactionStatus(t2.id, TransactionStatus.RC);
+        assertRunningBalanceForSplitTransaction(t1, t2, t3);
+        for (Transaction split : db.getSplitsForTransaction(t2.id)) {
+            assertEquals(TransactionStatus.RC, split.status);
+        }
+
+        db.updateTransactionStatus(t2.id, TransactionStatus.UR);
+        assertRunningBalanceForSplitTransaction(t1, t2, t3);
+        for (Transaction split : db.getSplitsForTransaction(t2.id)) {
+            assertEquals(TransactionStatus.UR, split.status);
+        }
+    }
+
+    private void assertRunningBalanceForSplitTransaction(Transaction t1, Transaction t2, Transaction t3) {
+        assertRunningBalanceRowsCount(a1, 3);
+        assertAccountBalanceForTransaction(t1, a1, -100);
+        assertAccountBalanceForTransaction(t2, a1, -1100);
+        assertAccountBalanceForTransaction(t3, a1, -1050);
+        assertFinalBalanceForAccount(a1, -1050);
+        assertAccountTotal(a1, -1050);
+    }
+
+    @Test
+    public void should_not_change_running_balance_when_updating_status_of_split_transaction_with_transfer() {
+        Transaction t = TransactionBuilder.withDb(db).account(a1).amount(-1000).dateTime(DateTime.date(2024, 1, 2).atNoon())
+                .withSplit(categoriesMap.get("A"), -600)
+                .withTransferSplit(a2, -400, 400)
+                .create();
+        Transaction transferSplit = null;
+        for (Transaction split : db.getSplitsForTransaction(t.id)) {
+            if (split.isTransfer()) transferSplit = split;
+        }
+
+        db.updateTransactionStatus(t.id, TransactionStatus.RC);
+
+        assertRunningBalanceRowsCount(a1, 1);
+        assertAccountBalanceForTransaction(t, a1, -1000);
+        assertFinalBalanceForAccount(a1, -1000);
+        assertAccountTotal(a1, -1000);
+        assertRunningBalanceRowsCount(a2, 1);
+        assertAccountBalanceForTransaction(transferSplit, a2, 400);
+        assertFinalBalanceForAccount(a2, 400);
+        assertAccountTotal(a2, 400);
+    }
+
+    @Test
+    public void should_not_change_balances_when_updating_template_with_transfer_split() {
+        Transaction t = TransactionBuilder.withDb(db).account(a2).amount(500).create();
+        Transaction template = TransactionBuilder.withDb(db).account(a1).amount(-1000).makeTemplate()
+                .withSplit(categoriesMap.get("A"), -600)
+                .withTransferSplit(a2, -400, 400)
+                .create();
+        assertAccountTotal(a2, 500);
+
+        template = db.getTransaction(template.id);
+        template.note = "edited";
+        db.insertOrUpdate(template);
+        assertAccountTotal(a1, 0);
+        assertAccountTotal(a2, 500);
+        assertFinalBalanceForAccount(a2, 500);
+
+        db.deleteTransaction(template.id);
+        assertAccountTotal(a1, 0);
+        assertAccountTotal(a2, 500);
+        assertAccountBalanceForTransaction(t, a2, 500);
+        assertFinalBalanceForAccount(a2, 500);
+    }
+
+    @Test
+    public void should_update_running_balance_when_moving_split_to_the_account_of_its_transfer_split() {
+        DateTime dt = DateTime.date(2024, 1, 2).atNoon();
+        Transaction t1 = TransactionBuilder.withDb(db).account(a2).amount(100).dateTime(DateTime.date(2024, 1, 1).atNoon()).create();
+        Transaction t = TransactionBuilder.withDb(db).account(a1).amount(-1000).dateTime(dt)
+                .withSplit(categoriesMap.get("A"), -600)
+                .withTransferSplit(a2, -400, 400)
+                .create();
+        Transaction t3 = TransactionBuilder.withDb(db).account(a2).amount(50).dateTime(DateTime.date(2024, 1, 3).atNoon()).create();
+        assertFinalBalanceForAccount(a2, 550);
+
+        // move the split to a2 and replace the transfer split, which would now be a transfer to itself
+        t = db.getTransaction(t.id);
+        t.fromAccountId = a2.id;
+        Transaction regular = t.splits.get(0);
+        Transaction replacement = new Transaction();
+        replacement.categoryId = categoriesMap.get("B").id;
+        replacement.fromAmount = -400;
+        t.splits = Arrays.asList(regular, replacement);
+        db.insertOrUpdate(t);
+
+        assertAccountTotal(a1, 0);
+        assertFinalBalanceForAccount(a1, 0);
+        assertAccountBalanceForTransaction(t1, a2, 100);
+        assertAccountBalanceForTransaction(t, a2, -900);
+        assertAccountBalanceForTransaction(t3, a2, -850);
+        assertFinalBalanceForAccount(a2, -850);
+        assertAccountTotal(a2, -850);
+    }
+
+    @Test
+    public void should_update_last_transaction_date_of_transfer_split_account() {
+        TransactionBuilder.withDb(db).account(a2).amount(100).dateTime(DateTime.date(2024, 1, 1).atNoon()).create();
+        Transaction t = TransactionBuilder.withDb(db).account(a1).amount(-1000).dateTime(DateTime.date(2024, 1, 5).atNoon())
+                .withSplit(categoriesMap.get("A"), -600)
+                .withTransferSplit(a2, -400, 400)
+                .create();
+        assertLastTransactionDate(a2, DateTime.date(2024, 1, 5).atNoon());
+
+        t = db.getTransaction(t.id);
+        t.dateTime = DateTime.date(2024, 1, 7).atNoon().asLong();
+        db.insertOrUpdate(t);
+        assertLastTransactionDate(a2, DateTime.date(2024, 1, 7).atNoon());
+
+        db.deleteTransaction(t.id);
+        assertLastTransactionDate(a2, DateTime.date(2024, 1, 1).atNoon());
+    }
+
+    @Test
+    public void should_update_last_transaction_date_when_duplicating() {
+        Transaction t = TransactionBuilder.withDb(db).account(a1).amount(-100).dateTime(DateTime.date(2024, 1, 1).atNoon()).create();
+        long newId = db.duplicateTransaction(t.id);
+        Transaction duplicate = db.getTransaction(newId);
+        assertLastTransactionDate(a1, DateTime.fromTimestamp(duplicate.dateTime));
+    }
+
+    private void assertRunningBalanceRowsCount(Account a, long expectedCount) {
+        long count = DatabaseUtils.rawFetchLongValue(db, "select count(*) from running_balance where account_id=?",
+                new String[]{String.valueOf(a.id)});
+        assertEquals("Running balance rows for account " + a.id, expectedCount, count);
     }
 
     @Test

@@ -267,7 +267,7 @@ public class TransactionActivity extends AbstractTransactionActivity {
 
     @Override
     protected boolean onOKClicked() {
-        if (checkSelectedAccount() && checkUnsplitAmount() && checkSelectedEntities()) {
+        if (checkSelectedAccount() && checkUnsplitAmount() && checkTransferSplits() && checkSelectedEntities()) {
             updateTransactionFromUI();
             return true;
         }
@@ -276,6 +276,15 @@ public class TransactionActivity extends AbstractTransactionActivity {
 
     private boolean checkSelectedAccount() {
         return checkSelectedId(getSelectedAccountId(), R.string.select_account);
+    }
+
+    private boolean checkTransferSplits() {
+        if (categorySelector.isSplitCategorySelected()
+                && Transaction.hasTransferSplitToAccount(viewToSplitMap.values(), getSelectedAccountId())) {
+            Toast.makeText(this, R.string.select_to_account_differ_from_to_account, Toast.LENGTH_LONG).show();
+            return false;
+        }
+        return true;
     }
 
     private boolean checkUnsplitAmount() {
@@ -314,7 +323,8 @@ public class TransactionActivity extends AbstractTransactionActivity {
         List<Transaction> splits = db.getSplitsForTransaction(transaction.id);
         for (Transaction split : splits) {
             split.categoryAttributes = db.getAllAttributesForTransaction(split.id);
-            if (split.originalCurrencyId > 0) {
+            // split amounts are converted to the account currency only if the parent has an original currency
+            if (transaction.originalCurrencyId > 0) {
                 split.fromAmount = split.originalFromAmount;
             }
             addOrEditSplit(split);
@@ -397,6 +407,7 @@ public class TransactionActivity extends AbstractTransactionActivity {
         }
         Transaction split = viewToSplitMap.get(v);
         if (split != null) {
+            split.fromAccountId = getSelectedAccountId();
             split.unsplitAmount = split.fromAmount + calculateUnsplitAmount();
             editSplit(split, split.toAccountId > 0 ? SplitTransferActivity.class : SplitTransactionActivity.class);
         }

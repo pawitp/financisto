@@ -236,10 +236,99 @@ public class TransactionTest extends AbstractDbTest {
         assertSplit(splits.get(1), t.originalCurrencyId, 40, 48);
     }
 
+    @Test
+    public void should_duplicate_splits_with_original_currency() {
+        Transaction t = TransactionBuilder.withDb(db).account(a1).category(CategoryBuilder.split(db))
+                .amount(120).originalAmount(a2.currency, 100)
+                .withSplit(categories.get("A1"), 60)
+                .withSplit(categories.get("A2"), 40)
+                .create();
+        long newId = db.duplicateTransaction(t.id);
+        List<Transaction> splits = db.getSplitsForTransaction(newId);
+        assertEquals(2, splits.size());
+        assertSplit(splits.get(0), t.originalCurrencyId, 60, 72);
+        assertSplit(splits.get(1), t.originalCurrencyId, 40, 48);
+    }
+
+    @Test
+    public void should_duplicate_splits_with_currency_when_parent_has_no_original_currency() {
+        // TransactionActivity copies the selected currency into new splits, so splits can have a currency
+        // while the parent has none (account currency selected, or the original currency changed back)
+        Transaction t = new Transaction();
+        t.fromAccountId = a1.id;
+        t.fromAmount = -150;
+        t.categoryId = Category.SPLIT_CATEGORY_ID;
+        Transaction s1 = new Transaction();
+        s1.categoryId = categories.get("A1").id;
+        s1.fromAmount = -100;
+        s1.originalCurrencyId = a1.currency.id;
+        Transaction s2 = new Transaction();
+        s2.categoryId = categories.get("A2").id;
+        s2.fromAmount = -50;
+        s2.originalCurrencyId = a2.currency.id;
+        t.splits = Arrays.asList(s1, s2);
+        db.insertOrUpdate(t);
+
+        long newId = db.duplicateTransaction(t.id);
+
+        List<Transaction> splits = db.getSplitsForTransaction(newId);
+        assertEquals(2, splits.size());
+        assertEquals(-100, splits.get(0).fromAmount);
+        assertEquals(-50, splits.get(1).fromAmount);
+    }
+
+    @Test
+    public void should_duplicate_splits_with_original_currency_with_multiplier() {
+        Transaction t = TransactionBuilder.withDb(db).account(a1).category(CategoryBuilder.split(db))
+                .amount(120).originalAmount(a2.currency, 100)
+                .withSplit(categories.get("A1"), 60)
+                .withSplit(categories.get("A2"), 40)
+                .create();
+        long newId = db.duplicateTransactionWithMultiplier(t.id, 2);
+        Transaction duplicate = db.getTransaction(newId);
+        assertEquals(240, duplicate.fromAmount);
+        assertEquals(200, duplicate.originalFromAmount);
+        List<Transaction> splits = db.getSplitsForTransaction(newId);
+        assertEquals(2, splits.size());
+        assertSplit(splits.get(0), t.originalCurrencyId, 120, 144);
+        assertSplit(splits.get(1), t.originalCurrencyId, 80, 96);
+    }
+
+    @Test
+    public void should_duplicate_transfer_splits_with_multiplier() {
+        Transaction t = TransactionBuilder.withDb(db).account(a1).amount(-150).category(CategoryBuilder.split(db))
+                .withSplit(categories.get("A1"), -100)
+                .withTransferSplit(a2, -50, 40)
+                .create();
+        long newId = db.duplicateTransactionWithMultiplier(t.id, 3);
+        List<Transaction> splits = db.getSplitsForTransaction(newId);
+        assertEquals(2, splits.size());
+        Transaction transfer = splits.get(1);
+        assertEquals(a2.id, transfer.toAccountId);
+        assertEquals(-150, transfer.fromAmount);
+        assertEquals(120, transfer.toAmount);
+        assertAccountTotal(a2, 40 + 120);
+    }
+
     private void assertSplit(Transaction split, long originalCurrencyId, long originalAmount, long accountAmount) {
         assertEquals(originalCurrencyId, split.originalCurrencyId);
         assertEquals(originalAmount, split.originalFromAmount);
         assertEquals(accountAmount, split.fromAmount);
+    }
+
+    @Test
+    public void should_detect_transfer_split_to_given_account() {
+        Transaction regular = new Transaction();
+        regular.fromAmount = -100;
+        Transaction transfer = new Transaction();
+        transfer.toAccountId = a2.id;
+        transfer.fromAmount = -100;
+        transfer.toAmount = 100;
+
+        assertFalse(Transaction.hasTransferSplitToAccount(null, a2.id));
+        assertFalse(Transaction.hasTransferSplitToAccount(Arrays.asList(regular), a2.id));
+        assertFalse(Transaction.hasTransferSplitToAccount(Arrays.asList(regular, transfer), a1.id));
+        assertTrue(Transaction.hasTransferSplitToAccount(Arrays.asList(regular, transfer), a2.id));
     }
 
 }
