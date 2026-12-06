@@ -11,7 +11,6 @@ package ru.orangesoftware.financisto.activity;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.webkit.WebView;
 
@@ -43,7 +42,7 @@ public class AboutActivity extends BaseActivity {
             tabs.addTab(tabs.newTab().setText(titleId).setIcon(R.drawable.ic_tab_about));
         }
         webView = findViewById(R.id.web_view);
-        webView.setBackgroundColor(Color.BLACK);
+        webView.setBackgroundColor(getColor(R.color.ui_background));
 
         tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override

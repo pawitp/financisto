@@ -11,7 +11,7 @@
 package ru.orangesoftware.financisto.dialog;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
@@ -44,7 +44,7 @@ public class WebViewDialog {
 	private static void showHTMDialog(Context context, String fileName, int dialogTitleResId) {
 		WebView webView = new WebView(context);
 		webView.loadUrl("file:///android_asset/"+fileName);
-		new AlertDialog.Builder(context)
+		new MaterialAlertDialogBuilder(context)
 			.setView(webView)
 			.setTitle(dialogTitleResId)
 			.setPositiveButton(R.string.ok, null)

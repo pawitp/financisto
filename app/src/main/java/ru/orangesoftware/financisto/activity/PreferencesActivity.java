@@ -19,6 +19,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
@@ -92,6 +93,10 @@ public class PreferencesActivity extends AppCompatActivity
 
         private void setupRootPreferences() {
             dropbox = new Dropbox(requireActivity());
+            requirePreference("ui_theme").setOnPreferenceChangeListener((preference, newValue) -> {
+                AppCompatDelegate.setDefaultNightMode(MyPreferences.nightMode((String) newValue));
+                return true;
+            });
             ListPreference uiLanguage = requirePreference("ui_language");
             uiLanguage.setValue(MyPreferences.getUiLanguage(requireContext()));
             uiLanguage.setOnPreferenceChangeListener((preference, newValue) -> {

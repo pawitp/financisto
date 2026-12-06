@@ -10,7 +10,7 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
@@ -113,7 +113,7 @@ public class CategoryListFragment extends AbstractListFragment {
     @Override
     protected void deleteItem(View v, int position, final long id) {
         Category c = (Category) getListAdapter().getItem(position);
-        new AlertDialog.Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(c.getTitle())
                 .setIcon(android.R.drawable.ic_dialog_alert)
                 .setMessage(R.string.delete_category_dialog)
@@ -157,7 +157,7 @@ public class CategoryListFragment extends AbstractListFragment {
         }
         final ListAdapter a = new CategoryPositionListAdapter(actions);
         final CategoryTree<Category> tree = categories;
-        new AlertDialog.Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(c.getTitle())
                 .setAdapter(a, (dialog, which) -> {
                     PositionAction action = actions.get(which);

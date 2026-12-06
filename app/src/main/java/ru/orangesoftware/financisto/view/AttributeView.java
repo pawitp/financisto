@@ -10,7 +10,7 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.view;
 
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.Context;
 import android.text.InputType;
 import android.view.LayoutInflater;
@@ -139,7 +139,7 @@ class ListAttributeView extends AttributeView {
     @Override
     public void onClick(final View view) {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(context, android.R.layout.select_dialog_singlechoice, items);
-        new AlertDialog.Builder(context)
+        new MaterialAlertDialogBuilder(context)
                 .setSingleChoiceItems(adapter, selectedIndex, (dialog, which) -> {
                     dialog.dismiss();
                     selectedIndex = which;

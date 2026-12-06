@@ -17,7 +17,7 @@ import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.adapter.AttributeListAdapter;
 import ru.orangesoftware.financisto.db.DatabaseHelper.AttributeColumns;
 import ru.orangesoftware.financisto.utils.MenuItemInfo;
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
@@ -67,7 +67,7 @@ public class AttributeListFragment extends AbstractListFragment {
 
 	@Override
 	protected void deleteItem(View v, int position, final long id) {
-		new AlertDialog.Builder(requireContext())
+		new MaterialAlertDialogBuilder(requireContext())
 			.setTitle(R.string.delete)
 			.setIcon(android.R.drawable.ic_dialog_alert)
 			.setMessage(R.string.attribute_delete_alert)			

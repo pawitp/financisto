@@ -10,7 +10,7 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
@@ -112,7 +112,7 @@ public class CurrencyListFragment extends AbstractListFragment {
         if (db.deleteCurrency(id) == 1) {
             recreateCursor();
         } else {
-            new AlertDialog.Builder(requireContext())
+            new MaterialAlertDialogBuilder(requireContext())
                     .setTitle(R.string.delete)
                     .setIcon(android.R.drawable.ic_dialog_alert)
                     .setMessage(R.string.currency_delete_alert)

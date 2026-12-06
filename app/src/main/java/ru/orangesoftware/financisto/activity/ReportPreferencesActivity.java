@@ -12,7 +12,7 @@ package ru.orangesoftware.financisto.activity;
  *     Rodrigo Sousa
  *******************************************************************************/
 
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -70,7 +70,7 @@ public class ReportPreferencesActivity extends AppCompatActivity {
 				currencies[i++] = c.title;
 			}
 			int[] selected = {selectedIndex};
-			new AlertDialog.Builder(requireContext())
+			new MaterialAlertDialogBuilder(requireContext())
 					.setTitle(R.string.report_reference_currency)
 					.setSingleChoiceItems(currencies, selectedIndex, (dialog, which) -> selected[0] = which)
 					.setPositiveButton(R.string.ok, (dialog, which) -> {

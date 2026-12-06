@@ -11,7 +11,7 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import ru.orangesoftware.financisto.dialog.BusyDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -98,7 +98,7 @@ public class MenuListFragment extends BaseListFragment {
         final String[] backupFiles = event.files;
         if (backupFiles != null) {
             final String[] selectedDropboxFile = new String[1];
-            new AlertDialog.Builder(requireContext())
+            new MaterialAlertDialogBuilder(requireContext())
                     .setTitle(R.string.restore_database_online_dropbox)
                     .setPositiveButton(R.string.restore, (dialog, which) -> {
                         if (selectedDropboxFile[0] != null) {

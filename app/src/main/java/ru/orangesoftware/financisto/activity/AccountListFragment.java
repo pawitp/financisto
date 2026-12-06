@@ -12,7 +12,7 @@ package ru.orangesoftware.financisto.activity;
 
 import androidx.annotation.NonNull;
 
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
@@ -228,7 +228,7 @@ public class AccountListFragment extends AbstractListFragment {
 
     @Override
     protected void deleteItem(View v, int position, final long id) {
-        new AlertDialog.Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
                 .setMessage(R.string.delete_account_confirm)
                 .setPositiveButton(R.string.yes, (arg0, arg1) -> {
                     db.deleteAccount(id);
@@ -303,7 +303,7 @@ public class AccountListFragment extends AbstractListFragment {
     private void closeOrOpenAccount() {
         Account a = db.getAccount(selectedId);
         if (a.isActive) {
-            new AlertDialog.Builder(requireContext())
+            new MaterialAlertDialogBuilder(requireContext())
                     .setMessage(R.string.close_account_confirm)
                     .setPositiveButton(R.string.yes, (arg0, arg1) -> flipAccountActive(a))
                     .setNegativeButton(R.string.no, null)
@@ -320,7 +320,7 @@ public class AccountListFragment extends AbstractListFragment {
     }
 
     private void deleteAccount() {
-        new AlertDialog.Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
                 .setMessage(R.string.delete_account_confirm)
                 .setPositiveButton(R.string.yes, (arg0, arg1) -> {
                     db.deleteAccount(selectedId);

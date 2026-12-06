@@ -10,32 +10,78 @@
 -->
 <resources>
 
-    <style name="AppTheme" parent="Theme.AppCompat">
-        <item name="colorPrimary">@color/ui_chrome</item>
-        <item name="colorPrimaryDark">@android:color/black</item>
+    <!-- Material 3; colours come from the light (values) and dark (values-night) palettes -->
+    <style name="AppTheme" parent="Theme.Material3.DayNight">
+        <item name="colorPrimary">@color/ui_accent</item>
+        <item name="colorOnPrimary">@color/ui_on_accent</item>
+        <item name="colorPrimaryContainer">@color/ui_button</item>
+        <item name="colorOnPrimaryContainer">@color/ui_text</item>
+        <item name="colorSecondary">@color/ui_accent</item>
+        <item name="colorOnSecondary">@color/ui_on_accent</item>
+        <item name="colorSecondaryContainer">@color/ui_button</item>
+        <item name="colorOnSecondaryContainer">@color/ui_text</item>
+        <item name="colorTertiary">@color/ui_accent</item>
+        <item name="colorOnTertiary">@color/ui_on_accent</item>
+        <item name="android:colorBackground">@color/ui_background</item>
+        <item name="colorOnBackground">@color/ui_text</item>
+        <item name="colorSurface">@color/ui_surface</item>
+        <item name="colorOnSurface">@color/ui_text</item>
+        <item name="colorSurfaceVariant">@color/ui_button</item>
+        <item name="colorOnSurfaceVariant">@color/ui_text_secondary</item>
+        <item name="colorSurfaceContainerLowest">@color/ui_surface</item>
+        <item name="colorSurfaceContainerLow">@color/ui_surface</item>
+        <item name="colorSurfaceContainer">@color/ui_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/ui_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/ui_surface</item>
+        <item name="colorOutline">@color/ui_stroke</item>
+        <item name="colorOutlineVariant">@color/ui_button</item>
         <item name="colorAccent">@color/ui_accent</item>
         <item name="colorControlActivated">@color/ui_accent</item>
-        <item name="android:colorAccent">@color/ui_accent</item>
-        <item name="android:windowBackground">@android:color/black</item>
-        <item name="android:colorBackground">@android:color/black</item>
-        <!-- platform AlertDialogs and popups -->
+        <item name="colorControlNormal">@color/ui_text_secondary</item>
+        <item name="android:windowBackground">@color/ui_background</item>
         <item name="android:colorBackgroundFloating">@color/ui_surface</item>
         <item name="android:textColorPrimary">@color/ui_text</item>
         <item name="android:textColorSecondary">@color/ui_text_secondary</item>
+        <item name="android:textColorHint">@color/ui_text_secondary</item>
+        <item name="actionBarStyle">@style/AppActionBar</item>
+        <item name="materialButtonStyle">@style/AppButton</item>
         <item name="buttonStyle">@style/AppButton</item>
+        <item name="alertDialogTheme">@style/AppTheme.AlertDialog</item>
+        <item name="materialAlertDialogTheme">@style/AppTheme.AlertDialog</item>
     </style>
 
-    <!-- flat rounded buttons; captions keep the case they are written in, as before AppCompat -->
-    <style name="AppButton" parent="Widget.AppCompat.Button">
-        <item name="textAllCaps">false</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:background">@drawable/ui_button_bg</item>
+    <style name="AppActionBar" parent="Widget.Material3.ActionBar.Solid">
+        <item name="background">@color/ui_chrome</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <style name="AppTheme.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/ui_accent</item>
+        <item name="colorSurface">@color/ui_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/ui_surface</item>
+        <item name="colorOnSurface">@color/ui_text</item>
+        <item name="colorOnSurfaceVariant">@color/ui_text_secondary</item>
+        <item name="android:textColorPrimary">@color/ui_text</item>
+        <item name="android:textColorSecondary">@color/ui_text_secondary</item>
+    </style>
+
+    <!-- flat rounded buttons; captions keep the case they are written in, as before -->
+    <style name="AppButton" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/ui_button_bg_tint</item>
+        <item name="rippleColor">@color/ui_button_pressed</item>
         <item name="android:textColor">@color/ui_button_text</item>
+        <item name="iconTint">@color/ui_button_text</item>
+        <item name="cornerRadius">6dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:paddingLeft">12dp</item>
         <item name="android:paddingRight">12dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:stateListAnimator">@null</item>
+        <item name="elevation">0dp</item>
     </style>
 
     <!-- square icon button with the same look as AppButton -->
@@ -77,16 +123,25 @@
         <item name="windowNoTitle">true</item>
     </style>
 
-    <style name="AppTheme.Dialog" parent="Theme.AppCompat.Dialog">
-        <item name="colorPrimary">@color/ui_chrome</item>
+    <style name="AppTheme.Dialog" parent="Theme.Material3.DayNight.Dialog">
+        <item name="colorPrimary">@color/ui_accent</item>
+        <item name="colorOnPrimary">@color/ui_on_accent</item>
+        <item name="colorSurface">@color/ui_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/ui_surface</item>
+        <item name="colorOnSurface">@color/ui_text</item>
+        <item name="colorOutline">@color/ui_stroke</item>
         <item name="colorAccent">@color/ui_accent</item>
         <item name="colorControlActivated">@color/ui_accent</item>
-        <item name="android:colorAccent">@color/ui_accent</item>
+        <item name="colorControlNormal">@color/ui_text_secondary</item>
         <item name="android:colorBackground">@color/ui_surface</item>
         <item name="android:colorBackgroundFloating">@color/ui_surface</item>
         <item name="android:textColorPrimary">@color/ui_text</item>
         <item name="android:textColorSecondary">@color/ui_text_secondary</item>
+        <item name="android:textColorHint">@color/ui_text_secondary</item>
+        <item name="materialButtonStyle">@style/AppButton</item>
         <item name="buttonStyle">@style/AppButton</item>
+        <item name="alertDialogTheme">@style/AppTheme.AlertDialog</item>
+        <item name="materialAlertDialogTheme">@style/AppTheme.AlertDialog</item>
     </style>
 
     <style name="AppTheme.Dialog.NoTitle">
@@ -103,7 +158,8 @@
         <item name="tabMode">fixed</item>
         <item name="tabPaddingEnd">0dp</item>
         <item name="tabPaddingStart">0dp</item>
-        <item name="tabSelectedTextColor">@android:color/white</item>
+        <item name="tabSelectedTextColor">@color/ui_text</item>
+        <item name="tabIconTint">@color/main_tab_icon</item>
         <item name="tabTextAppearance">@style/MainTabText</item>
         <item name="tabTextColor">@color/main_tabs_text</item>
     </style>
@@ -118,11 +174,11 @@
     <style name="TextAppearance" parent="android:TextAppearance.Small">
         <item name="android:textStyle">normal</item>
         <item name="android:antialias">true</item>
-        <item name="android:textColor">#FF000000</item>
+        <item name="android:textColor">@color/ui_text</item>
     </style>
 
     <style name="TextAppearance.ZeroAmount">
-        <item name="android:textColor">@color/holo_gray_bright</item>
+        <item name="android:textColor">@color/zero_amount</item>
     </style>
 
     <style name="TextAppearance.PositiveAmount" parent="android:TextAppearance.Small">
@@ -232,6 +288,7 @@
 
     <style name="BottomBarButton">
         <item name="android:background"></item>
+        <item name="android:tint">@color/ui_icon_tint</item>
         <item name="android:layout_width">@dimen/action_button_size</item>
         <item name="android:layout_height">@dimen/action_button_size</item>
     </style>
@@ -239,6 +296,10 @@
     <style name="CalculatorButton">
         <item name="android:textColor">@color/ui_text</item>
         <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:padding">0dp</item>
         <item name="android:layout_width">@dimen/calculator_button_width</item>
         <item name="android:layout_height">@dimen/calculator_button_height</item>
         <item name="android:textSize">26sp</item>

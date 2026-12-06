@@ -1,0 +1,27 @@
+<resources>
+    <!-- dark UI palette (the default theme) -->
+    <color name="ui_background">#000000</color>
+    <color name="ui_chrome">#20262A</color>
+    <color name="ui_bar">#1C1C1C</color>
+    <color name="ui_surface">#24282B</color>
+    <color name="ui_button">#333A3E</color>
+    <color name="ui_button_pressed">#454D52</color>
+    <color name="ui_field">#262B2F</color>
+    <color name="ui_stroke">#687177</color>
+    <color name="ui_text">#F2F2F2</color>
+    <color name="ui_text_secondary">#BAC0C4</color>
+    <color name="ui_text_tertiary">#9AA0A4</color>
+    <color name="ui_text_disabled">#8A9297</color>
+    <color name="ui_icon">#BAC6CB</color>
+    <color name="ui_accent">#FFB454</color>
+    <color name="ui_on_accent">#1B1F22</color>
+    <color name="main_tabs_text">#9E9E9E</color>
+    <color name="calculator_display">#181B1D</color>
+    <color name="positive_amount">#66BB6A</color>
+    <color name="negative_amount">#FF6B68</color>
+    <color name="zero_amount">#BEBEBE</color>
+    <color name="transfer_color">#FF9800</color>
+    <color name="future_color">#FF9800</color>
+    <color name="split_color">#0099CC</color>
+    <color name="chart_mean">#70A7FF</color>
+</resources>

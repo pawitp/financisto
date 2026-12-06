@@ -3,6 +3,7 @@ package ru.orangesoftware.financisto.utils;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.app.LocaleManager;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.preference.PreferenceManager;
 import android.os.LocaleList;
 
@@ -349,6 +350,23 @@ public class MyPreferences {
     }
 
     private static final String DEFAULT = "default";
+
+    /** Night mode for AppCompatDelegate from the "ui_theme" preference; dark unless chosen otherwise. */
+    public static int getNightMode(Context context) {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        return nightMode(sharedPreferences.getString("ui_theme", "dark"));
+    }
+
+    public static int nightMode(String theme) {
+        switch (theme) {
+            case "light":
+                return AppCompatDelegate.MODE_NIGHT_NO;
+            case "system":
+                return AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
+            default:
+                return AppCompatDelegate.MODE_NIGHT_YES;
+        }
+    }
     private static final String UI_LANGUAGE = "ui_language";
 
     /**

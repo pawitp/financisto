@@ -10,7 +10,7 @@ package ru.orangesoftware.financisto.activity;
 
 import ru.orangesoftware.financisto.utils.BackgroundTask;
 
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import ru.orangesoftware.financisto.dialog.BusyDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -293,7 +293,7 @@ public class ExchangeRatesListFragment extends AbstractListFragment {
                 }
                 sb.append(String.format("%n%n"));
             }
-            new AlertDialog.Builder(context)
+            new MaterialAlertDialogBuilder(context)
                     .setTitle(R.string.downloading_rates_result)
                     .setMessage(sb.toString())
                     .setNeutralButton(R.string.ok, null)

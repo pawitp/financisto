@@ -3,7 +3,8 @@ package ru.orangesoftware.financisto.activity;
 import ru.orangesoftware.financisto.utils.BackgroundTask;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import ru.orangesoftware.financisto.dialog.BusyDialog;
 import android.content.Intent;
 import android.widget.ListAdapter;
@@ -37,7 +38,7 @@ public enum MenuListItem implements SummaryEntityEnum {
         public void call(final Activity activity, ResultStarter starter) {
             final MenuEntities[] entities = MenuEntities.values();
             ListAdapter adapter = EnumUtils.createEntityEnumAdapter(activity, entities);
-            final AlertDialog d = new AlertDialog.Builder(activity)
+            final AlertDialog d = new MaterialAlertDialogBuilder(activity)
                     .setAdapter(adapter, (dialog, which) -> {
                         dialog.dismiss();
                         MenuEntities e = entities[which];
@@ -68,7 +69,7 @@ public enum MenuListItem implements SummaryEntityEnum {
             }
             final String[] backupFiles = Backup.listBackups(activity);
             final String[] selectedBackupFile = new String[1];
-            new AlertDialog.Builder(activity)
+            new MaterialAlertDialogBuilder(activity)
                     .setTitle(R.string.restore_database)
                     .setPositiveButton(R.string.restore, (dialog, which) -> {
                         if (selectedBackupFile[0] != null) {
@@ -183,7 +184,7 @@ public enum MenuListItem implements SummaryEntityEnum {
     public abstract void call(Activity activity, ResultStarter starter);
 
     private static void showSelectFolderMessage(Activity activity) {
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.select_folder_required)
                 .setMessage(R.string.select_folder_required_message)
                 .setPositiveButton(R.string.select_folder, (dialog, which) -> {

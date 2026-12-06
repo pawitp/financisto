@@ -12,7 +12,6 @@ package ru.orangesoftware.financisto.adapter;
 
 import android.content.Context;
 import android.database.Cursor;
-import android.graphics.Color;
 import android.text.format.DateUtils;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
@@ -52,7 +51,7 @@ public class TransactionsListAdapter extends BlotterListAdapter {
         } else {
             String title = cursor.getString(BlotterColumns.from_account_title.ordinal());
             v.topView.setText(title);
-            v.centerView.setTextColor(Color.WHITE);
+            v.centerView.setTextColor(context.getColor(R.color.ui_text));
         }
 
         long categoryId = cursor.getLong(BlotterColumns.category_id.ordinal());

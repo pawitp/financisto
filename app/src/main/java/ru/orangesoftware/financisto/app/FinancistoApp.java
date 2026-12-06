@@ -11,6 +11,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.activity.SystemBarStyle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatDelegate;
 
 import ru.orangesoftware.financisto.utils.MyPreferences;
 
@@ -19,6 +20,7 @@ public class FinancistoApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        AppCompatDelegate.setDefaultNightMode(MyPreferences.getNightMode(this));
         MyPreferences.migrateUiLanguage(this);
         registerActivityLifecycleCallbacks(new EdgeToEdgeCallbacks());
     }
@@ -33,8 +35,8 @@ public class FinancistoApp extends Application {
         @Override
         public void onActivityPreCreated(@NonNull Activity activity, @Nullable Bundle savedInstanceState) {
             if (activity instanceof ComponentActivity && !isFloating(activity)) {
-                // the theme is always dark: light status and navigation bar icons
-                SystemBarStyle bars = SystemBarStyle.dark(Color.TRANSPARENT);
+                // bar icons follow the activity's light/dark theme
+                SystemBarStyle bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT);
                 EdgeToEdge.enable((ComponentActivity) activity, bars, bars);
             }
         }

@@ -10,7 +10,8 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.utils;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.Context;
 import android.widget.ArrayAdapter;
 import android.widget.ListAdapter;
@@ -47,7 +48,7 @@ public abstract class EnumUtils {
 
     public static <V, T extends ExecutableEntityEnum<? super V>> void showPickOneDialog(Context context, int titleId, final T[] items, final V value) {
         ListAdapter adapter = EnumUtils.createEntityEnumAdapter(context, items);
-        AlertDialog dialog = new AlertDialog.Builder(context)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(context)
                 .setAdapter(adapter, (dialog1, which) -> {
                     dialog1.dismiss();
                     T e = items[which];

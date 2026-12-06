@@ -10,7 +10,7 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.dialog;
 
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.app.Dialog;
 import android.content.Context;
 import android.text.format.DateUtils;
@@ -200,7 +200,7 @@ public class TransactionInfoDialog {
     }
 
     private void showDialog(final BlotterFragment blotterActivity, final long transactionId, final View v, View titleView) {
-        final Dialog d = new AlertDialog.Builder(blotterActivity.requireContext())
+        final Dialog d = new MaterialAlertDialogBuilder(blotterActivity.requireContext())
                 .setCustomTitle(titleView)
                 .setView(v)
                 .create();

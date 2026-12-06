@@ -2,5 +2,5 @@
 <!-- light backing for brand logos drawn for light backgrounds -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="4dp" />
-    <solid android:color="@color/ui_text" />
+    <solid android:color="#F2F2F2" />
 </shape>

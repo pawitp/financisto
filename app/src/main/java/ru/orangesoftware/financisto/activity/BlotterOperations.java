@@ -9,7 +9,7 @@
 package ru.orangesoftware.financisto.activity;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.DialogInterface;
 import android.content.Intent;
 import ru.orangesoftware.financisto.R;
@@ -64,7 +64,7 @@ public class BlotterOperations {
     public void deleteTransaction() {
         int titleId = targetTransaction.isTemplate() ? R.string.delete_template_confirm
                 : (originalTransaction.isSplitChild() ? R.string.delete_transaction_parent_confirm : R.string.delete_transaction_confirm);
-        new AlertDialog.Builder(activity.requireContext())
+        new MaterialAlertDialogBuilder(activity.requireContext())
                 .setMessage(titleId)
                 .setPositiveButton(R.string.yes, new DialogInterface.OnClickListener() {
                     @Override

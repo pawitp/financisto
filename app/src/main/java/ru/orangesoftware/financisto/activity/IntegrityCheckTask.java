@@ -11,6 +11,7 @@ package ru.orangesoftware.financisto.activity;
 import ru.orangesoftware.financisto.utils.BackgroundTask;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.view.View;
 import android.widget.TextView;
 
@@ -52,6 +53,7 @@ public class IntegrityCheckTask extends BackgroundTask<IntegrityCheck, Void, Int
             } else {
                 textView.setVisibility(View.VISIBLE);
                 textView.setBackgroundColor(context.getColor(colorForLevel(result.level)));
+                textView.setTextColor(Color.WHITE);
                 textView.setText(context.getString(R.string.integrity_error_message, result.message));
             }
         }
@@ -62,9 +64,9 @@ public class IntegrityCheckTask extends BackgroundTask<IntegrityCheck, Void, Int
             case INFO:
                 return R.color.integrity_info_background;
             case WARN:
-                return R.color.holo_orange_dark;
+                return R.color.integrity_warning_background;
             default:
-                return R.color.holo_red_dark;
+                return R.color.integrity_error_background;
         }
     }
 

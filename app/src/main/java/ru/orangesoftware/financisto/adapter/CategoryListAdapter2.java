@@ -15,7 +15,6 @@ import java.util.HashSet;
 import java.util.Map;
 
 import android.content.res.Resources;
-import android.graphics.Color;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.model.Category;
 import ru.orangesoftware.financisto.model.CategoryTree;
@@ -42,6 +41,7 @@ public class CategoryListAdapter2 extends BaseAdapter {
 	private final Drawable collapsedDrawable;
     private final int incomeColor;
     private final int expenseColor;
+    private final int otherColor;
 
     private final int levelPadding;
 
@@ -53,6 +53,7 @@ public class CategoryListAdapter2 extends BaseAdapter {
 		this.collapsedDrawable = resources.getDrawable(R.drawable.expander_ic_minimized, null);
         this.incomeColor = resources.getColor(R.color.category_type_income, null);
         this.expenseColor = resources.getColor(R.color.category_type_expense, null);
+        this.otherColor = resources.getColor(R.color.ui_stroke, null);
         this.levelPadding = resources.getDimensionPixelSize(R.dimen.category_padding);
 		recreatePlainList();
 	}
@@ -135,7 +136,7 @@ public class CategoryListAdapter2 extends BaseAdapter {
         } else if (c.isExpense()) {
             indicator.setBackgroundColor(expenseColor);
         } else {
-            indicator.setBackgroundColor(Color.WHITE);
+            indicator.setBackgroundColor(otherColor);
         }
 		return convertView;
 	}

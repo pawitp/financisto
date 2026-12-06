@@ -7,7 +7,7 @@
  */
 package ru.orangesoftware.financisto.dialog;
 
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
@@ -104,7 +104,7 @@ public class AccountInfoDialog {
     }
 
     private void showDialog(final View v, View titleView) {
-        final Dialog d = new AlertDialog.Builder(parentActivity.requireContext())
+        final Dialog d = new MaterialAlertDialogBuilder(parentActivity.requireContext())
                 .setCustomTitle(titleView)
                 .setView(v)
                 .create();

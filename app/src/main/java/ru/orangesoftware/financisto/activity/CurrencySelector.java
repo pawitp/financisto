@@ -8,7 +8,7 @@
 
 package ru.orangesoftware.financisto.activity;
 
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.util.Log;
@@ -52,7 +52,7 @@ public class CurrencySelector {
 
     public void show() {
         String[] items = createItemsList(currencies);
-        new AlertDialog.Builder(context)
+        new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.currencies)
                 .setIcon(R.drawable.ic_dialog_currency)
                 .setPositiveButton(R.string.ok, new DialogInterface.OnClickListener() {

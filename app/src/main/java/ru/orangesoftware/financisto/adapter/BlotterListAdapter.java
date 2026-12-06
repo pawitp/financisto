@@ -13,7 +13,6 @@ package ru.orangesoftware.financisto.adapter;
 import android.content.Context;
 import android.content.res.Resources;
 import android.database.Cursor;
-import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.text.format.DateUtils;
 import android.view.View;
@@ -49,6 +48,7 @@ public class BlotterListAdapter extends ResourceCursorAdapter {
     protected final DatabaseAdapter db;
 
     private final int colors[];
+    private final int textColor;
 
     private boolean showRunningBalance;
 
@@ -68,6 +68,7 @@ public class BlotterListAdapter extends ResourceCursorAdapter {
         this.icBlotterSplit = context.getDrawable(R.drawable.ic_action_share);
         this.u = new Utils(context);
         this.colors = initializeColors(context);
+        this.textColor = context.getColor(R.color.ui_text);
         this.showRunningBalance = MyPreferences.isShowRunningBalance(context);
         this.db = db;
     }
@@ -202,7 +203,7 @@ public class BlotterListAdapter extends ResourceCursorAdapter {
         String category = getCategoryTitle(cursor, categoryId);
         String text = generateTransactionTitle(sb, payee, note, location, categoryId, category);
         noteView.setText(text);
-        noteView.setTextColor(Color.WHITE);
+        noteView.setTextColor(textColor);
     }
 
     private String getCategoryTitle(Cursor cursor, long categoryId) {

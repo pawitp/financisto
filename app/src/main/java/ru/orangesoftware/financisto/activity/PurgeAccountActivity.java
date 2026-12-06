@@ -10,7 +10,7 @@ package ru.orangesoftware.financisto.activity;
 
 import ru.orangesoftware.financisto.utils.BackgroundTask;
 
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import ru.orangesoftware.financisto.dialog.BusyDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -78,7 +78,7 @@ public class PurgeAccountActivity extends AbstractActivity {
     }
 
     private void deleteOldTransactions() {
-        new AlertDialog.Builder(this)
+        new MaterialAlertDialogBuilder(this)
             .setTitle(R.string.purge_account_confirm_title)
             .setMessage(getString(R.string.purge_account_confirm_message, new Object[]{account.title, getDateString()}))
             .setPositiveButton(R.string.ok, (dialogInterface, i) -> new PurgeAccountTask().execute())

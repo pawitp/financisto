@@ -1,6 +1,7 @@
 package ru.orangesoftware.financisto.dialog;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.util.TypedValue;
@@ -38,7 +39,7 @@ public class BusyDialog {
         lp.setMarginStart(padding);
         layout.addView(messageView, lp);
 
-        dialog = new AlertDialog.Builder(context)
+        dialog = new MaterialAlertDialogBuilder(context)
                 .setTitle(title)
                 .setView(layout)
                 .setCancelable(cancelable)

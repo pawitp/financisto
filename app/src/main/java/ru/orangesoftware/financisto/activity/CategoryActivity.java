@@ -1,6 +1,5 @@
 package ru.orangesoftware.financisto.activity;
 
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;

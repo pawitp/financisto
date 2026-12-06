@@ -1,6 +1,6 @@
 package ru.orangesoftware.financisto.activity;
 
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.database.Cursor;
@@ -301,7 +301,7 @@ public class ActivityLayout {
 
     private void selectSingleChoice(Context context, int titleId, ListAdapter adapter, int checkedItem,
                                     DialogInterface.OnClickListener onClickListener) {
-        new AlertDialog.Builder(context)
+        new MaterialAlertDialogBuilder(context)
                 .setSingleChoiceItems(adapter, checkedItem, onClickListener)
                 .setTitle(titleId)
                 .show();
@@ -315,7 +315,7 @@ public class ActivityLayout {
             titles[i] = items.get(i).getTitle();
             checked[i] = items.get(i).isChecked();
         }
-        new AlertDialog.Builder(context)
+        new MaterialAlertDialogBuilder(context)
                 .setMultiChoiceItems(titles, checked, (dialog, which, isChecked) -> items.get(which).setChecked(isChecked))
                 .setPositiveButton(R.string.ok, (dialog, which) -> listener.onSelected(id, items))
                 .setNegativeButton(R.string.cancel, (dialog, which) -> {

@@ -14,7 +14,7 @@ import android.content.Context;
 
 import ru.orangesoftware.financisto.utils.BackgroundTask;
 
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.DialogInterface;
 import android.content.DialogInterface.OnClickListener;
 import android.content.Intent;
@@ -174,7 +174,7 @@ public class BudgetListFragment extends AbstractListFragment {
     protected void deleteItem(View v, int position, final long id) {
         final Budget b = db.load(Budget.class, id);
         if (b.parentBudgetId > 0) {
-            new AlertDialog.Builder(requireContext())
+            new MaterialAlertDialogBuilder(requireContext())
                     .setMessage(R.string.delete_budget_recurring_select)
                     .setPositiveButton(R.string.delete_budget_one_entry, (arg0, arg1) -> {
                         db.deleteBudgetOneEntry(id);
@@ -188,7 +188,7 @@ public class BudgetListFragment extends AbstractListFragment {
                     .show();
         } else {
             Recur recur = RecurUtils.createFromExtraString(b.recur);
-            new AlertDialog.Builder(requireContext())
+            new MaterialAlertDialogBuilder(requireContext())
                     .setMessage(recur.interval == RecurInterval.NO_RECUR ? R.string.delete_budget_confirm : R.string.delete_budget_recurring_confirm)
                     .setPositiveButton(R.string.yes, (arg0, arg1) -> {
                         db.deleteBudget(id);

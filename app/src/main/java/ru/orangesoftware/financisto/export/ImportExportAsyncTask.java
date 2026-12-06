@@ -13,7 +13,7 @@ package ru.orangesoftware.financisto.export;
 import ru.orangesoftware.financisto.utils.BackgroundTask;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import ru.orangesoftware.financisto.dialog.BusyDialog;
 import android.content.Context;
 import android.util.Log;
@@ -99,7 +99,7 @@ public abstract class ImportExportAsyncTask extends BackgroundTask<String, Strin
             if (exception.cause != null) {
                 sb.append(" : ").append(exception.cause);
             }
-            new AlertDialog.Builder(context)
+            new MaterialAlertDialogBuilder(context)
                     .setTitle(R.string.fail)
                     .setMessage(sb.toString())
                     .setPositiveButton(R.string.ok, null)

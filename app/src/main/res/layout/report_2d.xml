@@ -11,7 +11,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#000"
+        android:background="@color/ui_chrome"
         android:paddingTop="2dp">
 
         <ImageButton
@@ -26,7 +26,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="@string/no_filter"
-            android:textColor="#FFF"
+            android:textColor="@color/ui_text"
             android:textStyle="bold" />
 
         <ImageButton
@@ -45,12 +45,12 @@
         android:id="@+id/report_period"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#222"
+        android:background="@color/ui_bar"
         android:clickable="true"
         android:gravity="center"
         android:padding="6dip"
         android:text="@string/no_period"
-        android:textColor="#FFF"
+        android:textColor="@color/ui_text"
         android:textStyle="bold" />
 
     <ru.orangesoftware.financisto.view.Report2DChartView
@@ -58,7 +58,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:background="#111111"
+        android:background="@color/ui_background"
         android:visibility="gone" />
 
     <TextView
@@ -72,7 +72,7 @@
     <TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#222">
+        android:background="@color/ui_bar">
 
         <TableRow>
 

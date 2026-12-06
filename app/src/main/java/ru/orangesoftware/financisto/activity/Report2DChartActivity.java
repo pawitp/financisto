@@ -1,7 +1,7 @@
 package ru.orangesoftware.financisto.activity;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -186,7 +186,7 @@ public class Report2DChartActivity extends BaseActivity {
                 message = getResources().getString(R.string.period_not_set);
             }
         }
-        AlertDialog.Builder dlgAlert = new AlertDialog.Builder(this);
+        MaterialAlertDialogBuilder dlgAlert = new MaterialAlertDialogBuilder(this);
         dlgAlert.setMessage(message);
         dlgAlert.setTitle(R.string.reports);
         dlgAlert.setPositiveButton(R.string.ok, null);
@@ -200,7 +200,7 @@ public class Report2DChartActivity extends BaseActivity {
      * @param message Message warning the lack of filters by report type.
      */
     private void alertNoFilter(String message) {
-        AlertDialog.Builder dlgAlert = new AlertDialog.Builder(this);
+        MaterialAlertDialogBuilder dlgAlert = new MaterialAlertDialogBuilder(this);
         dlgAlert.setMessage(message);
         dlgAlert.setTitle(R.string.reports);
         dlgAlert.setPositiveButton(R.string.ok, null);
@@ -215,7 +215,7 @@ public class Report2DChartActivity extends BaseActivity {
      */
     private void changePeriodLength(final int previousPeriod) {
         final Context context = this;
-        new AlertDialog.Builder(this)
+        new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.period)
                 .setPositiveButton(R.string.ok, new DialogInterface.OnClickListener() {
                     @Override
@@ -322,7 +322,7 @@ public class Report2DChartActivity extends BaseActivity {
         ((TextView) findViewById(R.id.report_min_result)).setText(Utils.amountToString(reportData.getCurrency(), min.longValue()));
         // sum and mean
         ((TextView) findViewById(R.id.report_mean_result)).setText(Utils.amountToString(reportData.getCurrency(), mean.longValue()));
-        ((TextView) findViewById(R.id.report_mean_result)).setTextColor(Report2DChartView.meanColor);
+        ((TextView) findViewById(R.id.report_mean_result)).setTextColor(getColor(R.color.chart_mean));
         ((TextView) findViewById(R.id.report_sum_result)).setText(Utils.amountToString(reportData.getCurrency(), sum.longValue()));
     }
 

@@ -11,7 +11,6 @@ import ru.orangesoftware.financisto.utils.Utils;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Paint.Align;
@@ -64,16 +63,16 @@ public class Report2DChartView extends View {
     private boolean absoluteCalculation = true;
 
     // Colors
-    private int bgColor = 0xFF010101;
-    private int bgChartColor = Color.BLACK;
-    private int axisColor = 0xFFDEDEDE;
-    private int pathColor = Color.YELLOW;
-    private int txtColor = 0xFFBBBBBB;
-    private int pointColor = Color.YELLOW;
-    private int selectedPointPosColor = Color.GREEN;
-    private int selectedPointNegColor = Color.RED;
-    private int gridColor = 0xFF222222;
-    public static final int meanColor = 0xFF70A7FF;
+    private int bgColor;
+    private int bgChartColor;
+    private int axisColor;
+    private int pathColor;
+    private int txtColor;
+    private int pointColor;
+    private int selectedPointPosColor;
+    private int selectedPointNegColor;
+    private int gridColor;
+    private int meanColor;
 
     // flag to indicate if the view was initialized
     private boolean initialized = false;
@@ -109,6 +108,17 @@ public class Report2DChartView extends View {
     }
 
     private void init() {
+        Context context = getContext();
+        bgColor = context.getColor(R.color.ui_background);
+        bgChartColor = bgColor;
+        axisColor = context.getColor(R.color.ui_text_secondary);
+        txtColor = axisColor;
+        pathColor = context.getColor(R.color.ui_accent);
+        pointColor = pathColor;
+        selectedPointPosColor = context.getColor(R.color.positive_amount);
+        selectedPointNegColor = context.getColor(R.color.negative_amount);
+        gridColor = context.getColor(R.color.ui_button);
+        meanColor = context.getColor(R.color.chart_mean);
 
         textSize9 = getResources().getDimensionPixelSize(R.dimen.chart_label_text_size_9);
         textSize10 = getResources().getDimensionPixelSize(R.dimen.chart_label_text_size_10);
@@ -422,7 +432,7 @@ public class Report2DChartView extends View {
             pointsShapes[i].setBounds((int) points.get(i).getX() - 4, (int) points.get(i).getY() - 4, (int) points.get(i).getX() + 4, (int) points.get(i).getY() + 4);
 
             pointsShapes[i + points.size()] = new ShapeDrawable(new OvalShape());
-            pointsShapes[i + points.size()].getPaint().setColor(Color.BLACK);
+            pointsShapes[i + points.size()].getPaint().setColor(bgChartColor);
             pointsShapes[i + points.size()].setBounds((int) points.get(i).getX() - 2, (int) points.get(i).getY() - 2, (int) points.get(i).getX() + 2, (int) points.get(i).getY() + 2);
 
         }
