@@ -47,7 +47,7 @@ public class AboutActivity extends TabActivity {
         intent.putExtra(WebViewActivity.FILENAME, name);
         TabHost tabHost = getTabHost();
         tabHost.addTab(tabHost.newTabSpec(name)
-                .setIndicator(getString(titleId), getResources().getDrawable(R.drawable.ic_tab_about))
+                .setIndicator(getString(titleId), getDrawable(R.drawable.ic_tab_about))
                 .setContent(intent));
     }
 
@@ -56,7 +56,7 @@ public class AboutActivity extends TabActivity {
         intent.putExtra(WebViewActivity.URL, url);
         TabHost tabHost = getTabHost();
         tabHost.addTab(tabHost.newTabSpec(String.valueOf(titleId))
-                .setIndicator(getString(titleId), getResources().getDrawable(R.drawable.ic_tab_about))
+                .setIndicator(getString(titleId), getDrawable(R.drawable.ic_tab_about))
                 .setContent(intent));
     }
 

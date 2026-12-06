@@ -41,7 +41,7 @@ public class QuickAction {
     }
 
     public QuickAction(Context ctx, int drawableId, CharSequence title) {
-        mDrawable = ctx.getResources().getDrawable(drawableId);
+        mDrawable = ctx.getDrawable(drawableId);
         mTitle = title;
     }
 
@@ -51,7 +51,7 @@ public class QuickAction {
     }
 
     public QuickAction(Context ctx, int drawableId, int titleId) {
-        mDrawable = ctx.getResources().getDrawable(drawableId);
+        mDrawable = ctx.getDrawable(drawableId);
         mTitle = ctx.getResources().getString(titleId);
     }
 

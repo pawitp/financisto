@@ -19,8 +19,8 @@ import android.view.View;
 
 public class GraphWidget extends View {
 
-	private static final int zeroColor = Resources.getSystem().getColor(android.R.color.secondary_text_dark);
-	private static final int zeroLineColor = zeroColor;
+	private final int zeroColor;
+	private final int zeroLineColor;
 
 	private final int positiveColor;
 	private final int negativeColor;	
@@ -35,8 +35,10 @@ public class GraphWidget extends View {
 	public GraphWidget(Context context, GraphUnit unit, long maxAmount, long maxAmountWidth) {
 		super(context);		
 		Resources r = context.getResources();
-		positiveColor = r.getColor(R.color.positive_amount);
-		negativeColor = r.getColor(R.color.negative_amount);		
+		positiveColor = r.getColor(R.color.positive_amount, null);
+		negativeColor = r.getColor(R.color.negative_amount, null);
+		zeroColor = r.getColor(R.color.zero_amount, null);
+		zeroLineColor = zeroColor;		
 		this.unit = unit;
 		this.maxAmount = maxAmount;
 		this.maxAmountWidth = maxAmountWidth;

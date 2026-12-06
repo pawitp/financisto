@@ -460,7 +460,7 @@ public abstract class MyEntityManager extends EntityManager {
 
     private <T extends MyEntity> T newEntity(Class<T> entityClass) {
         try {
-            return entityClass.newInstance();
+            return entityClass.getDeclaredConstructor().newInstance();
         } catch (ReflectiveOperationException e) {
             throw new IllegalArgumentException(e);
         }

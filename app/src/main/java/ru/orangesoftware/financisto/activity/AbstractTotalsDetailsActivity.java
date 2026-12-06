@@ -129,7 +129,7 @@ public abstract class AbstractTotalsDetailsActivity extends AbstractActivity {
 
         private void addAmountAndErrorNode(Total total) {
             TextView data = x.addInfoNode(layout, -1, R.string.not_available, "");
-            Drawable dr = getResources().getDrawable(R.drawable.total_error);
+            Drawable dr = getDrawable(R.drawable.total_error);
             dr.setBounds(0, 0, dr.getIntrinsicWidth(), dr.getIntrinsicHeight());
             if (total.currency == Currency.EMPTY) {
                 data.setText(R.string.currency_make_default_warning);

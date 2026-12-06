@@ -43,8 +43,8 @@ public class CategorySelectorActivity extends AbstractListActivity {
     @Override
     protected void internalOnCreate(Bundle savedInstanceState) {
         Resources resources = getResources();
-        this.incomeColor = resources.getColor(R.color.category_type_income);
-        this.expenseColor = resources.getColor(R.color.category_type_expense);
+        this.incomeColor = resources.getColor(R.color.category_type_income, null);
+        this.expenseColor = resources.getColor(R.color.category_type_expense, null);
 
         long excTreeId = -1;
         if (getIntent() != null) {

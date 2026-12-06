@@ -19,6 +19,7 @@ import android.database.Cursor;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.ImageButton;
@@ -83,7 +84,7 @@ public class BudgetListActivity extends AbstractListActivity {
         }
 
         budgets = db.getAllBudgets(filter);
-        handler = new Handler();
+        handler = new Handler(Looper.getMainLooper());
 
         applyFilter();
         calculateTotals();

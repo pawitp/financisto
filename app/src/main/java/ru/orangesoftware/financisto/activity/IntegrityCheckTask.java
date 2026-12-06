@@ -46,7 +46,7 @@ public class IntegrityCheckTask extends AsyncTask<IntegrityCheck, Void, Integrit
                 textView.setVisibility(View.GONE);
             } else {
                 textView.setVisibility(View.VISIBLE);
-                textView.setBackgroundColor(activity.getResources().getColor(colorForLevel(result.level)));
+                textView.setBackgroundColor(activity.getColor(colorForLevel(result.level)));
                 textView.setText(activity.getString(R.string.integrity_error_message, result.message));
             }
         }

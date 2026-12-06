@@ -362,10 +362,7 @@ public class MyPreferences {
         if (DEFAULT.equals(locale)) {
             return context;
         } else {
-            String[] a = locale.split("-");
-            String language = a[0];
-            String country = a.length > 1 ? a[1] : null;
-            Locale newLocale = country != null ? new Locale(language, country) : new Locale(language);
+            Locale newLocale = Locale.forLanguageTag(locale);
             return switchLocale(context, newLocale);
         }
     }
@@ -376,7 +373,7 @@ public class MyPreferences {
         Configuration config = new Configuration(res.getConfiguration());
         config.setLocale(locale);
         context = context.createConfigurationContext(config);
-        Log.i("MyPreferences", "Switching locale to " + config.locale.getDisplayName());
+        Log.i("MyPreferences", "Switching locale to " + locale.getDisplayName());
         return context;
     }
 

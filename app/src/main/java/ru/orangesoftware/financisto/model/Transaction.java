@@ -104,7 +104,7 @@ public class Transaction extends TransactionBase {
     }
 
     public static Transaction fromIntentAsSplit(Intent intent) {
-        return (Transaction) intent.getSerializableExtra(SPLIT_BLOB);
+        return intent.getSerializableExtra(SPLIT_BLOB, Transaction.class);
     }
 
     public static Transaction fromBlotterCursor(Cursor c) {

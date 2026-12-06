@@ -191,8 +191,8 @@ public class DateFilterActivity extends Activity {
 		dp.init(c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH), null);
 		TimePicker tp = dialog.findViewById(R.id.time);
         tp.setIs24HourView(is24HourFormat(this));
-        tp.setCurrentHour(c.get(Calendar.HOUR_OF_DAY));
-		tp.setCurrentMinute(c.get(Calendar.MINUTE));
+        tp.setHour(c.get(Calendar.HOUR_OF_DAY));
+		tp.setMinute(c.get(Calendar.MINUTE));
 	}
 
 	private void setDialogResult(Dialog d, Calendar c) {
@@ -201,8 +201,8 @@ public class DateFilterActivity extends Activity {
 		c.set(Calendar.MONTH, dp.getMonth());
 		c.set(Calendar.DAY_OF_MONTH, dp.getDayOfMonth());
 		TimePicker tp = d.findViewById(R.id.time);
-		c.set(Calendar.HOUR_OF_DAY, tp.getCurrentHour());
-		c.set(Calendar.MINUTE, tp.getCurrentMinute());
+		c.set(Calendar.HOUR_OF_DAY, tp.getHour());
+		c.set(Calendar.MINUTE, tp.getMinute());
 		updateDate();
 	}
 

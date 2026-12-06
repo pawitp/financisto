@@ -1,7 +1,6 @@
 package ru.orangesoftware.financisto.activity;
 
 import android.content.Context;
-import androidx.core.view.ViewCompat;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import android.util.AttributeSet;
 import android.view.View;
@@ -19,7 +18,7 @@ public class CommonSwipeRefreshLayout extends SwipeRefreshLayout {
 
     @Override
     public boolean canChildScrollUp() {
-        return mScrollingView != null && ViewCompat.canScrollVertically(mScrollingView, -1);
+        return mScrollingView != null && mScrollingView.canScrollVertically(-1);
     }
 
     public void setScrollingView(View scrollingView) {

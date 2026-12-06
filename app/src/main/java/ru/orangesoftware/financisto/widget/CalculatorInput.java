@@ -2,9 +2,9 @@ package ru.orangesoftware.financisto.widget;
 
 import android.app.Dialog;
 import android.app.DialogFragment;
-import android.content.Context;
 import android.os.Bundle;
 import android.os.Vibrator;
+import android.os.VibrationEffect;
 import androidx.core.content.ContextCompat;
 
 import android.os.VibratorManager;
@@ -16,6 +16,7 @@ import android.widget.Button;
 import android.widget.TextView;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Stack;
@@ -53,7 +54,7 @@ public class CalculatorInput extends DialogFragment {
     }
 
     public void init() {
-        vibrator = (Vibrator) getActivity().getSystemService(Context.VIBRATOR_SERVICE);
+        vibrator = getActivity().getSystemService(VibratorManager.class).getDefaultVibrator();
     }
 
     private void initViews() {
@@ -170,7 +171,7 @@ public class CalculatorInput extends DialogFragment {
 
     private void onButtonClick(char c) {
         if (vibrator != null && MyPreferences.isPinHapticFeedbackEnabled(getActivity())) {
-            vibrator.vibrate(20);
+            vibrator.vibrate(VibrationEffect.createOneShot(20, VibrationEffect.DEFAULT_AMPLITUDE));
         }
         switch (c) {
             case 'C':
@@ -281,7 +282,7 @@ public class CalculatorInput extends DialogFragment {
                 if (d2.intValue() == 0) {
                     stack.push("0.0");
                 } else {
-                    stack.push(asNumber(valOne).divide(d2, 2, BigDecimal.ROUND_HALF_UP).toPlainString());
+                    stack.push(asNumber(valOne).divide(d2, 2, RoundingMode.HALF_UP).toPlainString());
                 }
                 break;
             default:
@@ -303,7 +304,7 @@ public class CalculatorInput extends DialogFragment {
     private void doPercentChar() {
         if (stack.size() == 0)
             return;
-        setDisplay(new BigDecimal(result).divide(Utils.HUNDRED, 2, BigDecimal.ROUND_HALF_UP).multiply(new BigDecimal(stack.peek())).toPlainString());
+        setDisplay(new BigDecimal(result).divide(Utils.HUNDRED, 2, RoundingMode.HALF_UP).multiply(new BigDecimal(stack.peek())).toPlainString());
         tvOp.setText("");
     }
 

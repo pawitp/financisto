@@ -45,8 +45,8 @@ public class TimePreference extends DialogPreference implements TimePicker.OnTim
         TimePicker timePicker = new TimePicker(context);
         timePicker.setIs24HourView(is24HourFormat(context));
         timePicker.setOnTimeChangedListener(this);
-        timePicker.setCurrentHour(getHour());
-        timePicker.setCurrentMinute(getMinute());
+        timePicker.setHour(getHour());
+        timePicker.setMinute(getMinute());
         return timePicker;
     }
 

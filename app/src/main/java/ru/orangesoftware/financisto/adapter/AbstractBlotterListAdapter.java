@@ -26,11 +26,11 @@ public abstract class AbstractBlotterListAdapter extends AbstractGenericListAdap
 	
 	public AbstractBlotterListAdapter(DatabaseAdapter db, Context context, Cursor c) {
 		super(db, context, c);
-		transferColor = context.getResources().getColor(R.color.transfer_color);
-		futureColor = context.getResources().getColor(R.color.future_color);
-		icBlotterIncome = context.getResources().getDrawable(R.drawable.ic_blotter_income);
-		icBlotterExpense = context.getResources().getDrawable(R.drawable.ic_blotter_expense);
-		icBlotterTransfer = context.getResources().getDrawable(R.drawable.ic_blotter_transfer);
+		transferColor = context.getColor(R.color.transfer_color);
+		futureColor = context.getColor(R.color.future_color);
+		icBlotterIncome = context.getDrawable(R.drawable.ic_blotter_income);
+		icBlotterExpense = context.getDrawable(R.drawable.ic_blotter_expense);
+		icBlotterTransfer = context.getDrawable(R.drawable.ic_blotter_transfer);
 	}
 	
 	protected abstract void bindView(GenericViewHolder v, Context context, Cursor cursor);

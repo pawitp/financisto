@@ -42,12 +42,12 @@ public class Utils {
 
     public Utils(Context context) {
         Resources r = context.getResources();
-        this.zeroColor = r.getColor(android.R.color.secondary_text_dark);
-        this.positiveColor = r.getColor(R.color.positive_amount);
-        this.negativeColor = r.getColor(R.color.negative_amount);
-        this.transferColor = r.getColor(R.color.transfer_color);
-        this.futureColor = r.getColor(R.color.future_color);
-        this.splitColor = r.getColor(R.color.split_color);
+        this.zeroColor = r.getColor(R.color.zero_amount, null);
+        this.positiveColor = r.getColor(R.color.positive_amount, null);
+        this.negativeColor = r.getColor(R.color.negative_amount, null);
+        this.transferColor = r.getColor(R.color.transfer_color, null);
+        this.futureColor = r.getColor(R.color.future_color, null);
+        this.splitColor = r.getColor(R.color.split_color, null);
         this.context = context;
     }
 
@@ -295,7 +295,7 @@ public class Utils {
 
     private void setTotalError(TextView totalText) {
         totalText.setText(R.string.not_available);
-        Drawable dr = context.getResources().getDrawable(R.drawable.total_error);
+        Drawable dr = context.getDrawable(R.drawable.total_error);
         dr.setBounds(0, 0, dr.getIntrinsicWidth(), dr.getIntrinsicHeight());
         totalText.setError(totalText.getText(), dr);
     }

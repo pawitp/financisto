@@ -25,7 +25,7 @@ public class WebViewDialog {
 		try {
 			PackageInfo info = Utils.getPackageInfo(activity);
 			SharedPreferences preferences = activity.getPreferences(0); 
-			int newVersionCode = info.versionCode;
+			int newVersionCode = (int) info.getLongVersionCode();
 			int oldVersionCode = preferences.getInt("versionCode", -1);
 			if (newVersionCode > oldVersionCode) {
 				preferences.edit().putInt("versionCode", newVersionCode).commit();

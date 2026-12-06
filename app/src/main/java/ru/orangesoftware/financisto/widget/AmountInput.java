@@ -13,7 +13,8 @@ package ru.orangesoftware.financisto.widget;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.Resources;
-import android.graphics.PorterDuff;
+import android.graphics.BlendMode;
+import android.graphics.BlendModeColorFilter;
 import android.graphics.drawable.Drawable;
 import android.text.Editable;
 import android.text.InputType;
@@ -32,6 +33,8 @@ import android.widget.TextView;
 import androidx.core.content.ContextCompat;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import ru.orangesoftware.financisto.R;
@@ -138,8 +141,8 @@ public class AmountInput extends LinearLayout implements AmountListener {
 
     protected void initialize() {
         setMinimumHeight(minHeight);
-        plusDrawable.mutate().setColorFilter(plusColor, PorterDuff.Mode.SRC_ATOP);
-        minusDrawable.mutate().setColorFilter(minusColor, PorterDuff.Mode.SRC_ATOP);
+        plusDrawable.mutate().setColorFilter(new BlendModeColorFilter(plusColor, BlendMode.SRC_ATOP));
+        minusDrawable.mutate().setColorFilter(new BlendModeColorFilter(minusColor, BlendMode.SRC_ATOP));
         requestId = EDIT_AMOUNT_REQUEST.incrementAndGet();
         signSwitcher.setFactory(() -> {
             ImageView v = new ImageView(getContext());
@@ -152,7 +155,7 @@ public class AmountInput extends LinearLayout implements AmountListener {
         primary.setKeyListener(keyListener);
         primary.addTextChangedListener(textWatcher);
         primary.setOnFocusChangeListener(selectAllOnFocusListener);
-        secondary.setKeyListener(new DigitsKeyListener(false, false) {
+        secondary.setKeyListener(new DigitsKeyListener((Locale) null, false, false) {
 
             @Override
             public boolean onKeyDown(View view, Editable content, int keyCode, KeyEvent event) {
@@ -334,7 +337,7 @@ public class AmountInput extends LinearLayout implements AmountListener {
     public void onAmountChanged(String amount) {
         try {
             long oldAmount = getAmount();
-            BigDecimal d = new BigDecimal(amount).setScale(2, BigDecimal.ROUND_HALF_UP);
+            BigDecimal d = new BigDecimal(amount).setScale(2, RoundingMode.HALF_UP);
             boolean wasExpense = isExpense();
             setAmount(d.unscaledValue().longValue());
             if (wasExpense) setExpense();

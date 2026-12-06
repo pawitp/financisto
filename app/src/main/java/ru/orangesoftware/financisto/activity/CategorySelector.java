@@ -339,7 +339,7 @@ public class CategorySelector<A extends AbstractActivity> {
     public void createAttributesLayout(LinearLayout layout) {
         attributesLayout = new LinearLayout(activity);
         attributesLayout.setOrientation(LinearLayout.VERTICAL);
-        layout.addView(attributesLayout, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.FILL_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        layout.addView(attributesLayout, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
     }
 
     protected List<TransactionAttribute> getAttributes() {

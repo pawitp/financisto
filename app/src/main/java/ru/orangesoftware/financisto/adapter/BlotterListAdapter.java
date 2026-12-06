@@ -64,10 +64,10 @@ public class BlotterListAdapter extends ResourceCursorAdapter {
 
     public BlotterListAdapter(Context context, DatabaseAdapter db, int layoutId, Cursor c, boolean autoRequery) {
         super(context, layoutId, c, autoRequery);
-        this.icBlotterIncome = context.getResources().getDrawable(R.drawable.ic_action_arrow_left_bottom);
-        this.icBlotterExpense = context.getResources().getDrawable(R.drawable.ic_action_arrow_right_top);
-        this.icBlotterTransfer = context.getResources().getDrawable(R.drawable.ic_action_arrow_top_down);
-        this.icBlotterSplit = context.getResources().getDrawable(R.drawable.ic_action_share);
+        this.icBlotterIncome = context.getDrawable(R.drawable.ic_action_arrow_left_bottom);
+        this.icBlotterExpense = context.getDrawable(R.drawable.ic_action_arrow_right_top);
+        this.icBlotterTransfer = context.getDrawable(R.drawable.ic_action_arrow_top_down);
+        this.icBlotterSplit = context.getDrawable(R.drawable.ic_action_share);
         this.u = new Utils(context);
         this.colors = initializeColors(context);
         this.showRunningBalance = MyPreferences.isShowRunningBalance(context);
@@ -80,7 +80,7 @@ public class BlotterListAdapter extends ResourceCursorAdapter {
         int count = statuses.length;
         int[] colors = new int[count];
         for (int i = 0; i < count; i++) {
-            colors[i] = r.getColor(statuses[i].colorId);
+            colors[i] = r.getColor(statuses[i].colorId, null);
         }
         return colors;
     }

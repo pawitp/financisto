@@ -93,9 +93,10 @@ public abstract class QuickActionWidget extends PopupWindow {
         setWidth(WindowManager.LayoutParams.WRAP_CONTENT);
         setHeight(WindowManager.LayoutParams.WRAP_CONTENT);
 
-        final WindowManager windowManager = (WindowManager) mContext.getSystemService(Context.WINDOW_SERVICE);
-        mScreenWidth = windowManager.getDefaultDisplay().getWidth();
-        mScreenHeight = windowManager.getDefaultDisplay().getHeight();
+        final WindowManager windowManager = mContext.getSystemService(WindowManager.class);
+        final android.graphics.Rect bounds = windowManager.getCurrentWindowMetrics().getBounds();
+        mScreenWidth = bounds.width();
+        mScreenHeight = bounds.height();
     }
 
     /**
