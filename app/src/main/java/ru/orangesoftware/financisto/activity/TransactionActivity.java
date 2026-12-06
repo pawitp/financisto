@@ -18,8 +18,7 @@ import android.widget.LinearLayout;
 import android.widget.ListAdapter;
 import android.widget.TextView;
 import android.widget.Toast;
-import greendroid.widget.QuickActionGrid;
-import greendroid.widget.QuickActionWidget;
+import ru.orangesoftware.financisto.view.ActionSheet;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.model.*;
 import ru.orangesoftware.financisto.model.Currency;
@@ -53,7 +52,7 @@ public class TransactionActivity extends AbstractTransactionActivity {
     private TextView unsplitAmountText;
     private TextView currencyText;
 
-    private QuickActionWidget unsplitActionGrid;
+    private ActionSheet unsplitActions;
     private long selectedOriginCurrencyId = -1;
 
     public TransactionActivity() {
@@ -80,21 +79,21 @@ public class TransactionActivity extends AbstractTransactionActivity {
             dateText.setEnabled(false);
             timeText.setEnabled(false);
         }
-        prepareUnsplitActionGrid();
+        prepareUnsplitActions();
         currencyAsAccount.name = getString(R.string.original_currency_as_account);
     }
 
-    private void prepareUnsplitActionGrid() {
-        unsplitActionGrid = new QuickActionGrid(this);
-        unsplitActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_add, R.string.transaction));
-        unsplitActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_transfer, R.string.transfer));
-        unsplitActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_tick, R.string.unsplit_adjust_amount));
-        unsplitActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_tick, R.string.unsplit_adjust_evenly));
-        unsplitActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_tick, R.string.unsplit_adjust_last));
-        unsplitActionGrid.setOnQuickActionClickListener(unsplitActionListener);
+    private void prepareUnsplitActions() {
+        unsplitActions = new ActionSheet(this);
+        unsplitActions.add(R.drawable.ic_action_add, R.string.transaction);
+        unsplitActions.add(R.drawable.ic_action_transfer, R.string.transfer);
+        unsplitActions.add(R.drawable.ic_action_tick, R.string.unsplit_adjust_amount);
+        unsplitActions.add(R.drawable.ic_action_tick, R.string.unsplit_adjust_evenly);
+        unsplitActions.add(R.drawable.ic_action_tick, R.string.unsplit_adjust_last);
+        unsplitActions.setOnActionClickListener(unsplitActionListener);
     }
 
-    private QuickActionWidget.OnQuickActionClickListener unsplitActionListener = (widget, position) -> {
+    private final ActionSheet.OnActionClickListener unsplitActionListener = position -> {
         switch (position) {
             case 0:
                 createSplit(false);
@@ -380,7 +379,7 @@ public class TransactionActivity extends AbstractTransactionActivity {
     protected void onClick(View v, int id) {
         super.onClick(v, id);
         if (id == R.id.unsplit_action) {
-            unsplitActionGrid.show(v);
+            unsplitActions.show();
         } else if (id == R.id.add_split) {
             createSplit(false);
         } else if (id == R.id.add_split_transfer) {

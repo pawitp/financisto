@@ -24,8 +24,7 @@ import android.widget.Toast;
 
 import java.util.List;
 
-import greendroid.widget.QuickActionGrid;
-import greendroid.widget.QuickActionWidget;
+import ru.orangesoftware.financisto.view.ActionSheet;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.adapter.ItemListAdapter;
 import ru.orangesoftware.financisto.adapter.BlotterListAdapter;
@@ -65,8 +64,8 @@ public class BlotterFragment extends AbstractListFragment {
     protected ImageButton bTemplate;
     protected ImageButton bSearch;
 
-    protected QuickActionGrid transactionActionGrid;
-    protected QuickActionGrid addButtonActionGrid;
+    protected ActionSheet transactionActions;
+    protected ActionSheet addButtonActions;
 
     private TotalCalculationTask calculationTask;
 
@@ -220,8 +219,8 @@ public class BlotterFragment extends AbstractListFragment {
 
         applyFilter();
         calculateTotals();
-        prepareTransactionActionGrid();
-        prepareAddButtonActionGrid();
+        prepareTransactionActions();
+        prepareAddButtonActions();
     }
 
     private void showTotals() {
@@ -230,19 +229,19 @@ public class BlotterFragment extends AbstractListFragment {
         startForResult(intent, -1);
     }
 
-    protected void prepareTransactionActionGrid() {
-        transactionActionGrid = new QuickActionGrid(requireContext());
-        transactionActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_info, R.string.info));
-        transactionActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_edit, R.string.edit));
-        transactionActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_trash, R.string.delete));
-        transactionActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_copy, R.string.duplicate));
-        transactionActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_tick, R.string.unreconcile));
-        transactionActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_double_tick, R.string.reconcile));
-        transactionActionGrid.setOnQuickActionClickListener(transactionActionListener);
+    protected void prepareTransactionActions() {
+        transactionActions = new ActionSheet(requireContext());
+        transactionActions.add(R.drawable.ic_action_info, R.string.info);
+        transactionActions.add(R.drawable.ic_action_edit, R.string.edit);
+        transactionActions.add(R.drawable.ic_action_trash, R.string.delete);
+        transactionActions.add(R.drawable.ic_action_copy, R.string.duplicate);
+        transactionActions.add(R.drawable.ic_action_tick, R.string.unreconcile);
+        transactionActions.add(R.drawable.ic_action_double_tick, R.string.reconcile);
+        transactionActions.setOnActionClickListener(transactionActionListener);
     }
 
-    private QuickActionWidget.OnQuickActionClickListener transactionActionListener = new QuickActionWidget.OnQuickActionClickListener() {
-        public void onQuickActionClicked(QuickActionWidget widget, int position) {
+    private final ActionSheet.OnActionClickListener transactionActionListener = new ActionSheet.OnActionClickListener() {
+        public void onActionClicked(int position) {
             switch (position) {
                 case 0:
                     showTransactionInfo(selectedId);
@@ -267,23 +266,23 @@ public class BlotterFragment extends AbstractListFragment {
 
     };
 
-    private void prepareAddButtonActionGrid() {
-        addButtonActionGrid = new QuickActionGrid(requireContext());
-        addButtonActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.actionbar_add_big, R.string.transaction));
-        addButtonActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_transfer, R.string.transfer));
+    private void prepareAddButtonActions() {
+        addButtonActions = new ActionSheet(requireContext());
+        addButtonActions.add(R.drawable.actionbar_add_big, R.string.transaction);
+        addButtonActions.add(R.drawable.ic_action_transfer, R.string.transfer);
         if (addTemplateToAddButton()) {
-            addButtonActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.actionbar_tiles_large, R.string.template));
+            addButtonActions.add(R.drawable.actionbar_tiles_large, R.string.template);
         } else {
-            addButtonActionGrid.setNumColumns(2);
+            addButtonActions.setNumColumns(2);
         }
-        addButtonActionGrid.setOnQuickActionClickListener(addButtonActionListener);
+        addButtonActions.setOnActionClickListener(addButtonActionListener);
     }
 
     protected boolean addTemplateToAddButton() {
         return true;
     }
 
-    private QuickActionWidget.OnQuickActionClickListener addButtonActionListener = (widget, position) -> {
+    private final ActionSheet.OnActionClickListener addButtonActionListener = position -> {
         switch (position) {
             case 0:
                 addItem(NEW_TRANSACTION_REQUEST, TransactionActivity.class);
@@ -365,7 +364,7 @@ public class BlotterFragment extends AbstractListFragment {
         if (showAllBlotterButtons) {
             addItem(NEW_TRANSACTION_REQUEST, TransactionActivity.class);
         } else {
-            addButtonActionGrid.show(bAdd);
+            addButtonActions.show();
         }
     }
 
@@ -485,7 +484,7 @@ public class BlotterFragment extends AbstractListFragment {
     protected void onItemClick(View v, int position, long id) {
         if (isQuickMenuEnabledForTransaction(requireContext())) {
             selectedId = id;
-            transactionActionGrid.show(v);
+            transactionActions.show();
         } else {
             showTransactionInfo(id);
         }

@@ -28,8 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-import greendroid.widget.QuickActionGrid;
-import greendroid.widget.QuickActionWidget;
+import ru.orangesoftware.financisto.view.ActionSheet;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.adapter.ItemListAdapter;
 import ru.orangesoftware.financisto.adapter.AccountListAdapter2;
@@ -55,7 +54,7 @@ public class AccountListFragment extends AbstractListFragment {
     private static final int VIEW_ACCOUNT_REQUEST = 3;
     private static final int PURGE_ACCOUNT_REQUEST = 4;
 
-    private QuickActionWidget accountActionGrid;
+    private ActionSheet accountActions;
 
     public AccountListFragment() {
         super(R.layout.account_list);
@@ -76,32 +75,32 @@ public class AccountListFragment extends AbstractListFragment {
     @Override
     protected boolean onListItemLongClick(View view, int position, long id) {
         selectedId = id;
-        prepareAccountActionGrid();
-        accountActionGrid.show(view);
+        prepareAccountActions();
+        accountActions.show();
         return true;
     }
 
-    protected void prepareAccountActionGrid() {
+    protected void prepareAccountActions() {
         Account a = db.getAccount(selectedId);
-        accountActionGrid = new QuickActionGrid(requireContext());
-        accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_info, R.string.info));
-        accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_list, R.string.blotter));
-        accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_edit, R.string.edit));
-        accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_add, R.string.transaction));
-        accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_transfer, R.string.transfer));
-        accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_tick, R.string.balance));
-        accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_flash, R.string.delete_old_transactions));
+        accountActions = new ActionSheet(requireContext()).setTitle(a.title);
+        accountActions.add(R.drawable.ic_action_info, R.string.info);
+        accountActions.add(R.drawable.ic_action_list, R.string.blotter);
+        accountActions.add(R.drawable.ic_action_edit, R.string.edit);
+        accountActions.add(R.drawable.ic_action_add, R.string.transaction);
+        accountActions.add(R.drawable.ic_action_transfer, R.string.transfer);
+        accountActions.add(R.drawable.ic_action_tick, R.string.balance);
+        accountActions.add(R.drawable.ic_action_flash, R.string.delete_old_transactions);
         if (a.isActive) {
-            accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_lock_closed, R.string.close_account));
+            accountActions.add(R.drawable.ic_action_lock_closed, R.string.close_account);
         } else {
-            accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_lock_open, R.string.reopen_account));
+            accountActions.add(R.drawable.ic_action_lock_open, R.string.reopen_account);
         }
-        accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_trash, R.string.delete_account));
-        accountActionGrid.setOnQuickActionClickListener(accountActionListener);
+        accountActions.add(R.drawable.ic_action_trash, R.string.delete_account);
+        accountActions.setOnActionClickListener(accountActionListener);
     }
 
-    private QuickActionWidget.OnQuickActionClickListener accountActionListener = new QuickActionWidget.OnQuickActionClickListener() {
-        public void onQuickActionClicked(QuickActionWidget widget, int position) {
+    private final ActionSheet.OnActionClickListener accountActionListener = new ActionSheet.OnActionClickListener() {
+        public void onActionClicked(int position) {
             switch (position) {
                 case 0:
                     showAccountInfo(selectedId);
@@ -265,8 +264,8 @@ public class AccountListFragment extends AbstractListFragment {
     protected void onItemClick(View v, int position, long id) {
         if (isQuickMenuEnabledForAccount(requireContext())) {
             selectedId = id;
-            prepareAccountActionGrid();
-            accountActionGrid.show(v);
+            prepareAccountActions();
+            accountActions.show();
         } else {
             showAccountTransactions(id);
         }
