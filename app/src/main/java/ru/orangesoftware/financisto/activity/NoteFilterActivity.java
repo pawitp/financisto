@@ -10,6 +10,7 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.NoteFilterBinding;
 import android.app.Activity;
 
 import android.content.Context;
@@ -26,6 +27,8 @@ import ru.orangesoftware.financisto.utils.MyPreferences;
 
 public class NoteFilterActivity extends BaseActivity {
 
+    private NoteFilterBinding binding;
+
     public static final String NOTE_CONTAINING = "note_containing";
 
     private EditText edNoteContaining;
@@ -33,13 +36,14 @@ public class NoteFilterActivity extends BaseActivity {
         @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.note_filter);
+        binding = NoteFilterBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
+        setContentView(binding.getRoot());
 
         Intent intent = getIntent();
 
-        edNoteContaining = findViewById(R.id.edNoteContaining);
+        edNoteContaining = binding.edNoteContaining;
 
-        Button bOk = findViewById(R.id.bOK);
+        Button bOk = binding.buttons.bOK;
         bOk.setOnClickListener(v -> {
             Intent data = new Intent();
 
@@ -49,13 +53,13 @@ public class NoteFilterActivity extends BaseActivity {
             finish();
         });
 
-        Button bCancel = findViewById(R.id.bCancel);
+        Button bCancel = binding.buttons.bCancel;
         bCancel.setOnClickListener(v -> {
             setResult(RESULT_CANCELED);
             finish();
         });
 
-        Button bNoFilter = findViewById(R.id.bNoFilter);
+        Button bNoFilter = binding.bNoFilter;
         bNoFilter.setOnClickListener(v -> {
             setResult(RESULT_FIRST_USER);
             finish();

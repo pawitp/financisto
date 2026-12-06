@@ -8,6 +8,9 @@
 
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.ExchangeRateListBinding;
+import androidx.annotation.Nullable;
+import android.view.LayoutInflater;
 import ru.orangesoftware.financisto.utils.BackgroundTask;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -43,6 +46,21 @@ import static ru.orangesoftware.financisto.utils.Utils.formatRateDate;
 
 public class ExchangeRatesListFragment extends AbstractListFragment {
 
+    private ExchangeRateListBinding binding;
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        View view = super.onCreateView(inflater, container, savedInstanceState);
+        binding = ExchangeRateListBinding.bind(view);
+        return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
     private static final int ADD_RATE = 1;
     private static final int EDIT_RATE = 1;
 
@@ -63,9 +81,9 @@ public class ExchangeRatesListFragment extends AbstractListFragment {
         super.internalOnCreate(savedInstanceState);
         currencies = db.getAllCurrenciesList("name");
 
-        fromCurrencySpinner = findViewById(R.id.spinnerFromCurrency);
+        fromCurrencySpinner = binding.spinnerFromCurrency;
         fromCurrencySpinner.setPromptId(R.string.rate_from_currency);
-        toCurrencySpinner = findViewById(R.id.spinnerToCurrency);
+        toCurrencySpinner = binding.spinnerToCurrency;
         toCurrencySpinner.setPromptId(R.string.rate_to_currency);
 
         if (currencies.size() > 0) {
@@ -99,10 +117,10 @@ public class ExchangeRatesListFragment extends AbstractListFragment {
             });
             fromCurrencySpinner.setSelection(findDefaultCurrency());
 
-            ImageButton bFlip = findViewById(R.id.bFlip);
+            ImageButton bFlip = binding.bFlip;
             bFlip.setOnClickListener(arg0 -> flipCurrencies());
 
-            ImageButton bRefresh = findViewById(R.id.bRefresh);
+            ImageButton bRefresh = binding.bRefresh;
             bRefresh.setOnClickListener(arg0 -> refreshAllRates());
         }
     }

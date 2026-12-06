@@ -10,6 +10,7 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.adapter;
 
+import ru.orangesoftware.financisto.databinding.CategoryListItem2Binding;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Map;
@@ -92,7 +93,7 @@ public class CategoryListAdapter2 extends ItemListAdapter<CategoryListAdapter2.H
 
 	@Override
 	protected Holder createHolder(@NonNull ViewGroup parent, int viewType) {
-		return new Holder(inflater.inflate(R.layout.category_list_item2, parent, false));
+		return new Holder(CategoryListItem2Binding.inflate(inflater, parent, false));
 	}
 
 	@Override
@@ -189,12 +190,12 @@ public class CategoryListAdapter2 extends ItemListAdapter<CategoryListAdapter2.H
 		public TextView title;
 		public TextView label;
 
-		Holder(View convertView) {
-			super(convertView);
-            indicator = (TextView)convertView.findViewById(R.id.indicator);
-			span = (ImageView)convertView.findViewById(R.id.span);
-			title = (TextView)convertView.findViewById(R.id.line1);
-			label = (TextView)convertView.findViewById(R.id.label);
+		Holder(CategoryListItem2Binding b) {
+			super(b.getRoot());
+            indicator = b.indicator;
+			span = b.span;
+			title = b.line1;
+			label = b.label;
 		}
 		
 	}

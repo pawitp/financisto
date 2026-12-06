@@ -8,72 +8,72 @@
   Contributors:
       Denis Solonenko - initial API and implementation
 -->
-<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
-    a:id="@+id/top_layout"
-    a:layout_width="match_parent"
-    a:layout_height="wrap_content"
-    a:background="?android:attr/listChoiceBackgroundIndicator"
-    a:clickable="true"
-    a:focusable="true"
-    a:gravity="center_vertical"
-    a:minHeight="@dimen/select_entry_height"
-    a:orientation="horizontal"
-    a:paddingStart="8dp"
-    a:paddingEnd="?android:attr/scrollbarSize">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/top_layout"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?android:attr/listChoiceBackgroundIndicator"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/select_entry_height"
+    android:orientation="horizontal"
+    android:paddingStart="8dp"
+    android:paddingEnd="?android:attr/scrollbarSize">
 
 
-    <LinearLayout a:orientation="horizontal"
-                  a:layout_width="match_parent"
-                  a:layout_height="wrap_content"
-                  a:layout_margin="0dp"
-                  a:padding="0dp"
-                  a:id="@+id/list_node_row">
+    <LinearLayout android:orientation="horizontal"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_margin="0dp"
+                  android:padding="0dp"
+                  android:id="@+id/list_node_row">
     
         <RelativeLayout
-            a:layout_width="0dp"
-            a:layout_height="wrap_content"
-            a:layout_marginBottom="3dip"
-            a:layout_marginTop="3dip"
-            a:layout_weight="1"
-            a:duplicateParentState="true">
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="3dip"
+            android:layout_marginTop="3dip"
+            android:layout_weight="1"
+            android:duplicateParentState="true">
     
             <TextView
-                a:id="@+id/label"
-                a:layout_width="wrap_content"
-                a:layout_height="wrap_content"
-                a:duplicateParentState="true"
-                a:ellipsize="end"
-                a:fadingEdge="horizontal"
-                a:maxLines="1"
-                a:textAppearance="?android:attr/textAppearanceMedium" />
+                android:id="@+id/label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:duplicateParentState="true"
+                android:ellipsize="end"
+                android:fadingEdge="horizontal"
+                android:maxLines="1"
+                android:textAppearance="?android:attr/textAppearanceMedium" />
     
             <TextView
-                a:id="@+id/data"
-                a:layout_width="wrap_content"
-                a:layout_height="wrap_content"
-                a:layout_alignLeft="@+id/label"
-                a:layout_below="@+id/label"
-                a:duplicateParentState="true"
-                a:maxLines="2"
-                a:textAppearance="?android:attr/textAppearanceSmall" />
+                android:id="@+id/data"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignLeft="@+id/label"
+                android:layout_below="@+id/label"
+                android:duplicateParentState="true"
+                android:maxLines="2"
+                android:textAppearance="?android:attr/textAppearanceSmall" />
     
         </RelativeLayout>
     
         <ImageView
-            a:id="@+id/more"
+            android:id="@+id/more"
             style="@style/MoreButton"
-            a:layout_width="wrap_content"
-            a:layout_height="wrap_content"
-            a:layout_gravity="bottom"/>
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"/>
     
         <ImageView
-            a:id="@+id/plus_minus"
+            android:id="@+id/plus_minus"
             style="@style/PlusButton"
-            a:layout_width="wrap_content"
-            a:layout_height="wrap_content"
-            a:layout_gravity="center_vertical"
-            a:clickable="true"
-            a:focusable="true" />
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:clickable="true"
+            android:focusable="true" />
         
     </LinearLayout>
 

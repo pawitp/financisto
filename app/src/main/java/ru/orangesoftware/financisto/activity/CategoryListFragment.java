@@ -10,6 +10,9 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.CategoryListBinding;
+import androidx.annotation.Nullable;
+import androidx.annotation.NonNull;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.Intent;
 import android.database.Cursor;
@@ -35,6 +38,21 @@ import ru.orangesoftware.financisto.model.CategoryTree;
 
 public class CategoryListFragment extends AbstractListFragment {
 
+    private CategoryListBinding binding;
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        View view = super.onCreateView(inflater, container, savedInstanceState);
+        binding = CategoryListBinding.bind(view);
+        return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
     private static final int NEW_CATEGORY_REQUEST = 1;
     private static final int EDIT_CATEGORY_REQUEST = 2;
 
@@ -50,18 +68,18 @@ public class CategoryListFragment extends AbstractListFragment {
         super.internalOnCreate(savedInstanceState);
         categories = db.getCategoriesTree(false);
         attributes = db.getAllAttributesMap();
-        ImageButton b = findViewById(R.id.bAttributes);
+        ImageButton b = binding.bAttributes;
         b.setOnClickListener(v -> {
             Intent intent = new Intent(requireContext(), AttributeListActivity.class);
             startForResult(intent, 0);
         });
-        b = findViewById(R.id.bCollapseAll);
+        b = binding.bCollapseAll;
         b.setOnClickListener(v -> ((CategoryListAdapter2) adapter).collapseAllCategories());
-        b = findViewById(R.id.bExpandAll);
+        b = binding.bExpandAll;
         b.setOnClickListener(v -> ((CategoryListAdapter2) adapter).expandAllCategories());
-        b = findViewById(R.id.bSort);
+        b = binding.bSort;
         b.setOnClickListener(v -> sortByTitle());
-        b = findViewById(R.id.bFix);
+        b = binding.bFix;
         b.setOnClickListener(v -> reIndex());
     }
 

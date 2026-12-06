@@ -10,6 +10,8 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.dialog;
 
+import ru.orangesoftware.financisto.databinding.InfoDialogBinding;
+import ru.orangesoftware.financisto.databinding.InfoDialogTitleBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.app.Dialog;
 import android.content.Context;
@@ -71,8 +73,8 @@ public class TransactionInfoDialog {
         if (ti.parentId > 0) {
             ti = db.getTransactionInfo(ti.parentId);
         }
-        View v = layoutInflater.inflate(R.layout.info_dialog, null);
-        LinearLayout layout = v.findViewById(R.id.list);
+        InfoDialogBinding v = InfoDialogBinding.inflate(layoutInflater);
+        LinearLayout layout = v.list;
 
         View titleView = createTitleView(ti, layout);
         createMainInfoNodes(ti, layout);
@@ -179,10 +181,10 @@ public class TransactionInfoDialog {
     }
 
     private View createTitleView(TransactionInfo ti, LinearLayout layout) {
-        View titleView = layoutInflater.inflate(R.layout.info_dialog_title, null);
-        TextView titleLabel = titleView.findViewById(R.id.label);
-        TextView titleData = titleView.findViewById(R.id.data);
-        ImageView titleIcon = titleView.findViewById(R.id.icon);
+        InfoDialogTitleBinding title = InfoDialogTitleBinding.inflate(layoutInflater);
+        TextView titleLabel = title.label;
+        TextView titleData = title.data;
+        ImageView titleIcon = title.icon;
         if (ti.isTemplate()) {
             titleLabel.setText(ti.templateName);
         } else {
@@ -196,23 +198,23 @@ public class TransactionInfoDialog {
         TransactionStatus status = ti.status;
         titleData.setText(context.getString(status.titleId));
         titleIcon.setImageResource(status.iconId);
-        return titleView;
+        return title.getRoot();
     }
 
-    private void showDialog(final BlotterFragment blotterActivity, final long transactionId, final View v, View titleView) {
+    private void showDialog(final BlotterFragment blotterActivity, final long transactionId, final InfoDialogBinding v, View titleView) {
         final Dialog d = new MaterialAlertDialogBuilder(blotterActivity.requireContext())
                 .setCustomTitle(titleView)
-                .setView(v)
+                .setView(v.getRoot())
                 .create();
         d.setCanceledOnTouchOutside(true);
 
-        Button bEdit = v.findViewById(R.id.bEdit);
+        Button bEdit = v.bEdit;
         bEdit.setOnClickListener(arg0 -> {
             d.dismiss();
             new BlotterOperations(blotterActivity, db, transactionId).editTransaction();
         });
 
-        Button bClose = v.findViewById(R.id.bClose);
+        Button bClose = v.bClose;
         bClose.setOnClickListener(arg0 -> d.dismiss());
 
         d.show();

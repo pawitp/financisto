@@ -8,6 +8,7 @@
 
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.TotalsDetailsBinding;
 import ru.orangesoftware.financisto.utils.BackgroundTask;
 
 import android.graphics.drawable.Drawable;
@@ -35,6 +36,8 @@ import java.util.List;
  */
 public abstract class AbstractTotalsDetailsActivity extends AbstractActivity {
 
+    private TotalsDetailsBinding binding;
+
     private LinearLayout layout;
     private View calculatingNode;
     private Utils u;
@@ -50,13 +53,14 @@ public abstract class AbstractTotalsDetailsActivity extends AbstractActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        setContentView(R.layout.totals_details);
+        binding = TotalsDetailsBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
+        setContentView(binding.getRoot());
 
         u = new Utils(this);
-        layout = (LinearLayout)findViewById(R.id.list);
+        layout = binding.list;
         calculatingNode = x.addTitleNodeNoDivider(layout, R.string.calculating);
 
-        Button bOk = (Button)findViewById(R.id.bOK);
+        Button bOk = binding.buttons.bOK;
         bOk.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

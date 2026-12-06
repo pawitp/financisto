@@ -1,5 +1,8 @@
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.CategorySelectorBinding;
+import androidx.annotation.Nullable;
+import android.view.LayoutInflater;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.res.Resources;
@@ -24,6 +27,21 @@ import java.util.List;
 import java.util.Map;
 
 public class CategorySelectorFragment extends AbstractListFragment {
+
+    private CategorySelectorBinding binding;
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        View view = super.onCreateView(inflater, container, savedInstanceState);
+        binding = CategorySelectorBinding.bind(view);
+        return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
 
     public static final String SELECTED_CATEGORY_ID = "SELECTED_CATEGORY_ID";
     public static final String EXCLUDED_SUB_TREE_ID = "EXCLUDED_SUB_TREE_ID";
@@ -57,13 +75,13 @@ public class CategorySelectorFragment extends AbstractListFragment {
         }
         attributes = db.getAllAttributesMap();
 
-        bBack = findViewById(R.id.bBack);
+        bBack = binding.bBack;
         bBack.setOnClickListener(view -> {
             if (navigator.goBack()) {
                 recreateAdapter();
             }
         });
-        Button bSelect = findViewById(R.id.bSelect);
+        Button bSelect = binding.bSelect;
         bSelect.setOnClickListener(view -> confirmSelection());
         
         Intent intent = getIntent();

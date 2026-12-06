@@ -10,6 +10,10 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.AccountListBinding;
+import ru.orangesoftware.financisto.databinding.TotalTextBinding;
+import androidx.annotation.Nullable;
+import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -48,6 +52,21 @@ import static ru.orangesoftware.financisto.utils.MyPreferences.isQuickMenuEnable
 
 public class AccountListFragment extends AbstractListFragment {
 
+    private AccountListBinding binding;
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        View view = super.onCreateView(inflater, container, savedInstanceState);
+        binding = AccountListBinding.bind(view);
+        return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
     private static final int NEW_ACCOUNT_REQUEST = 1;
 
     public static final int EDIT_ACCOUNT_REQUEST = 2;
@@ -69,7 +88,7 @@ public class AccountListFragment extends AbstractListFragment {
     }
 
     private void setupUi() {
-        findViewById(R.id.integrity_error).setOnClickListener(v -> v.setVisibility(View.GONE));
+        binding.integrityError.setOnClickListener(v -> v.setVisibility(View.GONE));
     }
 
     @Override
@@ -153,7 +172,7 @@ public class AccountListFragment extends AbstractListFragment {
             totalCalculationTask.stop();
             totalCalculationTask.cancel(true);
         }
-        TextView totalText = findViewById(R.id.total);
+        TextView totalText = TotalTextBinding.bind(binding.getRoot()).total;
         totalText.setOnClickListener(view -> showTotals());
         totalCalculationTask = new AccountTotalsCalculationTask(requireContext(), db, totalText);
         totalCalculationTask.execute();

@@ -10,6 +10,7 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.BlotterFilterBinding;
 import java.time.format.DateTimeFormatter;
 
 import android.content.Intent;
@@ -33,6 +34,8 @@ import java.util.List;
 import static ru.orangesoftware.financisto.blotter.BlotterFilter.FROM_ACCOUNT_ID;
 
 public class BlotterFilterActivity extends FilterAbstractActivity {
+
+    private BlotterFilterBinding binding;
 	
     public static final String IS_ACCOUNT_FILTER = "IS_ACCOUNT_FILTER";
 	private static final TransactionStatus[] statuses = TransactionStatus.values();
@@ -57,13 +60,14 @@ public class BlotterFilterActivity extends FilterAbstractActivity {
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		setContentView(R.layout.blotter_filter);
+		binding = BlotterFilterBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
+		setContentView(binding.getRoot());
 		
 		df = DateUtils.getShortDateFormat(this);
 		sortBlotterEntries = getResources().getStringArray(R.array.sort_blotter_entries);
         noFilterValue = getString(R.string.no_filter);
         
-		LinearLayout layout = findViewById(R.id.layout);
+		LinearLayout layout = binding.layout;
 		period = x.addFilterNodeMinus(layout, R.id.period, R.id.period_clear, R.string.period, R.string.no_filter);
 		account = x.addFilterNodeMinus(layout, R.id.account, R.id.account_clear, R.string.account, R.string.no_filter);
 		currency = x.addFilterNodeMinus(layout, R.id.currency, R.id.currency_clear, R.string.currency, R.string.no_filter);
@@ -74,7 +78,7 @@ public class BlotterFilterActivity extends FilterAbstractActivity {
 		status = x.addFilterNodeMinus(layout, R.id.status, R.id.status_clear, R.string.transaction_status, R.string.no_filter);
 		sortOrder = x.addFilterNodeMinus(layout, R.id.sort_order, R.id.sort_order_clear, R.string.sort_order, 0, sortBlotterEntries[0]);
 
-		Button bOk = findViewById(R.id.bOK);
+		Button bOk = binding.bOK;
 		bOk.setOnClickListener(v -> {
             Intent data = new Intent();
             filter.toIntent(data);
@@ -82,13 +86,13 @@ public class BlotterFilterActivity extends FilterAbstractActivity {
             finish();
         });
 		
-		Button bCancel = findViewById(R.id.bCancel);
+		Button bCancel = binding.bCancel;
 		bCancel.setOnClickListener(v -> {
             setResult(RESULT_CANCELED);
             finish();
         });
 		
-		ImageButton bNoFilter = findViewById(R.id.bNoFilter);
+		ImageButton bNoFilter = binding.bNoFilter;
 		bNoFilter.setOnClickListener(v -> {
 			if (isAccountFilter()) {
 				Intent data = new Intent();

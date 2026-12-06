@@ -51,6 +51,6 @@
 
 
 
-	<include layout="@layout/ok_cancel_buttons" />
+	<include android:id="@+id/buttons" layout="@layout/ok_cancel_buttons" />
 
 </LinearLayout>

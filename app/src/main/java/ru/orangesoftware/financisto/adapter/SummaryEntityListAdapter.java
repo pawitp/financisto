@@ -1,5 +1,6 @@
 package ru.orangesoftware.financisto.adapter;
 
+import ru.orangesoftware.financisto.databinding.SummaryEntityListItemBinding;
 import android.content.Context;
 import android.view.View;
 import android.view.ViewGroup;
@@ -39,7 +40,7 @@ public class SummaryEntityListAdapter extends ItemListAdapter<SummaryEntityListA
 
     @Override
     protected Holder createHolder(@NonNull ViewGroup parent, int viewType) {
-        return new Holder(inflater.inflate(R.layout.summary_entity_list_item, parent, false));
+        return new Holder(SummaryEntityListItemBinding.inflate(inflater, parent, false));
     }
 
     @Override
@@ -61,11 +62,11 @@ public class SummaryEntityListAdapter extends ItemListAdapter<SummaryEntityListA
         final TextView title;
         final TextView label;
 
-        Holder(View view) {
-            super(view);
-            icon = view.findViewById(R.id.icon);
-            title = view.findViewById(R.id.line1);
-            label = view.findViewById(R.id.label);
+        Holder(SummaryEntityListItemBinding b) {
+            super(b.getRoot());
+            icon = b.icon;
+            title = b.line1;
+            label = b.label;
         }
     }
 

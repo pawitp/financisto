@@ -8,6 +8,7 @@
 
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.ExchangeRateBinding;
 import androidx.fragment.app.FragmentActivity;
 import android.content.Intent;
 import android.os.Bundle;
@@ -33,6 +34,8 @@ import static ru.orangesoftware.financisto.utils.Utils.formatRateDate;
 
 public class ExchangeRateActivity extends AbstractActivity implements RateNodeOwner {
 
+    private ExchangeRateBinding binding;
+
     public static final String RATE_DATE = "RATE_DATE";
     public static final String TO_CURRENCY_ID = "TO_CURRENCY_ID";
     public static final String FROM_CURRENCY_ID = "FROM_CURRENCY_ID";
@@ -49,7 +52,8 @@ public class ExchangeRateActivity extends AbstractActivity implements RateNodeOw
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.exchange_rate);
+        binding = ExchangeRateBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
+        setContentView(binding.getRoot());
 
         Intent intent = getIntent();
         if (intent == null) {
@@ -57,7 +61,7 @@ public class ExchangeRateActivity extends AbstractActivity implements RateNodeOw
             return;
         }
 
-        Button bOK = findViewById(R.id.bOK);
+        Button bOK = binding.buttons.bOK;
         bOK.setOnClickListener(arg0 -> {
             ExchangeRate rate = createRateFromUI();
             db.replaceRate(rate, originalDate);
@@ -66,14 +70,14 @@ public class ExchangeRateActivity extends AbstractActivity implements RateNodeOw
             finish();
         });
 
-        Button bCancel = findViewById(R.id.bCancel);
+        Button bCancel = binding.buttons.bCancel;
         bCancel.setOnClickListener(arg0 -> {
             setResult(RESULT_CANCELED);
             finish();
         });
 
         if (validateIntent(intent)) {
-            LinearLayout layout = findViewById(R.id.list);
+            LinearLayout layout = binding.list;
             updateUI(layout);
         } else {
             finish();

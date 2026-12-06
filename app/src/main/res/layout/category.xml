@@ -18,5 +18,5 @@
 			android:id="@+id/layout" android:layout_width="match_parent"
 			android:orientation="vertical" />
 	</ScrollView>
-	<include layout="@layout/ok_cancel_buttons" />
+	<include android:id="@+id/buttons" layout="@layout/ok_cancel_buttons" />
 </LinearLayout>	

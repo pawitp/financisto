@@ -10,6 +10,7 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.adapter;
 
+import ru.orangesoftware.financisto.databinding.AccountListItemBinding;
 import java.time.format.DateTimeFormatter;
 
 import android.content.Context;
@@ -49,7 +50,7 @@ public class AccountListAdapter2 extends CursorItemAdapter<AccountListAdapter2.A
 
     @Override
     protected AccountListItemHolder createHolder(@NonNull ViewGroup parent, int viewType) {
-        return new AccountListItemHolder(inflater.inflate(R.layout.account_list_item, parent, false));
+        return new AccountListItemHolder(AccountListItemBinding.inflate(inflater, parent, false));
     }
 
     @Override
@@ -122,17 +123,17 @@ public class AccountListAdapter2 extends CursorItemAdapter<AccountListAdapter2.A
         TextView rightView;
         ProgressBar progressBar;
 
-        AccountListItemHolder(View view) {
-            super(view);
-            iconView = view.findViewById(R.id.icon);
-            iconOverView = view.findViewById(R.id.active_icon);
-            topView = view.findViewById(R.id.top);
-            centerView = view.findViewById(R.id.center);
-            bottomView = view.findViewById(R.id.bottom);
-            rightCenterView = view.findViewById(R.id.right_center);
-            rightView = view.findViewById(R.id.right);
+        AccountListItemHolder(AccountListItemBinding b) {
+            super(b.getRoot());
+            iconView = b.icon;
+            iconOverView = b.activeIcon;
+            topView = b.top;
+            centerView = b.center;
+            bottomView = b.bottom;
+            rightCenterView = b.rightCenter;
+            rightView = b.right;
             rightView.setVisibility(View.GONE);
-            progressBar = view.findViewById(R.id.progress);
+            progressBar = b.progress;
             progressBar.setVisibility(View.GONE);
         }
 

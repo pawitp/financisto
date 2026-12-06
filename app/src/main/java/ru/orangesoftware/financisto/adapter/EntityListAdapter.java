@@ -1,5 +1,6 @@
 package ru.orangesoftware.financisto.adapter;
 
+import ru.orangesoftware.financisto.databinding.EntityListItemBinding;
 import android.content.Context;
 import android.view.View;
 import android.view.ViewGroup;
@@ -45,7 +46,7 @@ public class EntityListAdapter<T extends MyEntity> extends ItemListAdapter<Entit
 
     @Override
     protected Holder createHolder(@NonNull ViewGroup parent, int viewType) {
-        return new Holder(inflater.inflate(R.layout.entity_list_item, parent, false));
+        return new Holder(EntityListItemBinding.inflate(inflater, parent, false));
     }
 
     @Override
@@ -60,10 +61,10 @@ public class EntityListAdapter<T extends MyEntity> extends ItemListAdapter<Entit
         final ImageView icon;
         final TextView title;
 
-        Holder(View view) {
-            super(view);
-            icon = view.findViewById(R.id.icon);
-            title = view.findViewById(R.id.line1);
+        Holder(EntityListItemBinding b) {
+            super(b.getRoot());
+            icon = b.icon;
+            title = b.line1;
         }
     }
 

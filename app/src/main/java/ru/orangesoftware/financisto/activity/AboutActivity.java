@@ -8,6 +8,7 @@
 
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.AboutBinding;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -20,6 +21,8 @@ import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.utils.Utils;
 
 public class AboutActivity extends BaseActivity {
+
+    private AboutBinding binding;
 
     private static final String[] PAGES = {
             "file:///android_asset/whatsnew.htm",
@@ -36,12 +39,13 @@ public class AboutActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setTitle("Financisto (" + getAppVersion(this) + ")");
 
-        setContentView(R.layout.about);
-        TabLayout tabs = findViewById(R.id.tabs);
+        binding = AboutBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
+        setContentView(binding.getRoot());
+        TabLayout tabs = binding.tabs;
         for (int titleId : TITLES) {
             tabs.addTab(tabs.newTab().setText(titleId).setIcon(R.drawable.ic_tab_about));
         }
-        webView = findViewById(R.id.web_view);
+        webView = binding.webView;
         webView.setBackgroundColor(getColor(R.color.ui_background));
 
         tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {

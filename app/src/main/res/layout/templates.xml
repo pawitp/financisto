@@ -7,35 +7,35 @@
 
 		Contributors: Denis Solonenko - initial API and implementation
 	-->
-<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
-	a:layout_height="match_parent" a:layout_width="match_parent"
-	a:minWidth="300dp" a:orientation="vertical">
-	<EditText style="@style/SearchField" a:id="@+id/searchFilter" a:hint="Type template..."/> <!-- todo.mb move to res -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_height="match_parent" android:layout_width="match_parent"
+	android:minWidth="300dp" android:orientation="vertical">
+	<EditText style="@style/SearchField" android:id="@+id/searchFilter" android:hint="Type template..."/> <!-- todo.mb move to res -->
 	
-	<androidx.recyclerview.widget.RecyclerView a:id="@android:id/list" a:layout_width="match_parent"
-		a:layout_weight="1" a:layout_height="0dp">
+	<androidx.recyclerview.widget.RecyclerView android:id="@android:id/list" android:layout_width="match_parent"
+		android:layout_weight="1" android:layout_height="0dp">
 	</androidx.recyclerview.widget.RecyclerView>
-	<TextView a:id="@id/android:empty" a:layout_width="match_parent"
-		a:layout_weight="1" a:gravity="center" a:text="@string/no_transactions"
-		a:layout_height="?android:attr/listPreferredItemHeight" />
+	<TextView android:id="@id/android:empty" android:layout_width="match_parent"
+		android:layout_weight="1" android:gravity="center" android:text="@string/no_transactions"
+		android:layout_height="?android:attr/listPreferredItemHeight" />
 
-	<LinearLayout a:layout_height="wrap_content"
-		a:layout_width="match_parent" style="@style/ButtonBar">
-		<Button a:layout_height="wrap_content" a:id="@+id/bEditTemplates"
-			a:layout_width="0dp" a:layout_weight="1"
-			a:text="@string/edit"></Button>
-		<ImageButton a:layout_width="wrap_content"
-			a:layout_height="wrap_content" style="@style/MinusButton"
-			a:id="@+id/bMinus" />
-		<TextView a:layout_width="wrap_content"
-			a:layout_height="wrap_content" a:id="@+id/multiplier"
-			a:text="x1" a:textStyle="bold" a:textColor="@color/ui_text"></TextView>
-		<ImageButton a:layout_width="wrap_content"
-			a:layout_height="wrap_content" style="@style/PlusButton"
-			a:id="@+id/bPlus" />
-		<Button a:layout_height="wrap_content" a:id="@+id/bCancel"
-			a:text="@string/cancel" a:layout_width="0dp"
-			a:layout_weight="1" />
+	<LinearLayout android:layout_height="wrap_content"
+		android:layout_width="match_parent" style="@style/ButtonBar">
+		<Button android:layout_height="wrap_content" android:id="@+id/bEditTemplates"
+			android:layout_width="0dp" android:layout_weight="1"
+			android:text="@string/edit"></Button>
+		<ImageButton android:layout_width="wrap_content"
+			android:layout_height="wrap_content" style="@style/MinusButton"
+			android:id="@+id/bMinus" />
+		<TextView android:layout_width="wrap_content"
+			android:layout_height="wrap_content" android:id="@+id/multiplier"
+			android:text="x1" android:textStyle="bold" android:textColor="@color/ui_text"></TextView>
+		<ImageButton android:layout_width="wrap_content"
+			android:layout_height="wrap_content" style="@style/PlusButton"
+			android:id="@+id/bPlus" />
+		<Button android:layout_height="wrap_content" android:id="@+id/bCancel"
+			android:text="@string/cancel" android:layout_width="0dp"
+			android:layout_weight="1" />
 	</LinearLayout>
 
 	

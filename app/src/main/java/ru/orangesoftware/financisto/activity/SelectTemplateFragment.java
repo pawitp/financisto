@@ -10,6 +10,11 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.TemplatesBinding;
+import androidx.annotation.Nullable;
+import androidx.annotation.NonNull;
+import android.view.ViewGroup;
+import android.view.LayoutInflater;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
@@ -31,6 +36,21 @@ import static ru.orangesoftware.financisto.filter.WhereFilter.Operation.LIKE;
 
 public class SelectTemplateFragment extends TemplatesListFragment {
 
+    private TemplatesBinding binding;
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        View view = super.onCreateView(inflater, container, savedInstanceState);
+        binding = TemplatesBinding.bind(view);
+        return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
     public static final String TEMPATE_ID = "template_id";
     public static final String MULTIPLIER = "multiplier";
     public static final String EDIT_AFTER_CREATION = "edit_after_creation";
@@ -47,25 +67,25 @@ public class SelectTemplateFragment extends TemplatesListFragment {
     protected void internalOnCreate(Bundle savedInstanceState) {
         internalOnCreateTemplates();
 
-        Button b = findViewById(R.id.bEditTemplates);
+        Button b = binding.bEditTemplates;
         b.setOnClickListener(arg0 -> {
             setResult(RESULT_CANCELED);
             finish();
             Intent intent = new Intent(requireContext(), TemplatesListActivity.class);
             startActivity(intent);
         });
-        b = findViewById(R.id.bCancel);
+        b = binding.bCancel;
         b.setOnClickListener(arg0 -> {
             setResult(RESULT_CANCELED);
             finish();
         });
-        multiplierText = findViewById(R.id.multiplier);
-        ImageButton ib = findViewById(R.id.bPlus);
+        multiplierText = binding.multiplier;
+        ImageButton ib = binding.bPlus;
         ib.setOnClickListener(arg0 -> incrementMultiplier());
-        ib = findViewById(R.id.bMinus);
+        ib = binding.bMinus;
         ib.setOnClickListener(arg0 -> decrementMultiplier());
         
-        searchFilter = findViewById(R.id.searchFilter);
+        searchFilter = binding.searchFilter;
         searchFilter.addTextChangedListener(new SearchFilterTextWatcherListener(FILTER_DELAY_MILLIS) {
             @Override
             public void clearFilter(String oldFilter) {

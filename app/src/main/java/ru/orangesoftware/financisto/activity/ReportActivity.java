@@ -10,6 +10,8 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.ReportBinding;
+import ru.orangesoftware.financisto.databinding.TotalTextBinding;
 import ru.orangesoftware.financisto.utils.BackgroundTask;
 
 import android.app.ListActivity;
@@ -51,6 +53,8 @@ import ru.orangesoftware.financisto.utils.Utils;
 
 public class ReportActivity extends BaseActivity implements RefreshSupportedActivity {
 
+    private ReportBinding binding;
+
     protected static final int FILTER_REQUEST = 1;
 
     public static final String FILTER_INCOME_EXPENSE = "FILTER_INCOME_EXPENSE";
@@ -70,15 +74,16 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
     	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		setContentView(R.layout.report);
-		listView = findViewById(android.R.id.list);
+		binding = ReportBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
+		setContentView(binding.getRoot());
+		listView = binding.list;
 		ItemLists.setUp(listView);
-		ItemLists.showEmptyView(listView, findViewById(android.R.id.empty));
+		ItemLists.showEmptyView(listView, binding.empty);
 
         db = new DatabaseAdapter(this);
 		db.open();
 
-		bFilter = findViewById(R.id.bFilter);
+		bFilter = binding.bFilter;
 
 		bFilter.setOnClickListener(v -> {
             Intent intent = new Intent(ReportActivity.this, ReportFilterActivity.class);
@@ -86,10 +91,10 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
             startForResult(intent, FILTER_REQUEST);
         });
 
-        bToggle = findViewById(R.id.bToggle);
+        bToggle = binding.bToggle;
         bToggle.setOnClickListener(v -> toggleIncomeExpense());
 
-        ImageButton bPieChart = findViewById(R.id.bPieChart);
+        ImageButton bPieChart = binding.bPieChart;
         bPieChart.setOnClickListener(v -> showPieChart());
 
 		Intent intent = getIntent();
@@ -136,7 +141,7 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
 
     private void showOrRemoveTotals() {
         if (!currentReport.shouldDisplayTotal()) {
-            findViewById(R.id.total).setVisibility(View.GONE);
+            TotalTextBinding.bind(binding.getRoot()).total.setVisibility(View.GONE);
         }
     }
 
@@ -178,7 +183,7 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
     }
 
     private void applyFilter() {
-        TextView tv = findViewById(R.id.period);
+        TextView tv = binding.period;
         if (currentReport instanceof PeriodReport) {
             disableFilter();
             tv.setVisibility(View.GONE);
@@ -256,7 +261,7 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
 
     private void displayTotal(Total total) {
         if (currentReport.shouldDisplayTotal()) {
-            TextView totalText = findViewById(R.id.total);
+            TextView totalText = TotalTextBinding.bind(binding.getRoot()).total;
             Utils u = new Utils(this);
             u.setTotal(totalText, total);
         }
@@ -275,7 +280,7 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
         @Override
         protected void onPreExecute() {
             setBusy(true);
-            ((TextView)findViewById(android.R.id.empty)).setText(R.string.calculating);
+            binding.empty.setText(R.string.calculating);
         }
 
         @Override
@@ -288,11 +293,11 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
         protected void onPostExecute(ReportData data) {
             setBusy(false);
             displayTotal(data.total);
-            ((TextView) findViewById(android.R.id.empty)).setText(R.string.empty_report);
+            binding.empty.setText(R.string.empty_report);
             ReportAdapter adapter = new ReportAdapter(ReportActivity.this, data.units);
             adapter.setOnItemClickListener((view, position, id) -> onListItemClick(id));
             listView.setAdapter(adapter);
-            ItemLists.showEmptyView(listView, findViewById(android.R.id.empty));
+            ItemLists.showEmptyView(listView, binding.empty);
             applyAnimationToListView();
         }
 

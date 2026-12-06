@@ -1,5 +1,6 @@
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.EntityBinding;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -15,6 +16,8 @@ import ru.orangesoftware.financisto.model.MyEntity;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 
 public abstract class MyEntityActivity<T extends MyEntity> extends BaseActivity {
+
+    private EntityBinding binding;
 	
 	public static final String ENTITY_ID_EXTRA = "entityId";
 
@@ -36,17 +39,18 @@ public abstract class MyEntityActivity<T extends MyEntity> extends BaseActivity 
 		@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		setContentView(R.layout.entity);
+		binding = EntityBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
+		setContentView(binding.getRoot());
 
-		CheckBox activityCheckBox = findViewById(R.id.isActive);
+		CheckBox activityCheckBox = binding.isActive;
 		activityCheckBox.setChecked(true);
 
 		db = new DatabaseAdapter(this);
 		db.open();
 		
-		Button bOK = findViewById(R.id.bOK);
+		Button bOK = binding.buttons.bOK;
 		bOK.setOnClickListener(arg0 -> {
-			EditText title = findViewById(R.id.title);
+			EditText title = binding.title;
             entity.title = title.getText().toString();
 			entity.isActive = activityCheckBox.isChecked();
             long id = db.saveOrUpdate(entity);
@@ -56,7 +60,7 @@ public abstract class MyEntityActivity<T extends MyEntity> extends BaseActivity 
             finish();
         });
 
-		Button bCancel = findViewById(R.id.bCancel);
+		Button bCancel = binding.buttons.bCancel;
 		bCancel.setOnClickListener(arg0 -> {
             setResult(RESULT_CANCELED);
             finish();
@@ -74,9 +78,9 @@ public abstract class MyEntityActivity<T extends MyEntity> extends BaseActivity 
 	}
 
     private void editEntity() {
-		EditText title = findViewById(R.id.title);
+		EditText title = binding.title;
 		title.setText(entity.title);
-		CheckBox activityCheckBox = findViewById(R.id.isActive);
+		CheckBox activityCheckBox = binding.isActive;
 		activityCheckBox.setChecked(entity.isActive);
 	}
 }

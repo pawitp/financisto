@@ -10,6 +10,7 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.adapter;
 
+import ru.orangesoftware.financisto.databinding.BudgetListItemBinding;
 import java.util.List;
 
 import ru.orangesoftware.financisto.R;
@@ -64,7 +65,7 @@ public class BudgetListAdapter extends ItemListAdapter<BudgetListAdapter.Holder>
 
 	@Override
 	protected Holder createHolder(@NonNull ViewGroup parent, int viewType) {
-		return new Holder(inflater.inflate(R.layout.budget_list_item, parent, false));
+		return new Holder(BudgetListItemBinding.inflate(inflater, parent, false));
 	}
 
 	@Override
@@ -135,15 +136,15 @@ public class BudgetListAdapter extends ItemListAdapter<BudgetListAdapter.Holder>
 		public TextView rightCenterView;
 		public ProgressBar progressBar;
 		
-		Holder(View view) {
-			super(view);
-			topView = (TextView)view.findViewById(R.id.top);
-			centerView = (TextView)view.findViewById(R.id.center);		
-			bottomView = (TextView)view.findViewById(R.id.bottom);
-			rightView1 = (TextView)view.findViewById(R.id.right1);
-			rightView2 = (TextView)view.findViewById(R.id.right2);
-			rightCenterView = (TextView)view.findViewById(R.id.right_center);
-			progressBar = (ProgressBar)view.findViewById(R.id.progress);
+		Holder(BudgetListItemBinding b) {
+			super(b.getRoot());
+			topView = b.top;
+			centerView = b.center;		
+			bottomView = b.bottom;
+			rightView1 = b.right1;
+			rightView2 = b.right2;
+			rightCenterView = b.rightCenter;
+			progressBar = b.progress;
 		}
 		
 	}

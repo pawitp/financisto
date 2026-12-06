@@ -40,5 +40,5 @@
 	<CheckBox android:layout_height="wrap_content"
 		android:layout_width="match_parent" android:id="@+id/default_value_check" 
 		android:text="@string/attribute_default_value"/>
-	<include layout="@layout/ok_cancel_buttons" />
+	<include android:id="@+id/buttons" layout="@layout/ok_cancel_buttons" />
 </LinearLayout>

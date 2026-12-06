@@ -10,6 +10,11 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.CurrencyListBinding;
+import androidx.annotation.Nullable;
+import androidx.annotation.NonNull;
+import android.view.ViewGroup;
+import android.view.LayoutInflater;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.Intent;
 import android.database.Cursor;
@@ -27,6 +32,21 @@ import ru.orangesoftware.financisto.utils.MenuItemInfo;
 
 public class CurrencyListFragment extends AbstractListFragment {
 
+    private CurrencyListBinding binding;
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        View view = super.onCreateView(inflater, container, savedInstanceState);
+        binding = CurrencyListBinding.bind(view);
+        return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
     private static final int NEW_CURRENCY_REQUEST = 1;
     private static final int EDIT_CURRENCY_REQUEST = 2;
     private static final int MENU_MAKE_DEFAULT = MENU_ADD + 1;
@@ -38,7 +58,7 @@ public class CurrencyListFragment extends AbstractListFragment {
     @Override
     protected void internalOnCreate(Bundle savedInstanceState) {
         super.internalOnCreate(savedInstanceState);
-        ImageButton bRates = findViewById(R.id.bRates);
+        ImageButton bRates = binding.bRates;
         bRates.setOnClickListener(view -> {
             Intent intent = new Intent(requireContext(), ExchangeRatesListActivity.class);
             startActivity(intent);

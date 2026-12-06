@@ -1,5 +1,6 @@
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.BudgetBinding;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
@@ -21,6 +22,8 @@ import java.util.List;
 import static ru.orangesoftware.financisto.activity.CategorySelector.SelectorType.FILTER;
 
 public class BudgetActivity extends AbstractActivity {
+
+    private BudgetBinding binding;
 
     public static final String BUDGET_ID_EXTRA = "budgetId";
 
@@ -48,7 +51,8 @@ public class BudgetActivity extends AbstractActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.budget);
+        binding = BudgetBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
+        setContentView(binding.getRoot());
 
         accountOptions = createAccountsList();
         accountAdapter = new ArrayAdapter<>(this, R.layout.select_dialog_singlechoice_item, accountOptions);
@@ -61,7 +65,7 @@ public class BudgetActivity extends AbstractActivity {
         projectSelector = new ProjectSelector<>(this, db, x, R.string.no_projects);
         projectSelector.initMultiSelect();
 
-        LinearLayout layout = findViewById(R.id.list);
+        LinearLayout layout = binding.list;
 
         titleText = new EditText(this);
         titleText.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
@@ -93,7 +97,7 @@ public class BudgetActivity extends AbstractActivity {
 
         periodRecurText = x.addListNode(layout, R.id.period_recur, R.string.period_recur, R.string.no_recur);
 
-        Button bOK = findViewById(R.id.bOK);
+        Button bOK = binding.buttons.bOK;
         bOK.setOnClickListener(arg0 -> {
             if (checkSelected(budget.currency != null ? budget.currency : budget.account, R.string.select_account)) {
                 updateBudgetFromUI();
@@ -105,7 +109,7 @@ public class BudgetActivity extends AbstractActivity {
             }
         });
 
-        Button bCancel = findViewById(R.id.bCancel);
+        Button bCancel = binding.buttons.bCancel;
         bCancel.setOnClickListener(arg0 -> {
             setResult(RESULT_CANCELED);
             finish();

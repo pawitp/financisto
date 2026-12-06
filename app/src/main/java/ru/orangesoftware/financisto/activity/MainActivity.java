@@ -10,6 +10,7 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.MainTabsBinding;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
@@ -31,6 +32,8 @@ import ru.orangesoftware.financisto.utils.MyPreferences;
 
 public class MainActivity extends BaseActivity {
 
+    private MainTabsBinding binding;
+
     private static final String[] TAB_TAGS = {"accounts", "blotter", "budgets", "reports", "menu"};
     private static final int[] TAB_TITLES = {R.string.accounts, R.string.blotter, R.string.budgets, R.string.reports, R.string.menu};
     private static final int[] TAB_ICONS = {R.drawable.ic_tab_accounts, R.drawable.ic_tab_blotter, R.drawable.ic_tab_budgets, R.drawable.ic_tab_reports, R.drawable.ic_tab_menu};
@@ -44,8 +47,9 @@ public class MainActivity extends BaseActivity {
 
         initialLoad();
 
-        setContentView(R.layout.main_tabs);
-        tabLayout = findViewById(R.id.tabs);
+        binding = MainTabsBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
+        setContentView(binding.getRoot());
+        tabLayout = binding.tabs;
         for (int i = 0; i < TAB_TAGS.length; i++) {
             tabLayout.addTab(tabLayout.newTab()
                     .setTag(TAB_TAGS[i])

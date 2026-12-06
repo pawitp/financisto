@@ -10,6 +10,8 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.DateFilterBinding;
+import ru.orangesoftware.financisto.databinding.FilterPeriodSelectBinding;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -41,6 +43,8 @@ import static ru.orangesoftware.financisto.datetime.DateUtils.is24HourFormat;
 import static ru.orangesoftware.financisto.utils.EnumUtils.createSpinnerAdapter;
 
 public class DateFilterActivity extends BaseActivity {
+
+	private DateFilterBinding binding;
 	
 	public static final String EXTRA_FILTER_PERIOD_TYPE = "filter_period_type";
 	public static final String EXTRA_FILTER_PERIOD_FROM = "filter_period_from";
@@ -61,7 +65,8 @@ public class DateFilterActivity extends BaseActivity {
 		@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		setContentView(R.layout.date_filter);
+		binding = DateFilterBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
+		setContentView(binding.getRoot());
 
 		df = DateUtils.getShortDateFormat(this);
 
@@ -69,12 +74,12 @@ public class DateFilterActivity extends BaseActivity {
         setCorrectPeriods(intent);
         createPeriodsSpinner();
 
-		buttonPeriodFrom = findViewById(R.id.bPeriodFrom);
+		buttonPeriodFrom = binding.bPeriodFrom;
 		buttonPeriodFrom.setOnClickListener(v -> showPeriodDialog(1));
-		buttonPeriodTo = findViewById(R.id.bPeriodTo);
+		buttonPeriodTo = binding.bPeriodTo;
 		buttonPeriodTo.setOnClickListener(v -> showPeriodDialog(2));
 		
-		Button bOk = findViewById(R.id.bOK);
+		Button bOk = binding.buttons.bOK;
 		bOk.setOnClickListener(v -> {
             Intent data = new Intent();
             PeriodType period = periods[spinnerPeriodType.getSelectedItemPosition()];
@@ -85,13 +90,13 @@ public class DateFilterActivity extends BaseActivity {
             finish();
         });
 		
-		Button bCancel = findViewById(R.id.bCancel);
+		Button bCancel = binding.buttons.bCancel;
 		bCancel.setOnClickListener(v -> {
             setResult(RESULT_CANCELED);
             finish();
         });
 		
-		Button bNoFilter = findViewById(R.id.bNoFilter);
+		Button bNoFilter = binding.bNoFilter;
 		bNoFilter.setOnClickListener(v -> {
             setResult(RESULT_FIRST_USER);
             finish();
@@ -123,7 +128,7 @@ public class DateFilterActivity extends BaseActivity {
     }
 
     private void createPeriodsSpinner() {
-        spinnerPeriodType = findViewById(R.id.period);
+        spinnerPeriodType = binding.period;
         spinnerPeriodType.setAdapter(createSpinnerAdapter(this, periods));
         spinnerPeriodType.setOnItemSelectedListener(new OnItemSelectedListener() {
             @Override
@@ -164,10 +169,11 @@ public class DateFilterActivity extends BaseActivity {
 		final AppCompatDialog d = new AppCompatDialog(this, R.style.AppTheme_Dialog);
 		d.setCancelable(true);
 		d.setTitle(id == 1 ? R.string.period_from : R.string.period_to);
-		d.setContentView(R.layout.filter_period_select);
-		Button bOk = d.findViewById(R.id.bOK);
+		FilterPeriodSelectBinding picker = FilterPeriodSelectBinding.inflate(d.getLayoutInflater(), d.findViewById(android.R.id.content), false);
+		d.setContentView(picker.getRoot());
+		Button bOk = picker.buttons.bOK;
 		bOk.setOnClickListener(v -> {
-            ZonedDateTime selected = getDialogResult(d, id == 1 ? cFrom : cTo);
+            ZonedDateTime selected = getDialogResult(picker, id == 1 ? cFrom : cTo);
             if (id == 1) {
                 cFrom = selected;
             } else {
@@ -176,25 +182,25 @@ public class DateFilterActivity extends BaseActivity {
             updateDate();
             d.dismiss();
         });
-		Button bCancel = d.findViewById(R.id.bCancel);
+		Button bCancel = picker.buttons.bCancel;
 		bCancel.setOnClickListener(v -> d.cancel());
-		prepareDialog(d, id == 1 ? cFrom : cTo);
+		prepareDialog(picker, id == 1 ? cFrom : cTo);
 		d.show();
 	}
 
-	private void prepareDialog(AppCompatDialog dialog, ZonedDateTime c) {
-		DatePicker dp = dialog.findViewById(R.id.date);
+	private void prepareDialog(FilterPeriodSelectBinding picker, ZonedDateTime c) {
+		DatePicker dp = picker.date;
 		dp.init(c.getYear(), c.getMonthValue() - 1, c.getDayOfMonth(), null);
-		TimePicker tp = dialog.findViewById(R.id.time);
+		TimePicker tp = picker.time;
         tp.setIs24HourView(is24HourFormat(this));
         tp.setHour(c.getHour());
 		tp.setMinute(c.getMinute());
 	}
 
 	/** The picked date and time; seconds and milliseconds are kept from the current value. */
-	private ZonedDateTime getDialogResult(AppCompatDialog d, ZonedDateTime current) {
-		DatePicker dp = d.findViewById(R.id.date);
-		TimePicker tp = d.findViewById(R.id.time);
+	private ZonedDateTime getDialogResult(FilterPeriodSelectBinding picker, ZonedDateTime current) {
+		DatePicker dp = picker.date;
+		TimePicker tp = picker.time;
 		return current.with(LocalDate.of(dp.getYear(), dp.getMonth() + 1, dp.getDayOfMonth()))
 				.withHour(tp.getHour())
 				.withMinute(tp.getMinute());

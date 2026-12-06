@@ -10,6 +10,11 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.EntityListBinding;
+import androidx.annotation.Nullable;
+import androidx.annotation.NonNull;
+import android.view.ViewGroup;
+import android.view.LayoutInflater;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
@@ -32,6 +37,21 @@ import ru.orangesoftware.financisto.widget.SearchFilterTextWatcherListener;
 
 public abstract class MyEntityListFragment<T extends MyEntity> extends AbstractListFragment {
 
+    private EntityListBinding binding;
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        View view = super.onCreateView(inflater, container, savedInstanceState);
+        binding = EntityListBinding.bind(view);
+        return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
     private static final int NEW_ENTITY_REQUEST = 1;
     private static final int EDIT_ENTITY_REQUEST = 2;
 
@@ -45,11 +65,7 @@ public abstract class MyEntityListFragment<T extends MyEntity> extends AbstractL
     protected volatile String titleFilter;
 
     public MyEntityListFragment(Class<T> clazz, int emptyResId) {
-        this(clazz, R.layout.entity_list, emptyResId);
-    }
-
-    private MyEntityListFragment(Class<T> clazz, int layoutId, int emptyResId) {
-        super(layoutId);
+        super(R.layout.entity_list);
         this.clazz = clazz;
         this.emptyResId = emptyResId;
     }
@@ -59,9 +75,9 @@ public abstract class MyEntityListFragment<T extends MyEntity> extends AbstractL
     protected void internalOnCreate(Bundle savedInstanceState) {
         super.internalOnCreate(savedInstanceState);
         loadEntities();
-        ((TextView) findViewById(android.R.id.empty)).setText(emptyResId);
-        searchFilter = findViewById(R.id.searchFilter);
-        CheckBox view = findViewById(R.id.toggleInactive);
+        binding.empty.setText(emptyResId);
+        searchFilter = binding.searchFilter;
+        CheckBox view = binding.toggleInactive;
         view.setOnCheckedChangeListener((buttonView, isChecked) -> recreateCursor());
         if (searchFilter != null) {
             searchFilter.addTextChangedListener(new SearchFilterTextWatcherListener(FILTER_DELAY_MILLIS) {
@@ -80,7 +96,7 @@ public abstract class MyEntityListFragment<T extends MyEntity> extends AbstractL
     }
 
     protected void loadEntities() {
-        CheckBox view = findViewById(R.id.toggleInactive);
+        CheckBox view = binding.toggleInactive;
         boolean showInactive = view.isChecked();
         this.entities = loadEntities(!showInactive);
     }

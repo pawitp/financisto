@@ -10,6 +10,7 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.RecurBinding;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -51,6 +52,8 @@ import static ru.orangesoftware.financisto.activity.UiUtils.applyTheme;
 
 public class RecurActivity extends BaseActivity {
 
+    private RecurBinding binding;
+
     public static final String EXTRA_RECUR = "recur";
 
     private static final RecurPeriod[] periods = RecurPeriod.values();
@@ -69,17 +72,18 @@ public class RecurActivity extends BaseActivity {
         @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.recur);
+        binding = RecurBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
+        setContentView(binding.getRoot());
 
         df = DateUtils.getLongDateFormat(this);
 
 
-        sInterval = findViewById(R.id.intervalSpinner);
-        sPeriod = findViewById(R.id.recurSpinner);
-        layoutInterval = findViewById(R.id.layoutInterval);
-        layoutRecur = findViewById(R.id.recurInterval);
+        sInterval = binding.intervalSpinner;
+        sPeriod = binding.recurSpinner;
+        layoutInterval = binding.layoutInterval;
+        layoutRecur = binding.recurInterval;
 
-        bStartDate = findViewById(R.id.bStartDate);
+        bStartDate = binding.bStartDate;
         bStartDate.setOnClickListener(v -> {
             DatePickerDialog dialog = DatePickerDialog.newInstance(
                     (view, year, monthOfYear, dayOfMonth) ->
@@ -135,7 +139,7 @@ public class RecurActivity extends BaseActivity {
 
         });
 
-        Button bOk = findViewById(R.id.bOK);
+        Button bOk = binding.buttons.bOK;
         bOk.setOnClickListener(view -> {
             RecurInterval interval = getRecurInterval(sInterval.getSelectedItem());
             RecurPeriod period = periods[sPeriod.getSelectedItemPosition()];
@@ -150,7 +154,7 @@ public class RecurActivity extends BaseActivity {
             }
         });
 
-        Button bCancel = findViewById(R.id.bCancel);
+        Button bCancel = binding.buttons.bCancel;
         bCancel.setOnClickListener(view -> {
             setResult(RESULT_CANCELED, null);
             finish();

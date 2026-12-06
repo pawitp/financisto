@@ -10,6 +10,12 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.BudgetListBinding;
+import ru.orangesoftware.financisto.databinding.TotalTextBinding;
+import androidx.annotation.Nullable;
+import androidx.annotation.NonNull;
+import android.view.ViewGroup;
+import android.view.LayoutInflater;
 import android.content.Context;
 
 import ru.orangesoftware.financisto.utils.BackgroundTask;
@@ -49,6 +55,21 @@ import java.util.ArrayList;
 
 public class BudgetListFragment extends AbstractListFragment {
 
+    private BudgetListBinding binding;
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        View view = super.onCreateView(inflater, container, savedInstanceState);
+        binding = BudgetListBinding.bind(view);
+        return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
     private static final int NEW_BUDGET_REQUEST = 1;
     private static final int EDIT_BUDGET_REQUEST = 2;
     private static final int VIEW_BUDGET_REQUEST = 3;
@@ -69,10 +90,10 @@ public class BudgetListFragment extends AbstractListFragment {
     protected void internalOnCreate(Bundle savedInstanceState) {
         super.internalOnCreate(savedInstanceState);
 
-        TextView totalText = findViewById(R.id.total);
+        TextView totalText = TotalTextBinding.bind(binding.getRoot()).total;
         totalText.setOnClickListener(view -> showTotals());
 
-        bFilter = findViewById(R.id.bFilter);
+        bFilter = binding.bFilter;
         bFilter.setOnClickListener(v -> {
             Intent intent = new Intent(requireContext(), DateFilterActivity.class);
             filter.toIntent(intent);
@@ -159,7 +180,7 @@ public class BudgetListFragment extends AbstractListFragment {
             totalCalculationTask.stop();
             totalCalculationTask.cancel(true);
         }
-        TextView totalText = findViewById(R.id.total);
+        TextView totalText = TotalTextBinding.bind(binding.getRoot()).total;
         totalCalculationTask = new BudgetTotalsCalculationTask(totalText);
         totalCalculationTask.execute((Void[]) null);
     }

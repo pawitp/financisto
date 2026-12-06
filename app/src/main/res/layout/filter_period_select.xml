@@ -18,5 +18,5 @@
 		android:layout_height="wrap_content" android:layout_gravity="center"
 		android:id="@+id/time"
 		android:timePickerMode="spinner" />
-	<include layout="@layout/ok_cancel_buttons" />
+	<include android:id="@+id/buttons" layout="@layout/ok_cancel_buttons" />
 </LinearLayout>

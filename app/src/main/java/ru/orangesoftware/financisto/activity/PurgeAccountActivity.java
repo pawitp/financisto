@@ -8,6 +8,7 @@
 
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.PurgeAccountBinding;
 import ru.orangesoftware.financisto.utils.BackgroundTask;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -43,6 +44,8 @@ import static ru.orangesoftware.financisto.activity.UiUtils.applyTheme;
  */
 public class PurgeAccountActivity extends AbstractActivity {
 
+    private PurgeAccountBinding binding;
+
     public static final String ACCOUNT_ID = "ACCOUNT_ID";
 
     private Account account;
@@ -56,17 +59,18 @@ public class PurgeAccountActivity extends AbstractActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.purge_account);
+        binding = PurgeAccountBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
+        setContentView(binding.getRoot());
 
         df = DateUtils.getLongDateFormat(this);
 
-        layout = findViewById(R.id.layout);
+        layout = binding.layout;
         date = LocalDateTime.now().minusYears(1).minusDays(1);
 
-        Button bOk = findViewById(R.id.bOK);
+        Button bOk = binding.buttons.bOK;
         bOk.setOnClickListener(view -> deleteOldTransactions());
 
-        Button bCancel = findViewById(R.id.bCancel);
+        Button bCancel = binding.buttons.bCancel;
         bCancel.setOnClickListener(view -> {
             setResult(RESULT_CANCELED);
             finish();

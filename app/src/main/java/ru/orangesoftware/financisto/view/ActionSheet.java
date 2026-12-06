@@ -4,7 +4,6 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.GridLayout;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.DrawableRes;
@@ -17,6 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ru.orangesoftware.financisto.R;
+import ru.orangesoftware.financisto.databinding.ActionSheetBinding;
+import ru.orangesoftware.financisto.databinding.ActionSheetItemBinding;
 
 /**
  * A modal bottom sheet with a grid of actions, each an icon over a label.
@@ -65,18 +66,19 @@ public class ActionSheet {
     public void show() {
         dialog = new BottomSheetDialog(context);
         LayoutInflater inflater = LayoutInflater.from(dialog.getContext());
-        View content = inflater.inflate(R.layout.action_sheet, null);
-        TextView titleView = content.findViewById(R.id.title);
+        ActionSheetBinding content = ActionSheetBinding.inflate(inflater);
+        TextView titleView = content.title;
         titleView.setText(title);
         titleView.setVisibility(title != null ? View.VISIBLE : View.GONE);
-        GridLayout grid = content.findViewById(R.id.actions);
+        GridLayout grid = content.actions;
         int columns = numColumns > 0 ? numColumns : defaultColumns(actions.size());
         grid.setColumnCount(columns);
         for (int i = 0; i < actions.size(); i++) {
             int[] action = actions.get(i);
-            View item = inflater.inflate(R.layout.action_sheet_item, grid, false);
-            ((ImageView) item.findViewById(R.id.icon)).setImageResource(action[0]);
-            ((TextView) item.findViewById(R.id.label)).setText(action[1]);
+            ActionSheetItemBinding itemBinding = ActionSheetItemBinding.inflate(inflater, grid, false);
+            itemBinding.icon.setImageResource(action[0]);
+            itemBinding.label.setText(action[1]);
+            View item = itemBinding.getRoot();
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
                     GridLayout.spec(i / columns), GridLayout.spec(i % columns, GridLayout.FILL, 1f));
             lp.width = 0;
@@ -90,7 +92,7 @@ public class ActionSheet {
             });
             grid.addView(item);
         }
-        dialog.setContentView(content);
+        dialog.setContentView(content.getRoot());
         BottomSheetBehavior<?> behavior = dialog.getBehavior();
         behavior.setSkipCollapsed(true);
         behavior.setState(BottomSheetBehavior.STATE_EXPANDED);

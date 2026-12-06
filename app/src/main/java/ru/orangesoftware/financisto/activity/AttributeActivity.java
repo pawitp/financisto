@@ -10,6 +10,7 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.AttributeBinding;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.db.DatabaseHelper.AttributeColumns;
@@ -30,6 +31,8 @@ import android.widget.Spinner;
 import android.widget.AdapterView.OnItemSelectedListener;
 
 public class AttributeActivity extends BaseActivity implements OnItemSelectedListener {
+
+    private AttributeBinding binding;
 	
 	public static final String CATEGORY_ID = "category_id";
 
@@ -47,20 +50,21 @@ public class AttributeActivity extends BaseActivity implements OnItemSelectedLis
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 				
-		setContentView(R.layout.attribute);
+		binding = AttributeBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
+		setContentView(binding.getRoot());
 
 		db = new DatabaseAdapter(this);
 		db.open();
 		
-		typeSpinner = (Spinner)findViewById(R.id.type);
+		typeSpinner = binding.type;
 		typeSpinner.setOnItemSelectedListener(this);
 
-		nameTextView = (EditText)findViewById(R.id.name);
-		valuesTextView = (EditText)findViewById(R.id.values);
-		defaultValueTextView = (EditText)findViewById(R.id.default_value_text);
-		defaultValueCheckBox = (CheckBox)findViewById(R.id.default_value_check);
+		nameTextView = binding.name;
+		valuesTextView = binding.values;
+		defaultValueTextView = binding.defaultValueText;
+		defaultValueCheckBox = binding.defaultValueCheck;
 
-		Button bOK = (Button)findViewById(R.id.bOK);
+		Button bOK = binding.buttons.bOK;
 		bOK.setOnClickListener(new OnClickListener(){
 			@Override
 			public void onClick(View arg0) {
@@ -76,7 +80,7 @@ public class AttributeActivity extends BaseActivity implements OnItemSelectedLis
 
 		});
 
-		Button bCancel = (Button)findViewById(R.id.bCancel);
+		Button bCancel = binding.buttons.bCancel;
 		bCancel.setOnClickListener(new OnClickListener(){
 			@Override
 			public void onClick(View arg0) {
@@ -130,10 +134,10 @@ public class AttributeActivity extends BaseActivity implements OnItemSelectedLis
 	@Override
 	public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
 		boolean showDefaultCheck = Attribute.TYPE_CHECKBOX - position == 1;
-		findViewById(R.id.default_value_layout1).setVisibility(!showDefaultCheck ? View.VISIBLE : View.GONE);
-		findViewById(R.id.default_value_check).setVisibility(showDefaultCheck ? View.VISIBLE : View.GONE);
+		binding.defaultValueLayout1.setVisibility(!showDefaultCheck ? View.VISIBLE : View.GONE);
+		binding.defaultValueCheck.setVisibility(showDefaultCheck ? View.VISIBLE : View.GONE);
 		boolean showValues = Attribute.TYPE_LIST - position == 1 || showDefaultCheck;
-		findViewById(R.id.values_layout).setVisibility(showValues ? View.VISIBLE : View.GONE);
+		binding.valuesLayout.setVisibility(showValues ? View.VISIBLE : View.GONE);
 		if (showDefaultCheck) {
 			valuesTextView.setHint(R.string.checkbox_values_hint);
 		} else {

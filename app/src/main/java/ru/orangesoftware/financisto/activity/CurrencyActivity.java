@@ -10,6 +10,7 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.CurrencyBinding;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -32,6 +33,8 @@ import static ru.orangesoftware.financisto.utils.Utils.checkEditText;
 import static ru.orangesoftware.financisto.utils.Utils.text;
 
 public class CurrencyActivity extends BaseActivity {
+
+    private CurrencyBinding binding;
 
     public static final String CURRENCY_ID_EXTRA = "currencyId";
     private static final DecimalFormatSymbols s = new DecimalFormatSymbols();
@@ -58,20 +61,21 @@ public class CurrencyActivity extends BaseActivity {
         @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.currency);
+        binding = CurrencyBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
+        setContentView(binding.getRoot());
 
         db = new DatabaseAdapter(this);
         db.open();
 
-        name = findViewById(R.id.name);
-        title = findViewById(R.id.title);
-        symbol = findViewById(R.id.symbol);
-        isDefault = findViewById(R.id.is_default);
-        decimals = findViewById(R.id.spinnerDecimals);
-        decimalSeparators = findViewById(R.id.spinnerDecimalSeparators);
-        groupSeparators = findViewById(R.id.spinnerGroupSeparators);
+        name = binding.name;
+        title = binding.title;
+        symbol = binding.symbol;
+        isDefault = binding.isDefault;
+        decimals = binding.spinnerDecimals;
+        decimalSeparators = binding.spinnerDecimalSeparators;
+        groupSeparators = binding.spinnerGroupSeparators;
         groupSeparators.setSelection(1);
-        symbolFormat = findViewById(R.id.spinnerSymbolFormat);
+        symbolFormat = binding.spinnerSymbolFormat;
         symbolFormat.setSelection(0);
 
         maxDecimals = decimals.getCount() - 1;
@@ -80,7 +84,7 @@ public class CurrencyActivity extends BaseActivity {
         groupSeparatorsItems = getResources().getStringArray(R.array.group_separators);
         symbolFormats = SymbolFormat.values();
 
-        Button bOk = findViewById(R.id.bOK);
+        Button bOk = binding.buttons.bOK;
         bOk.setOnClickListener(view -> {
             if (checkEditText(title, "title", true, 100)
                     && checkEditText(name, "code", true, 3)
@@ -102,7 +106,7 @@ public class CurrencyActivity extends BaseActivity {
             }
         });
 
-        Button bCancel = findViewById(R.id.bCancel);
+        Button bCancel = binding.buttons.bCancel;
         bCancel.setOnClickListener(view -> {
             setResult(RESULT_CANCELED, null);
             finish();
@@ -126,13 +130,13 @@ public class CurrencyActivity extends BaseActivity {
 
     private void editCurrency() {
         Currency currency = this.currency;
-        EditText name = findViewById(R.id.name);
+        EditText name = binding.name;
         name.setText(currency.name);
-        EditText title = findViewById(R.id.title);
+        EditText title = binding.title;
         title.setText(currency.title);
-        EditText symbol = findViewById(R.id.symbol);
+        EditText symbol = binding.symbol;
         symbol.setText(currency.symbol);
-        CheckBox isDefault = findViewById(R.id.is_default);
+        CheckBox isDefault = binding.isDefault;
         isDefault.setChecked(currency.isDefault);
         decimals.setSelection(maxDecimals - currency.decimals);
         decimalSeparators.setSelection(indexOf(decimalSeparatorsItems, currency.decimalSeparator, s.getDecimalSeparator()));

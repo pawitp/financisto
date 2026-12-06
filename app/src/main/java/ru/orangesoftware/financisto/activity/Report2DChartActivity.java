@@ -1,5 +1,6 @@
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.Report2dBinding;
 import android.app.Activity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.Context;
@@ -36,6 +37,8 @@ import ru.orangesoftware.financisto.view.Report2DChartView;
  */
 public class Report2DChartActivity extends BaseActivity {
 
+    private Report2dBinding binding;
+
     // activity result identifier to get results back
     public static final int REPORT_PREFERENCES = 1;
 
@@ -63,7 +66,8 @@ public class Report2DChartActivity extends BaseActivity {
     public void onCreate(Bundle savedInstanceState) {
         // initialize activity
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.report_2d);
+        binding = Report2dBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
+        setContentView(binding.getRoot());
 
         // get report type
         Intent intent = getIntent();
@@ -121,7 +125,7 @@ public class Report2DChartActivity extends BaseActivity {
         }
 
         // previous filter button
-        ImageButton bPrevious = (ImageButton) findViewById(R.id.bt_filter_previous);
+        ImageButton bPrevious = binding.btFilterPrevious;
         bPrevious.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View arg0) {
@@ -132,7 +136,7 @@ public class Report2DChartActivity extends BaseActivity {
         });
 
         // next filter button
-        ImageButton bNext = (ImageButton) findViewById(R.id.bt_filter_next);
+        ImageButton bNext = binding.btFilterNext;
         bNext.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View arg0) {
@@ -143,7 +147,7 @@ public class Report2DChartActivity extends BaseActivity {
         });
 
         // prefs
-        ImageButton bPrefs = (ImageButton) findViewById(R.id.bt_preferences);
+        ImageButton bPrefs = binding.btPreferences;
         bPrefs.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View arg0) {
@@ -152,14 +156,14 @@ public class Report2DChartActivity extends BaseActivity {
         });
 
         // period length
-        findViewById(R.id.report_period).setOnClickListener(new OnClickListener() {
+        binding.reportPeriod.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View arg0) {
                 // pop up options to choose the period
                 changePeriodLength(selectedPeriod);
             }
         });
-        findViewById(R.id.report_period).setFocusable(true);
+        binding.reportPeriod.setFocusable(true);
 
     }
 
@@ -253,21 +257,21 @@ public class Report2DChartActivity extends BaseActivity {
     private void refreshView() {
         // set data to plot
         if (reportData.hasDataToPlot()) {
-            findViewById(R.id.report_empty).setVisibility(View.GONE);
-            Report2DChartView view = ((Report2DChartView) findViewById(R.id.report_2d_chart));
+            binding.reportEmpty.setVisibility(View.GONE);
+            Report2DChartView view = (binding.report2dChart);
             view.setDataToPlot(reportData.getPoints(),
                     reportData.getDataBuilder().getMaxValue(),
                     reportData.getDataBuilder().getMinValue(),
                     reportData.getDataBuilder().getAbsoluteMaxValue(),
                     reportData.getDataBuilder().getAbsoluteMinValue(),
                     reportData.getDataBuilder().getMeanExcludingNulls());
-            ((Report2DChartView) findViewById(R.id.report_2d_chart)).setCurrency(currency);
-            findViewById(R.id.report_2d_chart).setVisibility(View.VISIBLE);
+            binding.report2dChart.setCurrency(currency);
+            binding.report2dChart.setVisibility(View.VISIBLE);
             // set labels
             view.refresh();
         } else {
-            findViewById(R.id.report_empty).setVisibility(View.VISIBLE);
-            findViewById(R.id.report_2d_chart).setVisibility(View.GONE);
+            binding.reportEmpty.setVisibility(View.VISIBLE);
+            binding.report2dChart.setVisibility(View.GONE);
         }
         // adjust report 2D user interface elements
         adjustLabels();
@@ -279,9 +283,9 @@ public class Report2DChartActivity extends BaseActivity {
      */
     private void adjustLabels() {
         // Filter name
-        ((TextView) findViewById(R.id.report_filter_name)).setText(reportData.getFilterName());
+        binding.reportFilterName.setText(reportData.getFilterName());
         // Period
-        ((TextView) findViewById(R.id.report_period)).setText(reportData.getPeriodLengthString(this));
+        binding.reportPeriod.setText(reportData.getPeriodLengthString(this));
     }
 
     /**
@@ -318,12 +322,12 @@ public class Report2DChartActivity extends BaseActivity {
             }
         }
         // chart limits
-        ((TextView) findViewById(R.id.report_max_result)).setText(Utils.amountToString(reportData.getCurrency(), max.longValue()));
-        ((TextView) findViewById(R.id.report_min_result)).setText(Utils.amountToString(reportData.getCurrency(), min.longValue()));
+        binding.reportMaxResult.setText(Utils.amountToString(reportData.getCurrency(), max.longValue()));
+        binding.reportMinResult.setText(Utils.amountToString(reportData.getCurrency(), min.longValue()));
         // sum and mean
-        ((TextView) findViewById(R.id.report_mean_result)).setText(Utils.amountToString(reportData.getCurrency(), mean.longValue()));
-        ((TextView) findViewById(R.id.report_mean_result)).setTextColor(getColor(R.color.chart_mean));
-        ((TextView) findViewById(R.id.report_sum_result)).setText(Utils.amountToString(reportData.getCurrency(), sum.longValue()));
+        binding.reportMeanResult.setText(Utils.amountToString(reportData.getCurrency(), mean.longValue()));
+        binding.reportMeanResult.setTextColor(getColor(R.color.chart_mean));
+        binding.reportSumResult.setText(Utils.amountToString(reportData.getCurrency(), sum.longValue()));
     }
 
     /**

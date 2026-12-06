@@ -1,5 +1,7 @@
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.PieChartBinding;
+import ru.orangesoftware.financisto.databinding.PieChartLegendItemBinding;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
@@ -21,6 +23,8 @@ import ru.orangesoftware.financisto.graph.PieChartView;
  */
 public class PieChartActivity extends BaseActivity {
 
+    private PieChartBinding binding;
+
     private static final String EXTRA_NAMES = "names";
     private static final String EXTRA_AMOUNTS = "amounts";
 
@@ -33,7 +37,8 @@ public class PieChartActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.pie_chart);
+        binding = PieChartBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
+        setContentView(binding.getRoot());
         String[] names = getIntent().getStringArrayExtra(EXTRA_NAMES);
         long[] amounts = getIntent().getLongArrayExtra(EXTRA_AMOUNTS);
         if (names == null || amounts == null) {
@@ -48,28 +53,28 @@ public class PieChartActivity extends BaseActivity {
             values[i] = Math.abs(amounts[i]);
             total += values[i];
         }
-        PieChartView chart = findViewById(R.id.chart);
+        PieChartView chart = binding.chart;
         chart.setData(values, colors);
 
-        LinearLayout legend = findViewById(R.id.legend);
+        LinearLayout legend = binding.legend;
         LayoutInflater inflater = getLayoutInflater();
         StringBuilder description = new StringBuilder();
         for (int i = 0; i < amounts.length; i++) {
-            View row = inflater.inflate(R.layout.pie_chart_legend_item, legend, false);
+            PieChartLegendItemBinding row = PieChartLegendItemBinding.inflate(inflater, legend, false);
             GradientDrawable swatch = new GradientDrawable();
             swatch.setShape(GradientDrawable.OVAL);
             swatch.setColor(colors[i]);
-            row.findViewById(R.id.swatch).setBackground(swatch);
-            ((TextView) row.findViewById(R.id.name)).setText(names[i]);
-            TextView share = row.findViewById(R.id.share);
+            row.swatch.setBackground(swatch);
+            row.name.setText(names[i]);
+            TextView share = row.share;
             String percent = formatShare(amounts[i], total);
             share.setText(percent);
             share.setTextColor(getColor(amounts[i] > 0 ? R.color.positive_amount : R.color.negative_amount));
-            legend.addView(row);
+            legend.addView(row.getRoot());
             description.append(names[i]).append(' ').append(percent).append(". ");
         }
         chart.setContentDescription(description);
-        findViewById(android.R.id.empty).setVisibility(amounts.length == 0 ? View.VISIBLE : View.GONE);
+        binding.empty.setVisibility(amounts.length == 0 ? View.VISIBLE : View.GONE);
         chart.setVisibility(amounts.length == 0 ? View.GONE : View.VISIBLE);
     }
 

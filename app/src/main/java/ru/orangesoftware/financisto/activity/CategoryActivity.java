@@ -1,5 +1,7 @@
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.CategoryBinding;
+import ru.orangesoftware.financisto.databinding.CategoryTitleBinding;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
@@ -31,6 +33,8 @@ import static ru.orangesoftware.financisto.utils.Utils.text;
 
 public class CategoryActivity extends AbstractActivity implements CategorySelector.CategorySelectorListener {
 
+    private CategoryBinding binding;
+
     public static final String CATEGORY_ID_EXTRA = "categoryId";
     public static final int NEW_ATTRIBUTE_REQUEST = 1;
     public static final int EDIT_ATTRIBUTE_REQUEST = 2;
@@ -55,11 +59,12 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.category);
+        binding = CategoryBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
+        setContentView(binding.getRoot());
 
         types = getResources().getStringArray(R.array.attribute_types);
 
-        scrollView = findViewById(R.id.scroll);
+        scrollView = binding.scroll;
 
         categoryTitle = new EditText(this);
         categoryTitle.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
@@ -82,10 +87,10 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
 
         LinearLayout titleLayout = new LinearLayout(this);
         LayoutInflater layoutInflater = LayoutInflater.from(this);
-        layoutInflater.inflate(R.layout.category_title, titleLayout, true);
-        incomeExpenseButton = titleLayout.findViewById(R.id.toggle);
-        categoryTitle = titleLayout.findViewById(R.id.primary);
-        LinearLayout layout = findViewById(R.id.layout);
+        CategoryTitleBinding title = CategoryTitleBinding.inflate(layoutInflater, titleLayout);
+        incomeExpenseButton = title.toggle;
+        categoryTitle = title.primary;
+        LinearLayout layout = binding.layout;
         x.addEditNode(layout, R.string.title, titleLayout);
 
         attributesLayout = x.addTitleNodeNoDivider(layout, R.string.attributes).findViewById(R.id.layout);
@@ -94,7 +99,7 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
         parentAttributesLayout = x.addTitleNodeNoDivider(layout, R.string.parent_attributes).findViewById(R.id.layout);
         addParentAttributes();
 
-        Button bOk = findViewById(R.id.bOK);
+        Button bOk = binding.buttons.bOK;
         bOk.setOnClickListener(view -> {
             if (checkEditText(categoryTitle, "title", true, 100)) {
                 category.title = text(categoryTitle);
@@ -116,7 +121,7 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
             }
         });
 
-        Button bCancel = findViewById(R.id.bCancel);
+        Button bCancel = binding.buttons.bCancel;
         bCancel.setOnClickListener(view -> {
             setResult(RESULT_CANCELED, null);
             finish();
@@ -127,7 +132,7 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
 
     private CategorySelector initParentCategorySelector() {
         final CategorySelector res = new CategorySelector<>(this, db, x, category.id);
-        LinearLayout layout = findViewById(R.id.layout);
+        LinearLayout layout = binding.layout;
         res.createNode(layout, PARENT);
         res.setListener(this);
         res.fetchCategories(false);

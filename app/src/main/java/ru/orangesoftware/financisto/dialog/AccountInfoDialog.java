@@ -7,6 +7,8 @@
  */
 package ru.orangesoftware.financisto.dialog;
 
+import ru.orangesoftware.financisto.databinding.InfoDialogBinding;
+import ru.orangesoftware.financisto.databinding.InfoDialogTitleBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.app.Dialog;
 import android.content.Context;
@@ -53,8 +55,8 @@ public class AccountInfoDialog {
             return;
         }
 
-        View v = layoutInflater.inflate(R.layout.info_dialog, null);
-        LinearLayout layout = (LinearLayout) v.findViewById(R.id.list);
+        InfoDialogBinding v = InfoDialogBinding.inflate(layoutInflater);
+        LinearLayout layout = v.list;
 
         View titleView = createTitleView(a);
         createNodes(a, layout);
@@ -63,10 +65,10 @@ public class AccountInfoDialog {
     }
 
     private View createTitleView(Account a) {
-        View titleView = layoutInflater.inflate(R.layout.info_dialog_title, null);
-        TextView titleLabel = (TextView) titleView.findViewById(R.id.label);
-        TextView titleData = (TextView) titleView.findViewById(R.id.data);
-        ImageView titleIcon = (ImageView) titleView.findViewById(R.id.icon);
+        InfoDialogTitleBinding title = InfoDialogTitleBinding.inflate(layoutInflater);
+        TextView titleLabel = title.label;
+        TextView titleData = title.data;
+        ImageView titleIcon = title.icon;
 
         titleLabel.setText(a.title);
 
@@ -74,7 +76,7 @@ public class AccountInfoDialog {
         titleData.setText(type.titleId);
         titleIcon.setImageResource(type.iconId);
 
-        return titleView;
+        return title.getRoot();
     }
 
     private void createNodes(Account a, LinearLayout layout) {
@@ -103,14 +105,14 @@ public class AccountInfoDialog {
         return (isNotEmpty(a.issuer) ? a.issuer : "")+" "+(isNotEmpty(a.number) ? "#"+a.number : "");
     }
 
-    private void showDialog(final View v, View titleView) {
+    private void showDialog(final InfoDialogBinding v, View titleView) {
         final Dialog d = new MaterialAlertDialogBuilder(parentActivity.requireContext())
                 .setCustomTitle(titleView)
-                .setView(v)
+                .setView(v.getRoot())
                 .create();
         d.setCanceledOnTouchOutside(true);
 
-        Button bEdit = (Button) v.findViewById(R.id.bEdit);
+        Button bEdit = v.bEdit;
         bEdit.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View arg0) {
@@ -121,7 +123,7 @@ public class AccountInfoDialog {
             }
         });
 
-        Button bClose = (Button) v.findViewById(R.id.bClose);
+        Button bClose = v.bClose;
         bClose.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View arg0) {

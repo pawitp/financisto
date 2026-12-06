@@ -11,6 +11,7 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.databinding.AccountBinding;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
@@ -44,6 +45,8 @@ import static ru.orangesoftware.financisto.utils.EnumUtils.selectEnum;
 import static ru.orangesoftware.financisto.utils.Utils.text;
 
 public class AccountActivity extends AbstractActivity {
+
+    private AccountBinding binding;
 
     public static final String ACCOUNT_ID_EXTRA = "accountId";
 
@@ -81,7 +84,8 @@ public class AccountActivity extends AbstractActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.account);
+        binding = AccountBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
+        setContentView(binding.getRoot());
 
         accountTitle = new EditText(this);
         accountTitle.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
@@ -115,7 +119,7 @@ public class AccountActivity extends AbstractActivity {
         limitInput = AmountInput.build(this);
         limitInput.setOwner(this);
 
-        LinearLayout layout = findViewById(R.id.layout);
+        LinearLayout layout = binding.layout;
 
         accountTypeAdapter = new EntityEnumAdapter<>(this, AccountType.values(), false);
         accountTypeNode = x.addListNodeIcon(layout, R.id.account_type, R.string.account_type, R.string.account_type);
@@ -186,7 +190,7 @@ public class AccountActivity extends AbstractActivity {
             editAccount();
         }
 
-        Button bOK = findViewById(R.id.bOK);
+        Button bOK = binding.buttons.bOK;
         bOK.setOnClickListener(arg0 -> {
             if (account.currency == null) {
                 Toast.makeText(AccountActivity.this, R.string.select_currency, Toast.LENGTH_SHORT).show();
@@ -249,7 +253,7 @@ public class AccountActivity extends AbstractActivity {
             finish();
         });
 
-        Button bCancel = findViewById(R.id.bCancel);
+        Button bCancel = binding.buttons.bCancel;
         bCancel.setOnClickListener(arg0 -> {
             setResult(RESULT_CANCELED);
             finish();
