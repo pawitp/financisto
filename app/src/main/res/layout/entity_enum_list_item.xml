@@ -42,5 +42,6 @@
         android:gravity="center_vertical"
         android:singleLine="true"
         android:text="line1"
-        android:textAppearance="?android:attr/textAppearanceLargeInverse"/>
+        android:textAppearance="?android:attr/textAppearanceLarge"
+        android:textColor="@color/ui_text"/>
 </RelativeLayout>

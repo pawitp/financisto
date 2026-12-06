@@ -21,6 +21,19 @@
     <color name="material_cyan">#00BCD4</color>
     <color name="material_brown">#795548</color>
     <color name="calculator_background">#424242</color>
-    <color name="main_tabs_background">#1c1c1c</color>
     <color name="main_tabs_text">#9e9e9e</color>
+    <!-- dark UI palette -->
+    <color name="ui_chrome">#20262A</color>
+    <color name="ui_bar">#1C1C1C</color>
+    <color name="ui_surface">#24282B</color>
+    <color name="ui_button">#333A3E</color>
+    <color name="ui_button_pressed">#454D52</color>
+    <color name="ui_field">#262B2F</color>
+    <color name="ui_stroke">#687177</color>
+    <color name="ui_text">#F2F2F2</color>
+    <color name="ui_text_secondary">#BAC0C4</color>
+    <color name="ui_text_disabled">#6E767B</color>
+    <color name="ui_icon">#BAC6CB</color>
+    <color name="ui_accent">#FFB454</color>
+    <color name="calculator_display">#181B1D</color>
 </resources>

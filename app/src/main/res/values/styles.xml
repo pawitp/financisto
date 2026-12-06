@@ -11,17 +11,63 @@
 <resources>
 
     <style name="AppTheme" parent="Theme.AppCompat">
-        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimary">@color/ui_chrome</item>
         <item name="colorPrimaryDark">@android:color/black</item>
+        <item name="colorAccent">@color/ui_accent</item>
+        <item name="colorControlActivated">@color/ui_accent</item>
+        <item name="android:colorAccent">@color/ui_accent</item>
         <item name="android:windowBackground">@android:color/black</item>
         <item name="android:colorBackground">@android:color/black</item>
+        <!-- platform AlertDialogs and popups -->
+        <item name="android:colorBackgroundFloating">@color/ui_surface</item>
+        <item name="android:textColorPrimary">@color/ui_text</item>
+        <item name="android:textColorSecondary">@color/ui_text_secondary</item>
         <item name="buttonStyle">@style/AppButton</item>
     </style>
 
-    <!-- keep the button captions in the case they are written in, as before AppCompat -->
+    <!-- flat rounded buttons; captions keep the case they are written in, as before AppCompat -->
     <style name="AppButton" parent="Widget.AppCompat.Button">
         <item name="textAllCaps">false</item>
         <item name="android:textAllCaps">false</item>
+        <item name="android:background">@drawable/ui_button_bg</item>
+        <item name="android:textColor">@color/ui_button_text</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">12dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <!-- square icon button with the same look as AppButton -->
+    <style name="AppIconButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/ui_button_bg</item>
+        <item name="android:scaleType">center</item>
+    </style>
+
+    <style name="SearchField">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_margin">8dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">12dp</item>
+        <item name="android:background">@drawable/ui_field_bg</item>
+        <item name="android:textColor">@color/ui_text</item>
+        <item name="android:textColorHint">@color/ui_text_secondary</item>
+        <item name="android:singleLine">true</item>
+    </style>
+
+    <style name="BarSpinner">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_gravity">center_vertical</item>
+        <item name="android:layout_marginLeft">4dp</item>
+        <item name="android:layout_marginRight">4dp</item>
+        <item name="android:background">@drawable/ui_spinner_bg</item>
+        <item name="android:paddingEnd">28dp</item>
     </style>
 
     <style name="AppTheme.NoActionBar">
@@ -30,7 +76,14 @@
     </style>
 
     <style name="AppTheme.Dialog" parent="Theme.AppCompat.Dialog">
-        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimary">@color/ui_chrome</item>
+        <item name="colorAccent">@color/ui_accent</item>
+        <item name="colorControlActivated">@color/ui_accent</item>
+        <item name="android:colorAccent">@color/ui_accent</item>
+        <item name="android:colorBackground">@color/ui_surface</item>
+        <item name="android:colorBackgroundFloating">@color/ui_surface</item>
+        <item name="android:textColorPrimary">@color/ui_text</item>
+        <item name="android:textColorSecondary">@color/ui_text_secondary</item>
         <item name="buttonStyle">@style/AppButton</item>
     </style>
 
@@ -39,9 +92,10 @@
     </style>
 
     <style name="MainTabs" parent="Widget.Design.TabLayout">
-        <item name="android:background">@color/main_tabs_background</item>
+        <item name="android:background">@color/ui_chrome</item>
         <item name="tabGravity">fill</item>
-        <item name="tabIndicatorColor">@color/colorPrimary</item>
+        <item name="tabIndicatorColor">@color/ui_accent</item>
+        <item name="tabIndicatorHeight">2dp</item>
         <item name="tabInlineLabel">false</item>
         <item name="tabMaxWidth">0dp</item>
         <item name="tabMode">fixed</item>
@@ -89,7 +143,8 @@
     </style>
 
     <style name="MoreButton">
-        <item name="android:src">@drawable/spinner_ab_default_holo_light_am</item>
+        <item name="android:src">@drawable/ui_more_indicator</item>
+        <item name="android:scaleType">fitXY</item>
     </style>
 
     <style name="BorderlessButton">
@@ -100,11 +155,13 @@
     </style>
 
     <style name="ListButton" parent="BorderlessButton">
-        <item name="android:minHeight">40dip</item>
-        <item name="android:minWidth">40dip</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:scaleType">center</item>
         <item name="android:focusable">false</item>
         <item name="android:focusableInTouchMode">false</item>
-        <item name="android:tint">@color/colorPrimary</item>
+        <item name="android:tint">@color/ui_icon_tint</item>
     </style>
 
     <style name="MinusButton" parent="ListButton">
@@ -175,12 +232,13 @@
         <item name="android:windowContentOverlay">@null</item>
     </style>
 
+    <!-- footer with action buttons, 8dp apart -->
     <style name="ButtonBar">
-        <item name="android:paddingTop">5dip</item>
-        <item name="android:paddingLeft">4dip</item>
-        <item name="android:paddingRight">4dip</item>
-        <item name="android:paddingBottom">1dip</item>
-        <item name="android:background">@android:drawable/bottom_bar</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:background">@color/ui_bar</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:showDividers">middle</item>
+        <item name="android:divider">@drawable/ui_gap</item>
     </style>
 
     <style name="ProgressBarBudget" parent="@android:style/Widget.ProgressBar.Horizontal">
@@ -192,7 +250,8 @@
     <style name="BottomBar">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">@color/holo_gray_dark</item>
+        <item name="android:background">@color/ui_chrome</item>
+        <item name="android:gravity">center_vertical</item>
         <item name="android:minHeight">@dimen/action_button_size</item>
     </style>
 
@@ -203,8 +262,8 @@
     </style>
 
     <style name="CalculatorButton">
-        <item name="android:textColor">@android:color/secondary_text_dark</item>
-        <item name="android:background">@android:drawable/list_selector_background</item>
+        <item name="android:textColor">@color/ui_text</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
         <item name="android:layout_width">@dimen/calculator_button_width</item>
         <item name="android:layout_height">@dimen/calculator_button_height</item>
         <item name="android:textSize">26sp</item>

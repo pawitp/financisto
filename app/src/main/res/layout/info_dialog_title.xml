@@ -12,7 +12,9 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-        android:background="@android:drawable/title_bar">
+        android:background="@color/ui_chrome"
+        android:paddingLeft="12dp" android:paddingRight="12dp"
+        android:paddingTop="4dp" android:paddingBottom="4dp">
     <ImageView android:id="@+id/icon"
                android:layout_width="40dp"
                android:layout_height="40dp"

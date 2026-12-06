@@ -27,10 +27,7 @@
     <LinearLayout style="@style/BottomBar">
         <Spinner
             android:id="@+id/spinnerFromCurrency"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
-            android:layout_weight="1" />
+            style="@style/BarSpinner" />
 
         <ImageButton
             android:id="@+id/bFlip"
@@ -39,11 +36,7 @@
 
         <Spinner
             android:id="@+id/spinnerToCurrency"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
-            android:layout_marginTop="2dp"
-            android:layout_weight="1" />
+            style="@style/BarSpinner" />
 
         <ImageButton
             android:id="@+id/bAdd"

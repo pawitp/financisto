@@ -15,8 +15,7 @@
 
     <EditText
         a:id="@+id/searchFilter"
-        a:layout_width="match_parent"
-        a:layout_height="wrap_content"
+        style="@style/SearchField"
         a:hint="Type name..." /> <!-- todo.mb -->
 
     <ListView
@@ -50,8 +49,10 @@
         <CheckBox
             a:id="@+id/toggleInactive"
             a:layout_width="wrap_content"
-            a:layout_height="match_parent"
-            a:layout_marginEnd="8dp"
+            a:layout_height="wrap_content"
+            a:layout_gravity="center_vertical"
+            a:layout_marginEnd="12dp"
+            a:minHeight="48dp"
             a:checked="true"
             a:text="@string/inactive" />
     </LinearLayout>

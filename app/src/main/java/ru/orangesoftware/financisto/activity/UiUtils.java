@@ -11,11 +11,15 @@ public class UiUtils {
 
     public static void applyTheme(Context context, DatePickerDialog d) {
         d.setAccentColor(context.getColor(R.color.colorPrimary));
+        d.setOkColor(context.getColor(R.color.ui_accent));
+        d.setCancelColor(context.getColor(R.color.ui_accent));
         d.setThemeDark(true);
     }
 
     public static void applyTheme(Context context, TimePickerDialog d) {
         d.setAccentColor(context.getColor(R.color.colorPrimary));
+        d.setOkColor(context.getColor(R.color.ui_accent));
+        d.setCancelColor(context.getColor(R.color.ui_accent));
         d.setThemeDark(true);
     }
 
