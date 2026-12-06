@@ -50,8 +50,8 @@ Financisto is an Android personal finance tracker written in Java using traditio
    - Uses deprecated `TabActivity` pattern
    - List-based interfaces for entity management
 
-3. **Dependency Injection**
-   - EventBus for component communication
+3. **Component Communication**
+   - Direct callbacks between components (no event bus)
 
 ### Financial Features
 - Multi-currency support with exchange rates
@@ -96,7 +96,6 @@ Key entities in `model/` package:
 - Database tests verify CRUD operations and calculations
 
 ### Key Dependencies
-- GreenRobot EventBus for component communication
 - Robolectric for Android unit testing
 
 ### Legacy Considerations

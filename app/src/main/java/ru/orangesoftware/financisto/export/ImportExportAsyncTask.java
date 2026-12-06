@@ -20,8 +20,7 @@ import android.util.Log;
 import android.widget.Toast;
 
 import ru.orangesoftware.financisto.R;
-import ru.orangesoftware.financisto.bus.GreenRobotBus;
-import ru.orangesoftware.financisto.bus.RefreshCurrentTab;
+import ru.orangesoftware.financisto.activity.MainActivity;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 
@@ -123,7 +122,9 @@ public abstract class ImportExportAsyncTask extends BackgroundTask<String, Strin
     }
 
     private void refreshMainActivity() {
-        GreenRobotBus.getInstance().post(new RefreshCurrentTab());
+        if (context instanceof MainActivity && !context.isDestroyed()) {
+            ((MainActivity) context).refreshCurrentTab();
+        }
     }
 
 }

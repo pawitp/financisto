@@ -12,13 +12,15 @@ import androidx.documentfile.provider.DocumentFile;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.backup.Backup;
-import ru.orangesoftware.financisto.bus.GreenRobotBus;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.export.BackupExportTask;
 import ru.orangesoftware.financisto.export.BackupImportTask;
 import ru.orangesoftware.financisto.export.Export;
 import ru.orangesoftware.financisto.export.csv.CsvExportOptions;
 import ru.orangesoftware.financisto.export.csv.CsvExportTask;
+import ru.orangesoftware.financisto.export.dropbox.DropboxBackupTask;
+import ru.orangesoftware.financisto.export.dropbox.DropboxListFilesTask;
+import ru.orangesoftware.financisto.export.dropbox.DropboxRestoreTask;
 import ru.orangesoftware.financisto.utils.EntityEnum;
 import ru.orangesoftware.financisto.utils.EnumUtils;
 import ru.orangesoftware.financisto.utils.IntegrityFix;
@@ -92,7 +94,8 @@ public enum MenuListItem implements SummaryEntityEnum {
                 showSelectFolderMessage(activity);
                 return;
             }
-            GreenRobotBus.getInstance().post(new MenuListFragment.StartDropboxBackup());
+            BusyDialog d = BusyDialog.show(activity, null, activity.getString(R.string.backup_database_dropbox_inprogress));
+            new DropboxBackupTask(activity, d).execute();
         }
     },
     DROPBOX_RESTORE(R.string.restore_database_online_dropbox, R.string.restore_database_online_dropbox_summary, R.drawable.actionbar_dropbox) {
@@ -102,7 +105,10 @@ public enum MenuListItem implements SummaryEntityEnum {
                 showSelectFolderMessage(activity);
                 return;
             }
-            GreenRobotBus.getInstance().post(new MenuListFragment.StartDropboxRestore());
+            BusyDialog d = BusyDialog.show(activity, null, activity.getString(R.string.dropbox_loading_files));
+            DropboxListFilesTask task = new DropboxListFilesTask(activity, d);
+            task.setListener(result -> showDropboxRestoreChooser(activity, (String[]) result));
+            task.execute();
         }
     },
     MENU_BACKUP_TO(R.string.backup_database_to, R.string.backup_database_to_summary, R.drawable.actionbar_share) {
@@ -271,6 +277,27 @@ public enum MenuListItem implements SummaryEntityEnum {
             new IntegrityFix(db).fix();
             return null;
         }
+    }
+
+    private static void showDropboxRestoreChooser(Activity activity, String[] backupFiles) {
+        if (backupFiles == null || activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
+        final String[] selectedDropboxFile = new String[1];
+        new MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.restore_database_online_dropbox)
+                .setPositiveButton(R.string.restore, (dialog, which) -> {
+                    if (selectedDropboxFile[0] != null) {
+                        BusyDialog d = BusyDialog.show(activity, null, activity.getString(R.string.restore_database_inprogress_dropbox));
+                        new DropboxRestoreTask(activity, d, selectedDropboxFile[0]).execute();
+                    }
+                })
+                .setSingleChoiceItems(backupFiles, -1, (dialog, which) -> {
+                    if (which >= 0 && which < backupFiles.length) {
+                        selectedDropboxFile[0] = backupFiles[which];
+                    }
+                })
+                .show();
     }
 
 }

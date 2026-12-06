@@ -13,10 +13,8 @@ import ru.orangesoftware.financisto.dialog.BusyDialog;
 import android.content.Context;
 
 import ru.orangesoftware.financisto.R;
-import ru.orangesoftware.financisto.bus.GreenRobotBus;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.export.ImportExportAsyncTask;
-import ru.orangesoftware.financisto.export.ImportExportAsyncTaskListener;
 import ru.orangesoftware.financisto.export.ImportExportException;
 
 import java.util.List;
@@ -32,12 +30,6 @@ public class DropboxListFilesTask extends ImportExportAsyncTask {
     public DropboxListFilesTask(final Activity context, BusyDialog dialog) {
         super(context, dialog);
         setShowResultMessage(false);
-        setListener(new ImportExportAsyncTaskListener() {
-            @Override
-            public void onCompleted(Object result) {
-                GreenRobotBus.getInstance().post(new DropboxFileList((String[]) result));
-            }
-        });
     }
 
     @Override

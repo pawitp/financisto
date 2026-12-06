@@ -21,12 +21,8 @@ import androidx.fragment.app.FragmentTransaction;
 
 import com.google.android.material.tabs.TabLayout;
 
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
 
 import ru.orangesoftware.financisto.R;
-import ru.orangesoftware.financisto.bus.GreenRobotBus;
-import ru.orangesoftware.financisto.bus.RefreshCurrentTab;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.db.DatabaseHelper;
 import ru.orangesoftware.financisto.dialog.WebViewDialog;
@@ -40,14 +36,11 @@ public class MainActivity extends BaseActivity {
     private static final int[] TAB_ICONS = {R.drawable.ic_tab_accounts, R.drawable.ic_tab_blotter, R.drawable.ic_tab_budgets, R.drawable.ic_tab_reports, R.drawable.ic_tab_menu};
     private static final String STATE_CURRENT_TAB = "currentTab";
 
-    private GreenRobotBus greenRobotBus;
     private TabLayout tabLayout;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        greenRobotBus = GreenRobotBus.getInstance();
 
         initialLoad();
 
@@ -142,22 +135,10 @@ public class MainActivity extends BaseActivity {
         }
     }
 
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onRefreshCurrentTab(RefreshCurrentTab e) {
-        refreshCurrentTab();
-    }
-
     @Override
     protected void onResume() {
         super.onResume();
-        greenRobotBus.register(this);
         WebViewDialog.checkVersionAndShowWhatsNewIfNeeded(this);
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        greenRobotBus.unregister(this);
     }
 
     private void initialLoad() {
