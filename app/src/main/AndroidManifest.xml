@@ -266,7 +266,9 @@
             android:name=".activity.PurgeAccountActivity"
             android:label="@string/delete_old_transactions" />
 
-        <activity android:name="org.achartengine.GraphicalActivity" />
+        <activity
+            android:name=".activity.PieChartActivity"
+            android:label="@string/report" />
 
 
         <activity

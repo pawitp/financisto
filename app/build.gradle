@@ -96,8 +96,6 @@ dependencies {
     implementation libs.okhttp
     implementation libs.materialdatetimepicker
 
-    implementation fileTree(include: '**/*.jar', dir: 'libs')
-
     testImplementation libs.junit
     testImplementation libs.hamcrest
     testImplementation libs.androidx.test.core

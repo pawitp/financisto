@@ -16,7 +16,6 @@ import android.app.ListActivity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.text.format.DateUtils;
 import android.view.View;
@@ -28,12 +27,9 @@ import android.view.animation.TranslateAnimation;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
-import org.achartengine.ChartFactory;
-import org.achartengine.model.CategorySeries;
-import org.achartengine.renderer.DefaultRenderer;
-import org.achartengine.renderer.SimpleSeriesRenderer;
-
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 import ru.orangesoftware.financisto.R;
 import androidx.recyclerview.widget.RecyclerView;
@@ -315,41 +311,25 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
         }
 
         private Intent createPieChart() {
-            DefaultRenderer renderer = new DefaultRenderer();
-            renderer.setLabelsTextSize(getResources().getDimension(R.dimen.report_labels_text_size));
-            renderer.setLegendTextSize(getResources().getDimension(R.dimen.report_legend_text_size));
-            renderer.setMargins(new int[] { 0, 0, 0, 0 });
             ReportData report = currentReport.getReportForChart(db, WhereFilter.copyOf(filter));
-            CategorySeries series = new CategorySeries("AAA");
-            long total = Math.abs(report.total.amount)+Math.abs(report.total.balance);
-            int[] colors = generateColors(2*report.units.size());
-            int i = 0;
+            List<String> names = new ArrayList<>();
+            List<Long> amounts = new ArrayList<>();
             for (GraphUnit unit : report.units) {
-                addSeries(series, renderer, unit.name, unit.getIncomeExpense().income, total, colors[i++]);
-                addSeries(series, renderer, unit.name, unit.getIncomeExpense().expense, total, colors[i++]);
+                addSlice(names, amounts, unit.name, unit.getIncomeExpense().income);
+                addSlice(names, amounts, unit.name, unit.getIncomeExpense().expense);
             }
-            renderer.setZoomButtonsVisible(true);
-            renderer.setZoomEnabled(true);
-            renderer.setChartTitleTextSize(20);
-            return ChartFactory.getPieChartIntent(ReportActivity.this, series, renderer, getString(R.string.report));
+            long[] values = new long[amounts.size()];
+            for (int i = 0; i < values.length; i++) {
+                values[i] = amounts.get(i);
+            }
+            return PieChartActivity.intent(ReportActivity.this, names.toArray(new String[0]), values);
         }
 
-        public int[] generateColors(int n) {
-            int[] colors = new int[n];
-            for (int i = 0; i < n; i++) {
-                colors[i] = Color.HSVToColor(new float[]{360*(float)i/(float)n, .75f, .85f});
-            }
-            return colors;
-        }
-
-        private void addSeries(CategorySeries series, DefaultRenderer renderer, String name, BigDecimal expense, long total, int color) {
-            long amount = expense.longValue();
-            if (amount != 0 && total != 0) {
-                long percentage = 100*Math.abs(amount)/total;
-                series.add((amount > 0 ? "+" : "-") + name + "(" + percentage + "%)", percentage);
-                SimpleSeriesRenderer r = new SimpleSeriesRenderer();
-                r.setColor(color);
-                renderer.addSeriesRenderer(r);
+        private void addSlice(List<String> names, List<Long> amounts, String name, BigDecimal amount) {
+            long value = amount.longValue();
+            if (value != 0) {
+                names.add(name);
+                amounts.add(value);
             }
         }
 
