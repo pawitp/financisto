@@ -11,7 +11,6 @@
 package ru.orangesoftware.financisto.activity;
 
 import android.app.Activity;
-import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -22,6 +21,8 @@ import android.widget.Button;
 import android.widget.DatePicker;
 import android.widget.Spinner;
 import android.widget.TimePicker;
+
+import androidx.appcompat.app.AppCompatDialog;
 
 import java.text.DateFormat;
 import java.util.Calendar;
@@ -159,7 +160,7 @@ public class DateFilterActivity extends BaseActivity {
     }
 
 	private void showPeriodDialog(final int id) {
-		final Dialog d = new Dialog(this);
+		final AppCompatDialog d = new AppCompatDialog(this, R.style.AppTheme_Dialog);
 		d.setCancelable(true);
 		d.setTitle(id == 1 ? R.string.period_from : R.string.period_to);
 		d.setContentView(R.layout.filter_period_select);
@@ -174,7 +175,7 @@ public class DateFilterActivity extends BaseActivity {
 		d.show();
 	}
 
-	private void prepareDialog(Dialog dialog, Calendar c) {
+	private void prepareDialog(AppCompatDialog dialog, Calendar c) {
 		DatePicker dp = dialog.findViewById(R.id.date);
 		dp.init(c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH), null);
 		TimePicker tp = dialog.findViewById(R.id.time);
@@ -183,7 +184,7 @@ public class DateFilterActivity extends BaseActivity {
 		tp.setMinute(c.get(Calendar.MINUTE));
 	}
 
-	private void setDialogResult(Dialog d, Calendar c) {
+	private void setDialogResult(AppCompatDialog d, Calendar c) {
 		DatePicker dp = d.findViewById(R.id.date);
 		c.set(Calendar.YEAR, dp.getYear());
 		c.set(Calendar.MONTH, dp.getMonth());
