@@ -345,6 +345,8 @@
     <string name="month_x_dec">December</string>
 
     <string name="other">Other</string>
+    <string name="expanded">Expanded</string>
+    <string name="collapsed">Collapsed</string>
     <string name="template_name">Template name</string>
     <string name="transaction_templates">Templates</string>
     <string name="transaction_template">Transaction (Template)</string>

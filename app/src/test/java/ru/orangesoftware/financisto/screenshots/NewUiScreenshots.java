@@ -112,10 +112,13 @@ public class NewUiScreenshots {
                 .add(R.drawable.ic_action_arrow_left_bottom, R.string.unsplit_adjust_last));
 
         Activity pie = Robolectric.buildActivity(PieChartActivity.class, PieChartActivity.intent(
-                ApplicationProvider.getApplicationContext(),
+                ApplicationProvider.getApplicationContext(), "By Category", "Dec 1, 2026 – Dec 31, 2026", 0,
                 new String[]{"Salary", "Groceries", "Rent", "Transport", "Restaurants", "Utilities", "Interest", "Gifts"},
-                new long[]{520000, -64000, -180000, -21000, -33000, -18500, 1200, -9000})).setup().get();
+                new long[]{520000, -64000, -180000, -21000, -33000, -18500, 1200, -9000}, false)).setup().get();
         save(pie.getWindow().getDecorView(), theme + "_pie");
+        pie.findViewById(R.id.income).performClick();
+        ShadowLooper.idleMainLooper();
+        save(pie.getWindow().getDecorView(), theme + "_pie_income");
         Activity few = Robolectric.buildActivity(PieChartActivity.class, PieChartActivity.intent(
                 ApplicationProvider.getApplicationContext(),
                 new String[]{"Salary", "Rent", "Groceries", "Restaurants", "Transport"},

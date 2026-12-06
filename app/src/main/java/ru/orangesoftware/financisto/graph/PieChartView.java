@@ -21,6 +21,9 @@ public class PieChartView extends View {
     private float[] values = new float[0];
     private int[] colors = new int[0];
     private float total;
+    private final Paint valuePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private String centerLabel, centerValue;
 
     public PieChartView(Context context) {
         this(context, null);
@@ -31,6 +34,22 @@ public class PieChartView extends View {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.BUTT);
         gapPaint.setStrokeWidth(2 * getResources().getDisplayMetrics().density);
+        valuePaint.setTextAlign(Paint.Align.CENTER);
+        valuePaint.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, 500, false));
+        labelPaint.setTextAlign(Paint.Align.CENTER);
+    }
+
+    /** Text in the hole of the donut: a small label over a larger value, e.g. "Expenses" over the total. */
+    public void setCenterText(String label, String value) {
+        centerLabel = label;
+        centerValue = value;
+        invalidate();
+    }
+
+    public void setCenterTextColors(int valueColor, int labelColor) {
+        valuePaint.setColor(valueColor);
+        labelPaint.setColor(labelColor);
+        invalidate();
     }
 
     /** Slices are separated by a 2dp line in this color, normally the surface behind the chart. */
@@ -87,6 +106,7 @@ public class PieChartView extends View {
             canvas.drawArc(oval, start, sweeps[i], false, paint);
             start += sweeps[i];
         }
+        drawCenterText(canvas, cx, cy, r - stroke / 2f);
         if (slices > 1) {
             // a constant-width gap at each boundary, from the inner to the outer edge
             float inner = r - stroke / 2f, outer = r + stroke / 2f;
@@ -101,6 +121,29 @@ public class PieChartView extends View {
                 start += sweep;
             }
         }
+    }
+
+    private void drawCenterText(Canvas canvas, float cx, float cy, float hole) {
+        if (centerValue == null) {
+            return;
+        }
+        float scaled = getResources().getDisplayMetrics().scaledDensity;
+        float maxWidth = hole * 1.6f;
+        // the value as large as fits the hole, at most 24sp
+        valuePaint.setTextSize(Math.min(24 * scaled, hole * 0.28f));
+        float width = valuePaint.measureText(centerValue);
+        if (width > maxWidth) {
+            valuePaint.setTextSize(valuePaint.getTextSize() * maxWidth / width);
+        }
+        labelPaint.setTextSize(Math.min(14 * scaled, valuePaint.getTextSize() * 0.7f));
+        float gap = labelPaint.getTextSize() * 0.4f;
+        float labelHeight = centerLabel != null ? labelPaint.getTextSize() + gap : 0;
+        float valueHeight = valuePaint.getTextSize();
+        float top = cy - (labelHeight + valueHeight) / 2f;
+        if (centerLabel != null) {
+            canvas.drawText(centerLabel, cx, top + labelPaint.getTextSize() * 0.8f, labelPaint);
+        }
+        canvas.drawText(centerValue, cx, top + labelHeight + valueHeight * 0.8f, valuePaint);
     }
 
     /**

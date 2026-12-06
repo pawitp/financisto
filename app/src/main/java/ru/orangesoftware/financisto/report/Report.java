@@ -68,6 +68,11 @@ public abstract class Report {
 
     public abstract ReportData getReport(DatabaseAdapter db, WhereFilter filter);
 
+    /** The currency the report's amounts are in. */
+    public Currency getCurrency() {
+        return currency;
+    }
+
     public ReportData getReportForChart(DatabaseAdapter db, WhereFilter filter) {
         return getReport(db, filter);
     }

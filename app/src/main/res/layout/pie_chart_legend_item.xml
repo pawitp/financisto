@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
-    android:minHeight="40dp"
+    android:minHeight="48dp"
     android:orientation="horizontal"
     android:paddingStart="24dp"
     android:paddingEnd="24dp">
@@ -14,12 +14,40 @@
         android:layout_height="12dp"
         android:layout_marginEnd="16dp" />
 
-    <TextView
-        android:id="@+id/name"
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAlignment="viewStart"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="@color/ui_text" />
+
+        <!-- shown on the "Other" row: it opens to list what it holds -->
+        <ImageView
+            android:id="@+id/expand"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginStart="4dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_chevron_down"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/amount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
         android:maxLines="1"
         android:textAppearance="?attr/textAppearanceBodyLarge"
         android:textColor="@color/ui_text" />
@@ -28,7 +56,11 @@
         android:id="@+id/share"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:textAppearance="?attr/textAppearanceBodyLarge" />
+        android:layout_marginStart="12dp"
+        android:gravity="end"
+        android:maxLines="1"
+        android:minWidth="52dp"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="@color/ui_text_secondary" />
 
 </LinearLayout>

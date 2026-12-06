@@ -1,7 +1,5 @@
 package ru.orangesoftware.financisto.activity;
 
-import ru.orangesoftware.financisto.databinding.PieChartBinding;
-import ru.orangesoftware.financisto.databinding.PieChartLegendItemBinding;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
@@ -9,27 +7,46 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
-import android.widget.TextView;
+
+import androidx.core.view.ViewCompat;
 
 import java.text.NumberFormat;
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 
 import ru.orangesoftware.financisto.R;
+import ru.orangesoftware.financisto.databinding.PieChartBinding;
+import ru.orangesoftware.financisto.databinding.PieChartLegendItemBinding;
 import ru.orangesoftware.financisto.graph.PieChartView;
+import ru.orangesoftware.financisto.model.Currency;
+import ru.orangesoftware.financisto.utils.CurrencyCache;
+import ru.orangesoftware.financisto.utils.Utils;
 
 /**
- * Shows report units as a donut chart with a legend. Each slice is an income or expense amount,
- * as a share of all income and expense together.
+ * Shows report units as a donut chart with a legend, for expenses or for income: each is its own
+ * whole, so a share reads as "of all expenses" or "of all income". The legend gives each slice's
+ * amount and share, and the total is in the middle of the donut.
  */
 public class PieChartActivity extends BaseActivity {
 
     /** Five validated slice colors; see colors.xml. */
     private static final int MAX_SLICES = 5;
 
-    private PieChartBinding binding;
-
     private static final String EXTRA_NAMES = "names";
     private static final String EXTRA_AMOUNTS = "amounts";
+    private static final String EXTRA_CURRENCY_ID = "currency_id";
+    private static final String EXTRA_TITLE = "title";
+    private static final String EXTRA_PERIOD = "period";
+    private static final String EXTRA_SHOW_INCOME = "show_income";
+    private static final String STATE_SHOW_INCOME = "show_income";
+    private static final String STATE_OTHER_EXPANDED = "other_expanded";
+
+    private PieChartBinding binding;
+    private String[] names;
+    private long[] amounts;
+    private Currency currency;
+    private boolean showIncome;
+    private boolean otherExpanded;
 
     public static Intent intent(Context context, String[] names, long[] amounts) {
         return new Intent(context, PieChartActivity.class)
@@ -37,39 +54,95 @@ public class PieChartActivity extends BaseActivity {
                 .putExtra(EXTRA_AMOUNTS, amounts);
     }
 
+    /**
+     * @param amounts    income is positive, expenses negative
+     * @param showIncome open on income rather than expenses
+     */
+    public static Intent intent(Context context, String title, String period, long currencyId,
+                                String[] names, long[] amounts, boolean showIncome) {
+        return intent(context, names, amounts)
+                .putExtra(EXTRA_TITLE, title)
+                .putExtra(EXTRA_PERIOD, period)
+                .putExtra(EXTRA_CURRENCY_ID, currencyId)
+                .putExtra(EXTRA_SHOW_INCOME, showIncome);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = PieChartBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
         setContentView(binding.getRoot());
-        String[] names = getIntent().getStringArrayExtra(EXTRA_NAMES);
-        long[] amounts = getIntent().getLongArrayExtra(EXTRA_AMOUNTS);
+        Intent intent = getIntent();
+        names = intent.getStringArrayExtra(EXTRA_NAMES);
+        amounts = intent.getLongArrayExtra(EXTRA_AMOUNTS);
         if (names == null || amounts == null) {
             names = new String[0];
             amounts = new long[0];
         }
+        currency = CurrencyCache.getCurrencyOrEmpty(intent.getLongExtra(EXTRA_CURRENCY_ID, 0));
+        String title = intent.getStringExtra(EXTRA_TITLE);
+        if (title != null) {
+            setTitle(title);
+        }
+        String period = intent.getStringExtra(EXTRA_PERIOD);
+        binding.period.setText(period);
+        binding.period.setVisibility(period != null ? View.VISIBLE : View.GONE);
 
-        double total = 0;
+        boolean hasIncome = false, hasExpenses = false;
         for (long amount : amounts) {
-            total += Math.abs(amount);
+            hasIncome |= amount > 0;
+            hasExpenses |= amount < 0;
         }
-        // largest first; past MAX_SLICES the smallest fold into one gray "Other" slice
-        Integer[] order = new Integer[amounts.length];
-        for (int i = 0; i < order.length; i++) {
-            order[i] = i;
+        if (savedInstanceState != null) {
+            showIncome = savedInstanceState.getBoolean(STATE_SHOW_INCOME);
+            otherExpanded = savedInstanceState.getBoolean(STATE_OTHER_EXPANDED);
+        } else {
+            showIncome = hasIncome && (intent.getBooleanExtra(EXTRA_SHOW_INCOME, false) || !hasExpenses);
         }
-        final long[] a = amounts;
-        Arrays.sort(order, (x, y) -> Long.compare(Math.abs(a[y]), Math.abs(a[x])));
-        int named = namedSlices(amounts.length);
-        boolean hasOther = named < amounts.length;
+        binding.income.setEnabled(hasIncome);
+        binding.expenses.setEnabled(hasExpenses);
+        binding.kind.setVisibility(hasIncome || hasExpenses ? View.VISIBLE : View.GONE);
+        binding.kind.check(showIncome ? R.id.income : R.id.expenses);
+        binding.kind.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (isChecked) {
+                showIncome = checkedId == R.id.income;
+                otherExpanded = false;
+                render();
+            }
+        });
+        binding.chart.setGapColor(getColor(R.color.ui_background));
+        binding.chart.setCenterTextColors(getColor(R.color.ui_text), getColor(R.color.ui_text_secondary));
+        render();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_SHOW_INCOME, showIncome);
+        outState.putBoolean(STATE_OTHER_EXPANDED, otherExpanded);
+    }
+
+    private void render() {
+        // the chosen side only, largest first; past MAX_SLICES the smallest fold into one gray "Other"
+        List<Integer> order = new ArrayList<>();
+        long total = 0;
+        for (int i = 0; i < amounts.length; i++) {
+            if (showIncome ? amounts[i] > 0 : amounts[i] < 0) {
+                order.add(i);
+                total += Math.abs(amounts[i]);
+            }
+        }
+        order.sort((x, y) -> Long.compare(Math.abs(amounts[y]), Math.abs(amounts[x])));
+        int named = namedSlices(order.size());
+        boolean hasOther = named < order.size();
         int[] palette = palette();
         int otherColor = getColor(R.color.chart_other);
 
         float[] values = new float[named + (hasOther ? 1 : 0)];
         int[] colors = new int[values.length];
         long other = 0;
-        for (int k = 0; k < order.length; k++) {
-            long amount = Math.abs(amounts[order[k]]);
+        for (int k = 0; k < order.size(); k++) {
+            long amount = Math.abs(amounts[order.get(k)]);
             if (k < named) {
                 values[k] = amount;
                 colors[k] = palette[k];
@@ -82,29 +155,65 @@ public class PieChartActivity extends BaseActivity {
             colors[named] = otherColor;
         }
         PieChartView chart = binding.chart;
-        chart.setGapColor(getColor(R.color.ui_background));
         chart.setData(values, colors);
+        String label = getString(showIncome ? R.string.report_income_expense_income : R.string.report_income_expense_expense);
+        String totalText = Utils.amountToString(currency, total);
+        chart.setCenterText(label, totalText);
+        // the legend reads out each slice; the chart itself only says what it adds up to
+        chart.setContentDescription(label + ", " + totalText);
 
         LinearLayout legend = binding.legend;
+        legend.removeAllViews();
         LayoutInflater inflater = getLayoutInflater();
-        for (int k = 0; k < order.length; k++) {
-            int i = order[k];
+        List<View> otherEntries = new ArrayList<>();
+        PieChartLegendItemBinding otherRow = null;
+        for (int k = 0; k < order.size(); k++) {
+            int i = order.get(k);
             if (k == named) {
-                String share = formatPercent(other, total);
-                addLegendRow(inflater, legend, otherColor, getString(R.string.other), share, getColor(R.color.ui_text_secondary), false);
+                otherRow = addLegendRow(inflater, legend, otherColor, getString(R.string.other), other, total, false);
             }
-            String share = formatShare(amounts[i], total);
-            int shareColor = getColor(amounts[i] > 0 ? R.color.positive_amount : R.color.negative_amount);
-            addLegendRow(inflater, legend, k < named ? colors[k] : 0, names[i], share, shareColor, k >= named);
+            PieChartLegendItemBinding row = addLegendRow(inflater, legend, k < named ? colors[k] : 0,
+                    names[i], Math.abs(amounts[i]), total, k >= named);
+            if (k >= named) {
+                otherEntries.add(row.getRoot());
+            }
         }
-        // the legend below reads out every slice, so screen readers skip the drawing
-        chart.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        binding.empty.setVisibility(amounts.length == 0 ? View.VISIBLE : View.GONE);
-        chart.setVisibility(amounts.length == 0 ? View.GONE : View.VISIBLE);
+        if (otherRow != null) {
+            setUpOtherRow(otherRow, otherEntries);
+        }
+        boolean empty = order.isEmpty();
+        binding.empty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        chart.setVisibility(empty ? View.GONE : View.VISIBLE);
     }
 
-    private void addLegendRow(LayoutInflater inflater, LinearLayout legend, int color, String name, String share,
-                              int shareColor, boolean inOther) {
+    /** "Other" opens and closes to list the entries it holds; closed at first. */
+    private void setUpOtherRow(PieChartLegendItemBinding row, List<View> entries) {
+        row.expand.setVisibility(View.VISIBLE);
+        row.expand.setImageTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.ui_icon)));
+        View root = row.getRoot();
+        root.setBackgroundResource(resolveSelectableBackground());
+        Runnable apply = () -> {
+            for (View entry : entries) {
+                entry.setVisibility(otherExpanded ? View.VISIBLE : View.GONE);
+            }
+            row.expand.setRotation(otherExpanded ? 180 : 0);
+            ViewCompat.setStateDescription(root, getString(otherExpanded ? R.string.expanded : R.string.collapsed));
+        };
+        root.setOnClickListener(v -> {
+            otherExpanded = !otherExpanded;
+            apply.run();
+        });
+        apply.run();
+    }
+
+    private int resolveSelectableBackground() {
+        android.util.TypedValue value = new android.util.TypedValue();
+        getTheme().resolveAttribute(android.R.attr.selectableItemBackground, value, true);
+        return value.resourceId;
+    }
+
+    private PieChartLegendItemBinding addLegendRow(LayoutInflater inflater, LinearLayout legend, int color, String name,
+                                                   long amount, long total, boolean inOther) {
         PieChartLegendItemBinding row = PieChartLegendItemBinding.inflate(inflater, legend, false);
         if (color != 0) {
             GradientDrawable swatch = new GradientDrawable();
@@ -117,14 +226,18 @@ public class PieChartActivity extends BaseActivity {
         }
         if (inOther) {
             row.getRoot().setPaddingRelative(row.getRoot().getPaddingStart() * 2, 0, row.getRoot().getPaddingEnd(), 0);
+            row.name.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
             row.name.setTextColor(getColor(R.color.ui_text_secondary));
+            row.amount.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
+            row.amount.setTextColor(getColor(R.color.ui_text_secondary));
         }
         row.name.setText(name);
-        row.share.setText(share);
-        row.share.setTextColor(shareColor);
-        // one focus stop per row for screen readers, reading the name then the share
+        row.amount.setText(Utils.amountToString(currency, amount));
+        row.share.setText(formatPercent(amount, total));
+        // one focus stop per row for screen readers: name, amount, then share
         row.getRoot().setScreenReaderFocusable(true);
         legend.addView(row.getRoot());
+        return row;
     }
 
     /** All slices get a color when there are at most five; otherwise the four largest do. */
@@ -137,15 +250,27 @@ public class PieChartActivity extends BaseActivity {
                 getColor(R.color.chart_series_4), getColor(R.color.chart_series_5)};
     }
 
+    /**
+     * A share in whole percents, with one decimal below 1% and "<0.1%" below that, and one decimal
+     * above 99% so that a share that is not the whole never reads 100%.
+     */
     static String formatPercent(long amount, double total) {
         NumberFormat format = NumberFormat.getPercentInstance();
-        format.setMaximumFractionDigits(0);
         double share = total > 0 ? Math.abs(amount) / total : 0;
-        return share > 0 && share < 0.01 ? "<" + format.format(0.01) : format.format(share);
-    }
-
-    static String formatShare(long amount, double total) {
-        return (amount > 0 ? "+" : "\u2212") + formatPercent(amount, total);
+        if (share > 0 && share < 0.001) {
+            format.setMinimumFractionDigits(1);
+            return "<" + format.format(0.001);
+        }
+        if (share > 0 && share < 0.01 || share > 0.99 && share < 1) {
+            format.setMinimumFractionDigits(1);
+            format.setMaximumFractionDigits(1);
+        } else {
+            format.setMaximumFractionDigits(0);
+        }
+        if (share > 0.999 && share < 1) {
+            return ">" + format.format(0.999);
+        }
+        return format.format(share);
     }
 
 }

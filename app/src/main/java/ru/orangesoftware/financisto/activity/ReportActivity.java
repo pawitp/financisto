@@ -305,9 +305,13 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
 
     private class PieChartGeneratorTask extends BackgroundTask<Void, Void, Intent> {
 
+        private String period;
+
         @Override
         protected void onPreExecute() {
             setBusy(true);
+            // read on the UI thread, for the chart's header
+            period = binding.period.getVisibility() == View.VISIBLE ? binding.period.getText().toString() : null;
         }
 
         @Override
@@ -327,7 +331,9 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
             for (int i = 0; i < values.length; i++) {
                 values[i] = amounts.get(i);
             }
-            return PieChartActivity.intent(ReportActivity.this, names.toArray(new String[0]), values);
+            return PieChartActivity.intent(ReportActivity.this, getString(currentReport.reportType.titleId), period,
+                    currentReport.getCurrency().id, names.toArray(new String[0]), values,
+                    incomeExpenseState == IncomeExpense.INCOME);
         }
 
         private void addSlice(List<String> names, List<Long> amounts, String name, BigDecimal amount) {
