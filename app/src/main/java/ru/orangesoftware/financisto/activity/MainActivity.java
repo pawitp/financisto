@@ -16,11 +16,14 @@ import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.util.Log;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentTransaction;
+import androidx.fragment.app.FragmentActivity;
+import androidx.viewpager2.adapter.FragmentStateAdapter;
+import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
 
 
 import ru.orangesoftware.financisto.R;
@@ -40,6 +43,7 @@ public class MainActivity extends BaseActivity {
     private static final String STATE_CURRENT_TAB = "currentTab";
 
     private TabLayout tabLayout;
+    private ViewPager2 pager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,35 +54,44 @@ public class MainActivity extends BaseActivity {
         binding = MainTabsBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
         setContentView(binding.getRoot());
         tabLayout = binding.tabs;
-        for (int i = 0; i < TAB_TAGS.length; i++) {
-            tabLayout.addTab(tabLayout.newTab()
-                    .setTag(TAB_TAGS[i])
-                    .setText(TAB_TITLES[i])
-                    .setIcon(TAB_ICONS[i]), false);
-        }
+        pager = binding.pager;
+        pager.setAdapter(new TabsAdapter(this));
+        // a tapped tab opens at once, without scrolling through (and loading) the tabs in between
+        new TabLayoutMediator(tabLayout, pager, true, false, (tab, position) -> tab
+                .setTag(TAB_TAGS[position])
+                .setText(TAB_TITLES[position])
+                .setIcon(TAB_ICONS[position])).attach();
 
         String currentTag = savedInstanceState != null
                 ? savedInstanceState.getString(STATE_CURRENT_TAB)
                 : MyPreferences.getStartupScreen(this).tag;
         int currentIndex = Math.max(0, java.util.Arrays.asList(TAB_TAGS).indexOf(currentTag));
-        TabLayout.Tab currentTab = tabLayout.getTabAt(currentIndex);
-        if (currentTab != null) {
-            currentTab.select();
-        }
-        showTab(TAB_TAGS[currentIndex]);
+        pager.setCurrentItem(currentIndex, false);
 
-        tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+        pager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            private boolean refreshPending;
+
             @Override
-            public void onTabSelected(TabLayout.Tab tab) {
-                onTabChanged((String) tab.getTag());
+            public void onPageSelected(int position) {
+                // a tab that was already open may be out of date: refresh it once it is selected
+                refreshPending = true;
+                if (pager.getScrollState() == ViewPager2.SCROLL_STATE_IDLE) {
+                    refreshSelectedTab();
+                }
             }
 
             @Override
-            public void onTabUnselected(TabLayout.Tab tab) {
+            public void onPageScrollStateChanged(int state) {
+                // after a swipe, wait until the page has settled so the queries don't stutter it
+                if (state == ViewPager2.SCROLL_STATE_IDLE && refreshPending) {
+                    refreshSelectedTab();
+                }
             }
 
-            @Override
-            public void onTabReselected(TabLayout.Tab tab) {
+            private void refreshSelectedTab() {
+                refreshPending = false;
+                Log.d("Financisto", "About to update tab " + TAB_TAGS[pager.getCurrentItem()]);
+                refreshCurrentTab();
             }
         });
     }
@@ -86,39 +99,29 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        TabLayout.Tab tab = tabLayout.getTabAt(tabLayout.getSelectedTabPosition());
-        if (tab != null) {
-            outState.putString(STATE_CURRENT_TAB, (String) tab.getTag());
+        outState.putString(STATE_CURRENT_TAB, TAB_TAGS[pager.getCurrentItem()]);
+    }
+
+    /** One page per tab. Pages keep their state when they are swiped away and back. */
+    private static class TabsAdapter extends FragmentStateAdapter {
+
+        TabsAdapter(FragmentActivity activity) {
+            super(activity);
+        }
+
+        @NonNull
+        @Override
+        public Fragment createFragment(int position) {
+            return createTabFragment(TAB_TAGS[position]);
+        }
+
+        @Override
+        public int getItemCount() {
+            return TAB_TAGS.length;
         }
     }
 
-    /**
-     * Shows the tab's fragment, creating it on first use. Fragments of other tabs are kept, hidden,
-     * so each tab keeps its state, as it did when tabs were activities.
-     *
-     * @return true if the fragment already existed
-     */
-    private boolean showTab(String tag) {
-        FragmentManager fm = getSupportFragmentManager();
-        FragmentTransaction ft = fm.beginTransaction();
-        for (String t : TAB_TAGS) {
-            Fragment f = fm.findFragmentByTag(t);
-            if (f != null && !t.equals(tag) && !f.isHidden()) {
-                ft.hide(f);
-            }
-        }
-        Fragment fragment = fm.findFragmentByTag(tag);
-        boolean existed = fragment != null;
-        if (existed) {
-            ft.show(fragment);
-        } else {
-            ft.add(R.id.tab_content, createTabFragment(tag), tag);
-        }
-        ft.commitNow();
-        return existed;
-    }
-
-    private Fragment createTabFragment(String tag) {
+    private static Fragment createTabFragment(String tag) {
         switch (tag) {
             case "blotter": {
                 Fragment f = new BlotterFragment();
@@ -186,22 +189,9 @@ public class MainActivity extends BaseActivity {
         db.execSQL("update " + table + " set " + field + "=? where _id=?", new Object[]{value, id});
     }
 
-    private void onTabChanged(String tabId) {
-        Log.d("Financisto", "About to update tab " + tabId);
-        long t0 = System.currentTimeMillis();
-        if (showTab(tabId)) {
-            refreshCurrentTab();
-        }
-        long t1 = System.currentTimeMillis();
-        Log.d("Financisto", "Tab " + tabId + " updated in " + (t1 - t0) + "ms");
-    }
-
     public void refreshCurrentTab() {
-        TabLayout.Tab tab = tabLayout.getTabAt(tabLayout.getSelectedTabPosition());
-        if (tab == null) {
-            return;
-        }
-        Fragment current = getSupportFragmentManager().findFragmentByTag((String) tab.getTag());
+        // FragmentStateAdapter tags each page's fragment "f" + its item id, which is its position
+        Fragment current = getSupportFragmentManager().findFragmentByTag("f" + pager.getCurrentItem());
         if (current instanceof RefreshSupportedActivity && current.getView() != null) {
             RefreshSupportedActivity screen = (RefreshSupportedActivity) current;
             screen.recreateCursor();

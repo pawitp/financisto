@@ -89,6 +89,7 @@ dependencies {
     implementation libs.androidx.appcompat
     implementation libs.androidx.preference
     implementation libs.material
+    implementation libs.viewpager2
     implementation libs.androidx.recyclerview
     implementation libs.androidx.documentfile
     implementation libs.androidx.work.runtime

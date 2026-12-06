@@ -525,12 +525,19 @@ public class BlotterFragment extends AbstractListFragment {
     private void updateBackCallback() {
         View view = getView();
         FrameLayout searchLayout = view != null ? view.findViewById(R.id.search_text_frame) : null;
-        closeSearchOnBack.setEnabled(!isHidden() && searchLayout != null && searchLayout.getVisibility() == View.VISIBLE);
+        // only the page on screen (the resumed one) closes its search on Back
+        closeSearchOnBack.setEnabled(isResumed() && searchLayout != null && searchLayout.getVisibility() == View.VISIBLE);
     }
 
     @Override
-    public void onHiddenChanged(boolean hidden) {
-        super.onHiddenChanged(hidden);
+    public void onResume() {
+        super.onResume();
         updateBackCallback();
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        closeSearchOnBack.setEnabled(false);
     }
 }
