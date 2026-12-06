@@ -10,7 +10,7 @@ package ru.orangesoftware.financisto.activity;
 
 import ru.orangesoftware.financisto.utils.BackgroundTask;
 
-import android.app.Activity;
+import android.content.Context;
 import android.view.View;
 import android.widget.TextView;
 
@@ -24,16 +24,20 @@ import ru.orangesoftware.financisto.utils.IntegrityCheck;
  */
 public class IntegrityCheckTask extends BackgroundTask<IntegrityCheck, Void, IntegrityCheck.Result> {
 
-    private final Activity activity;
+    private final Context context;
+    private final TextView resultView;
 
-    public IntegrityCheckTask(Activity activity) {
-        this.activity = activity;
+    /**
+     * @param root view containing the {@code integrity_error} banner that shows the result
+     */
+    public IntegrityCheckTask(Context context, View root) {
+        this.context = context;
+        this.resultView = root != null ? root.findViewById(R.id.integrity_error) : null;
     }
 
     @Override
     protected IntegrityCheck.Result doInBackground(IntegrityCheck... objects) {
-        View textView = getResultView();
-        if (textView != null) {
+        if (resultView != null) {
             return objects[0].check();
         }
         return IntegrityCheck.Result.OK;
@@ -41,14 +45,14 @@ public class IntegrityCheckTask extends BackgroundTask<IntegrityCheck, Void, Int
 
     @Override
     protected void onPostExecute(IntegrityCheck.Result result) {
-        TextView textView = getResultView();
+        TextView textView = resultView;
         if (textView != null) {
             if (result.level == IntegrityCheck.Level.OK) {
                 textView.setVisibility(View.GONE);
             } else {
                 textView.setVisibility(View.VISIBLE);
-                textView.setBackgroundColor(activity.getColor(colorForLevel(result.level)));
-                textView.setText(activity.getString(R.string.integrity_error_message, result.message));
+                textView.setBackgroundColor(context.getColor(colorForLevel(result.level)));
+                textView.setText(context.getString(R.string.integrity_error_message, result.message));
             }
         }
     }
@@ -62,10 +66,6 @@ public class IntegrityCheckTask extends BackgroundTask<IntegrityCheck, Void, Int
             default:
                 return R.color.holo_red_dark;
         }
-    }
-
-    private TextView getResultView() {
-        return activity.findViewById(R.id.integrity_error);
     }
 
 }

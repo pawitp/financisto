@@ -12,7 +12,6 @@
 package ru.orangesoftware.financisto.activity;
 
 import android.app.AlertDialog;
-import android.app.ListActivity;
 import ru.orangesoftware.financisto.dialog.BusyDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -36,31 +35,30 @@ import static ru.orangesoftware.financisto.service.DailyAutoBackupScheduler.sche
 
 import ru.orangesoftware.financisto.utils.MyPreferences;
 
-public class MenuListActivity extends ListActivity {
+public class MenuListFragment extends BaseListFragment {
 
     private GreenRobotBus bus;
+
+    public MenuListFragment() {
+        super(R.layout.activity_menu_list);
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         this.bus = GreenRobotBus.getInstance();
-        setContentView(R.layout.activity_menu_list);
-        setListAdapter(new SummaryEntityListAdapter(this, MenuListItem.values()));
+        setListAdapter(new SummaryEntityListAdapter(requireContext(), MenuListItem.values()));
     }
 
-    @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(MyPreferences.switchLocale(base));
-    }
-
+    
     @Override
     protected void onListItemClick(ListView l, View v, int position, long id) {
-        MenuListItem.values()[position].call(this);
+        MenuListItem.values()[position].call(requireActivity(), this);
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
+    protected void onResult(int requestCode, int resultCode, Intent data) {
+        super.onResult(requestCode, resultCode, data);
         switch (requestCode) {
             case ACTIVITY_CSV_EXPORT:
                 onCsvExportResult(resultCode, data);
@@ -74,22 +72,22 @@ public class MenuListActivity extends ListActivity {
     public void onCsvExportResult(int resultCode, Intent data) {
         if (resultCode == RESULT_OK) {
             CsvExportOptions options = CsvExportOptions.fromIntent(data);
-            MenuListItem.doCsvExport(this, options);
+            MenuListItem.doCsvExport(requireActivity(), options);
         }
     }
 
     public void onChangePreferences() {
-        scheduleNextAutoBackup(this);
+        scheduleNextAutoBackup(requireContext());
     }
 
     @Override
-    protected void onPause() {
+    public void onPause() {
         super.onPause();
         bus.unregister(this);
     }
 
     @Override
-    protected void onResume() {
+    public void onResume() {
         super.onResume();
         bus.register(this);
     }
@@ -100,12 +98,12 @@ public class MenuListActivity extends ListActivity {
         final String[] backupFiles = event.files;
         if (backupFiles != null) {
             final String[] selectedDropboxFile = new String[1];
-            new AlertDialog.Builder(this)
+            new AlertDialog.Builder(requireContext())
                     .setTitle(R.string.restore_database_online_dropbox)
                     .setPositiveButton(R.string.restore, (dialog, which) -> {
                         if (selectedDropboxFile[0] != null) {
-                            BusyDialog d = BusyDialog.show(MenuListActivity.this, null, getString(R.string.restore_database_inprogress_dropbox));
-                            new DropboxRestoreTask(MenuListActivity.this, d, selectedDropboxFile[0]).execute();
+                            BusyDialog d = BusyDialog.show(requireContext(), null, getString(R.string.restore_database_inprogress_dropbox));
+                            new DropboxRestoreTask(requireActivity(), d, selectedDropboxFile[0]).execute();
                         }
                     })
                     .setSingleChoiceItems(backupFiles, -1, (dialog, which) -> {
@@ -119,14 +117,14 @@ public class MenuListActivity extends ListActivity {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void doDropboxBackup(StartDropboxBackup e) {
-        BusyDialog d = BusyDialog.show(this, null, this.getString(R.string.backup_database_dropbox_inprogress));
-        new DropboxBackupTask(this, d).execute();
+        BusyDialog d = BusyDialog.show(requireContext(), null, getString(R.string.backup_database_dropbox_inprogress));
+        new DropboxBackupTask(requireActivity(), d).execute();
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void doDropboxRestore(StartDropboxRestore e) {
-        BusyDialog d = BusyDialog.show(this, null, this.getString(R.string.dropbox_loading_files));
-        new DropboxListFilesTask(this, d).execute();
+        BusyDialog d = BusyDialog.show(requireContext(), null, getString(R.string.dropbox_loading_files));
+        new DropboxListFilesTask(requireActivity(), d).execute();
     }
 
     public static class StartDropboxBackup {

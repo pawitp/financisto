@@ -24,18 +24,13 @@ import ru.orangesoftware.financisto.model.MultiChoiceItem;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.view.NodeInflater;
 
-public abstract class AbstractActivity extends Activity implements ActivityLayoutListener {
+public abstract class AbstractActivity extends BaseActivity implements ActivityLayoutListener {
 
 	protected DatabaseAdapter db;
 
 	protected ActivityLayout x;
 
-	@Override
-	protected void attachBaseContext(Context base) {
-		super.attachBaseContext(MyPreferences.switchLocale(base));
-	}
-
-	@Override
+		@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 

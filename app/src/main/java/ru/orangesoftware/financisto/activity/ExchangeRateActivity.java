@@ -8,7 +8,7 @@
 
 package ru.orangesoftware.financisto.activity;
 
-import android.app.Activity;
+import androidx.fragment.app.FragmentActivity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -148,7 +148,7 @@ public class ExchangeRateActivity extends AbstractActivity implements RateNodeOw
                 c.get(Calendar.MONTH),
                 c.get(Calendar.DAY_OF_MONTH)
         );
-        datePickerDialog.show(getFragmentManager(), "DatePickerDialog");
+        datePickerDialog.show(getSupportFragmentManager(), "DatePickerDialog");
     }
 
     @Override
@@ -172,7 +172,7 @@ public class ExchangeRateActivity extends AbstractActivity implements RateNodeOw
     }
 
     @Override
-    public Activity getActivity() {
+    public FragmentActivity getActivity() {
         return this;
     }
 

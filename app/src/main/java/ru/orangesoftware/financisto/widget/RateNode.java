@@ -8,6 +8,7 @@
 
 package ru.orangesoftware.financisto.widget;
 
+import androidx.fragment.app.FragmentActivity;
 import ru.orangesoftware.financisto.utils.BackgroundTask;
 
 import android.app.Activity;
@@ -69,7 +70,7 @@ public class RateNode {
         rateInfo = rateInfoNode.findViewById(R.id.data);
         bCalc = rateInfoNode.findViewById(R.id.rateCalculator);
         bCalc.setOnClickListener(v -> {
-            Activity activity = owner.getActivity();
+            FragmentActivity activity = owner.getActivity();
 
             CalculatorInput input = CalculatorInput.newInstance(String.valueOf(getRate()));
             input.setListener(amount -> {
@@ -80,7 +81,7 @@ public class RateNode {
                 } catch (NumberFormatException ignored) {
                 }
             });
-            input.show(activity.getFragmentManager(), "calculator");
+            input.show(activity.getSupportFragmentManager(), "calculator");
         });
         bDownload = rateInfoNode.findViewById(R.id.rateDownload);
         bDownload.setOnClickListener(v -> new RateDownloadTask().execute());

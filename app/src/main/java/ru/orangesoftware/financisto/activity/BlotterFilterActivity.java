@@ -14,7 +14,6 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
 import android.view.View;
-import android.view.Window;
 import android.widget.*;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.blotter.BlotterFilter;
@@ -58,7 +57,6 @@ public class BlotterFilterActivity extends FilterAbstractActivity {
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		requestWindowFeature(Window.FEATURE_NO_TITLE);
 		setContentView(R.layout.blotter_filter);
 		
 		df = DateUtils.getShortDateFormat(this);
@@ -202,7 +200,7 @@ public class BlotterFilterActivity extends FilterAbstractActivity {
 			case R.id.period:
 				intent = new Intent(this, DateFilterActivity.class);
 				filter.toIntent(intent);
-				startActivityForResult(intent, REQUEST_DATE_FILTER);
+				startForResult(intent, REQUEST_DATE_FILTER);
 				break;
 			case R.id.period_clear:
 				clear(BlotterFilter.DATETIME, period);
@@ -238,7 +236,7 @@ public class BlotterFilterActivity extends FilterAbstractActivity {
 			case R.id.note:
 				intent = new Intent(this, NoteFilterActivity.class);
 				filter.toIntent(intent);
-				startActivityForResult(intent, REQUEST_NOTE_FILTER);
+				startForResult(intent, REQUEST_NOTE_FILTER);
 				break;
 			case R.id.note_clear:
 				clear(BlotterFilter.NOTE, note);
@@ -301,8 +299,8 @@ public class BlotterFilterActivity extends FilterAbstractActivity {
 	}
 
 	@Override
-	protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-		super.onActivityResult(requestCode, resultCode, data);
+	protected void onResult(int requestCode, int resultCode, Intent data) {
+		super.onResult(requestCode, resultCode, data);
 		switch (requestCode) {
 			case REQUEST_DATE_FILTER:
 				if (resultCode == RESULT_FIRST_USER) {

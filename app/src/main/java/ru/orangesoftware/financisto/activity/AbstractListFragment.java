@@ -10,8 +10,6 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
-import android.app.ListActivity;
-import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
@@ -20,10 +18,12 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.View;
-import android.view.Window;
 import android.widget.ImageButton;
 import android.widget.ListAdapter;
 import android.widget.ListView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import android.widget.PopupMenu;
 
 import java.util.LinkedList;
@@ -32,16 +32,13 @@ import java.util.List;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.utils.MenuItemInfo;
-import ru.orangesoftware.financisto.utils.MyPreferences;
 
-public abstract class AbstractListActivity extends ListActivity implements RefreshSupportedActivity {
+public abstract class AbstractListFragment extends BaseListFragment implements RefreshSupportedActivity {
 
     protected static final int MENU_VIEW = Menu.FIRST + 1;
     protected static final int MENU_EDIT = Menu.FIRST + 2;
     protected static final int MENU_DELETE = Menu.FIRST + 3;
     protected static final int MENU_ADD = Menu.FIRST + 4;
-
-    private final int contentId;
 
     protected LayoutInflater inflater;
     protected Cursor cursor;
@@ -49,37 +46,29 @@ public abstract class AbstractListActivity extends ListActivity implements Refre
     protected DatabaseAdapter db;
     protected ImageButton bAdd;
 
-    protected AbstractListActivity(int contentId) {
-        this.contentId = contentId;
+    protected AbstractListFragment(int contentId) {
+        super(contentId);
     }
 
     @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(MyPreferences.switchLocale(base));
-    }
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        requestWindowFeature(Window.FEATURE_INDETERMINATE_PROGRESS);
-
-        setContentView(contentId);
-
-        db = new DatabaseAdapter(this);
+        db = new DatabaseAdapter(requireContext());
         db.open();
+    }
 
-        this.inflater = (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        this.inflater = getLayoutInflater();
         internalOnCreate(savedInstanceState);
 
         cursor = createCursor();
-        if (cursor != null) {
-            startManagingCursor(cursor);
-        }
 
         recreateAdapter();
-        getListView().setOnItemLongClickListener((parent, view, position, id) -> {
-            PopupMenu popupMenu = new PopupMenu(AbstractListActivity.this, view);
+        getListView().setOnItemLongClickListener((parent, v, position, id) -> {
+            PopupMenu popupMenu = new PopupMenu(requireContext(), v);
             Menu menu = popupMenu.getMenu();
             List<MenuItemInfo> menus = createContextMenus(id);
             int i = 0;
@@ -88,7 +77,7 @@ public abstract class AbstractListActivity extends ListActivity implements Refre
                     menu.add(0, m.menuId, i++, m.titleId);
                 }
             }
-            popupMenu.setOnMenuItemClickListener(item -> onPopupItemSelected(item.getItemId(), view, position, id));
+            popupMenu.setOnMenuItemClickListener(item -> onPopupItemSelected(item.getItemId(), v, position, id));
             popupMenu.show();
             return true;
         });
@@ -109,9 +98,22 @@ public abstract class AbstractListActivity extends ListActivity implements Refre
     }
 
     @Override
-    protected void onDestroy() {
+    public void onDestroyView() {
+        closeCursor();
+        super.onDestroyView();
+    }
+
+    @Override
+    public void onDestroy() {
         db.close();
         super.onDestroy();
+    }
+
+    private void closeCursor() {
+        if (cursor != null) {
+            cursor.close();
+            cursor = null;
+        }
     }
 
     protected List<MenuItemInfo> createContextMenus(long id) {
@@ -159,16 +161,15 @@ public abstract class AbstractListActivity extends ListActivity implements Refre
     protected abstract void viewItem(View v, int position, long id);
 
     public void recreateCursor() {
-        Log.i("AbstractListActivity", "Recreating cursor");
+        if (getListView() == null) {
+            return;
+        }
+        Log.i("AbstractListFragment", "Recreating cursor");
         Parcelable state = getListView().onSaveInstanceState();
         try {
-            if (cursor != null) {
-                stopManagingCursor(cursor);
-                cursor.close();
-            }
+            closeCursor();
             cursor = createCursor();
             if (cursor != null) {
-                startManagingCursor(cursor);
                 recreateAdapter();
             }
         } finally {
@@ -181,7 +182,7 @@ public abstract class AbstractListActivity extends ListActivity implements Refre
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    protected void onResult(int requestCode, int resultCode, Intent data) {
         if (resultCode == RESULT_OK) {
             recreateCursor();
         }

@@ -16,7 +16,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.view.Window;
 import android.widget.AdapterView;
 import android.widget.AdapterView.OnItemSelectedListener;
 import android.widget.Button;
@@ -39,7 +38,7 @@ import ru.orangesoftware.financisto.utils.MyPreferences;
 import static ru.orangesoftware.financisto.datetime.DateUtils.is24HourFormat;
 import static ru.orangesoftware.financisto.utils.EnumUtils.createSpinnerAdapter;
 
-public class DateFilterActivity extends Activity {
+public class DateFilterActivity extends BaseActivity {
 	
 	public static final String EXTRA_FILTER_PERIOD_TYPE = "filter_period_type";
 	public static final String EXTRA_FILTER_PERIOD_FROM = "filter_period_from";
@@ -57,15 +56,9 @@ public class DateFilterActivity extends Activity {
 	private DateFormat df;
     private PeriodType[] periods = PeriodType.allRegular();
 
-	@Override
-	protected void attachBaseContext(Context base) {
-		super.attachBaseContext(MyPreferences.switchLocale(base));
-	}
-
-	@Override
+		@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		requestWindowFeature(Window.FEATURE_NO_TITLE);
 		setContentView(R.layout.date_filter);
 
 		df = DateUtils.getShortDateFormat(this);

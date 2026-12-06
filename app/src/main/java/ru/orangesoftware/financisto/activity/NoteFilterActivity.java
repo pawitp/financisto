@@ -15,7 +15,6 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.Window;
 import android.widget.Button;
 import android.widget.EditText;
 
@@ -25,21 +24,15 @@ import ru.orangesoftware.financisto.filter.Criteria;
 import ru.orangesoftware.financisto.filter.WhereFilter;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 
-public class NoteFilterActivity extends Activity {
+public class NoteFilterActivity extends BaseActivity {
 
     public static final String NOTE_CONTAINING = "note_containing";
 
     private EditText edNoteContaining;
 
-    @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(MyPreferences.switchLocale(base));
-    }
-
-    @Override
+        @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        requestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.note_filter);
 
         Intent intent = getIntent();

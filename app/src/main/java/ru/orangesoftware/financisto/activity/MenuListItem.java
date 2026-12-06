@@ -28,13 +28,13 @@ public enum MenuListItem implements SummaryEntityEnum {
 
     MENU_PREFERENCES(R.string.preferences, R.string.preferences_summary, R.drawable.drawer_action_preferences) {
         @Override
-        public void call(Activity activity) {
-            activity.startActivityForResult(new Intent(activity, PreferencesActivity.class), ACTIVITY_CHANGE_PREFERENCES);
+        public void call(Activity activity, ResultStarter starter) {
+            starter.startForResult(new Intent(activity, PreferencesActivity.class), ACTIVITY_CHANGE_PREFERENCES);
         }
     },
     MENU_ENTITIES(R.string.entities, R.string.entities_summary, R.drawable.drawer_action_entities) {
         @Override
-        public void call(final Activity activity) {
+        public void call(final Activity activity, ResultStarter starter) {
             final MenuEntities[] entities = MenuEntities.values();
             ListAdapter adapter = EnumUtils.createEntityEnumAdapter(activity, entities);
             final AlertDialog d = new AlertDialog.Builder(activity)
@@ -50,7 +50,7 @@ public enum MenuListItem implements SummaryEntityEnum {
     },
     MENU_BACKUP(R.string.backup_database, R.string.backup_database_summary, R.drawable.actionbar_db_backup) {
         @Override
-        public void call(Activity activity) {
+        public void call(Activity activity, ResultStarter starter) {
             if (!SafStorageHelper.hasDirectoryAccess(activity)) {
                 showSelectFolderMessage(activity);
                 return;
@@ -61,7 +61,7 @@ public enum MenuListItem implements SummaryEntityEnum {
     },
     MENU_RESTORE(R.string.restore_database, R.string.restore_database_summary, R.drawable.actionbar_db_restore) {
         @Override
-        public void call(final Activity activity) {
+        public void call(final Activity activity, ResultStarter starter) {
             if (!SafStorageHelper.hasDirectoryAccess(activity)) {
                 showSelectFolderMessage(activity);
                 return;
@@ -86,27 +86,27 @@ public enum MenuListItem implements SummaryEntityEnum {
     },
     DROPBOX_BACKUP(R.string.backup_database_online_dropbox, R.string.backup_database_online_dropbox_summary, R.drawable.actionbar_dropbox) {
         @Override
-        public void call(Activity activity) {
+        public void call(Activity activity, ResultStarter starter) {
             if (!SafStorageHelper.hasDirectoryAccess(activity)) {
                 showSelectFolderMessage(activity);
                 return;
             }
-            GreenRobotBus.getInstance().post(new MenuListActivity.StartDropboxBackup());
+            GreenRobotBus.getInstance().post(new MenuListFragment.StartDropboxBackup());
         }
     },
     DROPBOX_RESTORE(R.string.restore_database_online_dropbox, R.string.restore_database_online_dropbox_summary, R.drawable.actionbar_dropbox) {
         @Override
-        public void call(Activity activity) {
+        public void call(Activity activity, ResultStarter starter) {
             if (!SafStorageHelper.hasDirectoryAccess(activity)) {
                 showSelectFolderMessage(activity);
                 return;
             }
-            GreenRobotBus.getInstance().post(new MenuListActivity.StartDropboxRestore());
+            GreenRobotBus.getInstance().post(new MenuListFragment.StartDropboxRestore());
         }
     },
     MENU_BACKUP_TO(R.string.backup_database_to, R.string.backup_database_to_summary, R.drawable.actionbar_share) {
         @Override
-        public void call(final Activity activity) {
+        public void call(final Activity activity, ResultStarter starter) {
             if (!SafStorageHelper.hasDirectoryAccess(activity)) {
                 showSelectFolderMessage(activity);
                 return;
@@ -130,24 +130,24 @@ public enum MenuListItem implements SummaryEntityEnum {
     },
     MENU_IMPORT_EXPORT(R.string.csv_export, R.string.csv_export_summary, R.drawable.actionbar_export) {
         @Override
-        public void call(Activity activity) {
+        public void call(Activity activity, ResultStarter starter) {
             if (!SafStorageHelper.hasDirectoryAccess(activity)) {
                 showSelectFolderMessage(activity);
                 return;
             }
             Intent intent = new Intent(activity, CsvExportActivity.class);
-            activity.startActivityForResult(intent, ACTIVITY_CSV_EXPORT);
+            starter.startForResult(intent, ACTIVITY_CSV_EXPORT);
         }
     },
     MENU_INTEGRITY_FIX(R.string.integrity_fix, R.string.integrity_fix_summary, R.drawable.actionbar_flash) {
         @Override
-        public void call(Activity activity) {
+        public void call(Activity activity, ResultStarter starter) {
             new IntegrityFixTask(activity).execute();
         }
     },
     MENU_ABOUT(R.string.about, R.string.about_summary, R.drawable.ic_action_info) {
         @Override
-        public void call(Activity activity) {
+        public void call(Activity activity, ResultStarter starter) {
             activity.startActivity(new Intent(activity, AboutActivity.class));
         }
     };
@@ -180,7 +180,7 @@ public enum MenuListItem implements SummaryEntityEnum {
     public static final int ACTIVITY_CSV_EXPORT = 2;
     public static final int ACTIVITY_CHANGE_PREFERENCES = 6;
 
-    public abstract void call(Activity activity);
+    public abstract void call(Activity activity, ResultStarter starter);
 
     private static void showSelectFolderMessage(Activity activity) {
         new AlertDialog.Builder(activity)

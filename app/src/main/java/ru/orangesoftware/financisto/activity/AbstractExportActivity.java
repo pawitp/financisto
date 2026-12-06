@@ -28,7 +28,7 @@ import ru.orangesoftware.financisto.datetime.PeriodType;
 import java.text.DateFormat;
 import java.util.Date;
 
-public abstract class AbstractExportActivity extends Activity {
+public abstract class AbstractExportActivity extends BaseActivity {
 
     private final int layoutId;
 	private final WhereFilter filter = WhereFilter.empty();
@@ -40,12 +40,7 @@ public abstract class AbstractExportActivity extends Activity {
         this.layoutId = layoutId;
     }
 
-	@Override
-	protected void attachBaseContext(Context base) {
-		super.attachBaseContext(MyPreferences.switchLocale(base));
-	}
-
-	@Override
+		@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(layoutId);
@@ -60,7 +55,7 @@ public abstract class AbstractExportActivity extends Activity {
 			public void onClick(View arg0) {
 				Intent intent = new Intent(AbstractExportActivity.this, DateFilterActivity.class);
 				filter.toIntent(intent);
-				startActivityForResult(intent, 1);
+				startForResult(intent, 1);
 			}
 		});
 
@@ -120,7 +115,7 @@ public abstract class AbstractExportActivity extends Activity {
 	}
 
 	@Override
-	protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+	protected void onResult(int requestCode, int resultCode, Intent data) {
 		if (requestCode == 1) {
 			if (resultCode == RESULT_FIRST_USER) {
 				filter.clearDateTime();

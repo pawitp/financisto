@@ -234,13 +234,13 @@ public class CategorySelector<A extends AbstractActivity> {
 
     private void addCategory() {
         Intent intent = new Intent(activity, CategoryActivity.class);
-        activity.startActivityForResult(intent, R.id.category_add);
+        activity.startForResult(intent, R.id.category_add);
     }
 
     private void pickCategory() {
         if (isMultiSelect()) {
             x.selectMultiChoice(activity, R.id.category, R.string.categories, categories);
-        } else if (!CategorySelectorActivity.pickCategory(activity, multiSelect, selectedCategoryId, excludingSubTreeId, showSplitCategory)) {
+        } else if (!CategorySelectorFragment.pickCategory(activity, multiSelect, selectedCategoryId, excludingSubTreeId, showSplitCategory)) {
             x.select(activity, R.id.category, R.string.category, categoryCursor, categoryAdapter,
                     DatabaseHelper.CategoryViewColumns._id.name(), selectedCategoryId);
 
@@ -388,7 +388,7 @@ public class CategorySelector<A extends AbstractActivity> {
                     break;
                 }
                 case R.id.category_pick: {
-                    long categoryId = data.getLongExtra(CategorySelectorActivity.SELECTED_CATEGORY_ID, 0);
+                    long categoryId = data.getLongExtra(CategorySelectorFragment.SELECTED_CATEGORY_ID, 0);
                     selectCategory(categoryId);
                     break;
                 }

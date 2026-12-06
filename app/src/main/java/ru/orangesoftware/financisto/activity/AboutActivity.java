@@ -8,62 +8,66 @@
 
 package ru.orangesoftware.financisto.activity;
 
-import android.app.TabActivity;
 import android.content.Context;
-import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.widget.TabHost;
+import android.webkit.WebView;
+
+import com.google.android.material.tabs.TabLayout;
+
 import ru.orangesoftware.financisto.R;
-import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.utils.Utils;
 
-/**
- * Created by IntelliJ IDEA.
- * User: Denis Solonenko
- * Date: 3/24/11 10:20 PM
- */
-public class AboutActivity extends TabActivity {
+public class AboutActivity extends BaseActivity {
+
+    private static final String[] PAGES = {
+            "file:///android_asset/whatsnew.htm",
+            "http://financisto.com/privacy.html",
+            "file:///android_asset/gpl-2.0-standalone.htm",
+            "file:///android_asset/about.htm",
+    };
+    private static final int[] TITLES = {R.string.whats_new, R.string.privacy_policy, R.string.license, R.string.about};
+
+    private WebView webView;
 
     @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(MyPreferences.switchLocale(base));
-    }
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState ) {
+    protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setTitle("Financisto ("+getAppVersion(this)+")");
+        setTitle("Financisto (" + getAppVersion(this) + ")");
 
-        addTabForFile("whatsnew", R.string.whats_new);
-        addTabForUrl("http://financisto.com/privacy.html", R.string.privacy_policy);
-        addTabForFile("gpl-2.0-standalone", R.string.license);
-        addTabForFile("about", R.string.about);
+        setContentView(R.layout.about);
+        TabLayout tabs = findViewById(R.id.tabs);
+        for (int titleId : TITLES) {
+            tabs.addTab(tabs.newTab().setText(titleId).setIcon(R.drawable.ic_tab_about));
+        }
+        webView = findViewById(R.id.web_view);
+
+        tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                showPage(tab.getPosition());
+            }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) {
+            }
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {
+            }
+        });
+        showPage(0);
     }
 
-    private void addTabForFile(String name, int titleId) {
-        Intent intent = new Intent(this, WebViewActivity.class);
-        intent.putExtra(WebViewActivity.FILENAME, name);
-        TabHost tabHost = getTabHost();
-        tabHost.addTab(tabHost.newTabSpec(name)
-                .setIndicator(getString(titleId), getDrawable(R.drawable.ic_tab_about))
-                .setContent(intent));
-    }
-
-    private void addTabForUrl(String url, int titleId) {
-        Intent intent = new Intent(this, WebViewActivity.class);
-        intent.putExtra(WebViewActivity.URL, url);
-        TabHost tabHost = getTabHost();
-        tabHost.addTab(tabHost.newTabSpec(String.valueOf(titleId))
-                .setIndicator(getString(titleId), getDrawable(R.drawable.ic_tab_about))
-                .setContent(intent));
+    private void showPage(int index) {
+        webView.loadUrl(PAGES[index]);
     }
 
     public static String getAppVersion(Context context) {
         try {
             PackageInfo info = Utils.getPackageInfo(context);
-            return "v. "+info.versionName;
+            return "v. " + info.versionName;
         } catch (PackageManager.NameNotFoundException e) {
             return "";
         }

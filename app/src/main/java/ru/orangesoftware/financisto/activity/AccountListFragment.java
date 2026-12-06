@@ -10,6 +10,8 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import androidx.annotation.NonNull;
+
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -45,7 +47,7 @@ import ru.orangesoftware.financisto.view.NodeInflater;
 
 import static ru.orangesoftware.financisto.utils.MyPreferences.isQuickMenuEnabledForAccount;
 
-public class AccountListActivity extends AbstractListActivity {
+public class AccountListFragment extends AbstractListFragment {
 
     private static final int NEW_ACCOUNT_REQUEST = 1;
 
@@ -55,13 +57,13 @@ public class AccountListActivity extends AbstractListActivity {
 
     private QuickActionWidget accountActionGrid;
 
-    public AccountListActivity() {
+    public AccountListFragment() {
         super(R.layout.account_list);
     }
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
         setupUi();
         calculateTotals();
         integrityCheck();
@@ -79,20 +81,20 @@ public class AccountListActivity extends AbstractListActivity {
 
     protected void prepareAccountActionGrid() {
         Account a = db.getAccount(selectedId);
-        accountActionGrid = new QuickActionGrid(this);
-        accountActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_info, R.string.info));
-        accountActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_list, R.string.blotter));
-        accountActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_edit, R.string.edit));
-        accountActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_add, R.string.transaction));
-        accountActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_transfer, R.string.transfer));
-        accountActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_tick, R.string.balance));
-        accountActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_flash, R.string.delete_old_transactions));
+        accountActionGrid = new QuickActionGrid(requireContext());
+        accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_info, R.string.info));
+        accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_list, R.string.blotter));
+        accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_edit, R.string.edit));
+        accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_add, R.string.transaction));
+        accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_transfer, R.string.transfer));
+        accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_tick, R.string.balance));
+        accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_flash, R.string.delete_old_transactions));
         if (a.isActive) {
-            accountActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_lock_closed, R.string.close_account));
+            accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_lock_closed, R.string.close_account));
         } else {
-            accountActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_lock_open, R.string.reopen_account));
+            accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_lock_open, R.string.reopen_account));
         }
-        accountActionGrid.addQuickAction(new MyQuickAction(this, R.drawable.ic_action_trash, R.string.delete_account));
+        accountActionGrid.addQuickAction(new MyQuickAction(requireContext(), R.drawable.ic_action_trash, R.string.delete_account));
         accountActionGrid.setOnQuickActionClickListener(accountActionListener);
     }
 
@@ -132,9 +134,9 @@ public class AccountListActivity extends AbstractListActivity {
     };
 
     private void addTransaction(long accountId, Class<? extends AbstractTransactionActivity> clazz) {
-        Intent intent = new Intent(this, clazz);
+        Intent intent = new Intent(requireContext(), clazz);
         intent.putExtra(TransactionActivity.ACCOUNT_ID_EXTRA, accountId);
-        startActivityForResult(intent, VIEW_ACCOUNT_REQUEST);
+        startForResult(intent, VIEW_ACCOUNT_REQUEST);
     }
 
     @Override
@@ -152,13 +154,13 @@ public class AccountListActivity extends AbstractListActivity {
         }
         TextView totalText = findViewById(R.id.total);
         totalText.setOnClickListener(view -> showTotals());
-        totalCalculationTask = new AccountTotalsCalculationTask(this, db, totalText);
+        totalCalculationTask = new AccountTotalsCalculationTask(requireContext(), db, totalText);
         totalCalculationTask.execute();
     }
 
     private void showTotals() {
-        Intent intent = new Intent(this, AccountListTotalsDetailsActivity.class);
-        startActivityForResult(intent, -1);
+        Intent intent = new Intent(requireContext(), AccountListTotalsDetailsActivity.class);
+        startForResult(intent, -1);
     }
 
     public static class AccountTotalsCalculationTask extends TotalCalculationTask {
@@ -184,12 +186,12 @@ public class AccountListActivity extends AbstractListActivity {
 
     @Override
     protected ListAdapter createAdapter(Cursor cursor) {
-        return new AccountListAdapter2(this, cursor);
+        return new AccountListAdapter2(requireContext(), cursor);
     }
 
     @Override
     protected Cursor createCursor() {
-        if (MyPreferences.isHideClosedAccounts(this)) {
+        if (MyPreferences.isHideClosedAccounts(requireContext())) {
             return db.getAllActiveAccounts();
         } else {
             return db.getAllAccounts();
@@ -209,10 +211,10 @@ public class AccountListActivity extends AbstractListActivity {
     private boolean updateAccountBalance(long id) {
         Account a = db.getAccount(id);
         if (a != null) {
-            Intent intent = new Intent(this, TransactionActivity.class);
+            Intent intent = new Intent(requireContext(), TransactionActivity.class);
             intent.putExtra(TransactionActivity.ACCOUNT_ID_EXTRA, a.id);
             intent.putExtra(TransactionActivity.CURRENT_BALANCE_EXTRA, a.totalAmount);
-            startActivityForResult(intent, 0);
+            startForResult(intent, 0);
             return true;
         }
         return false;
@@ -220,13 +222,13 @@ public class AccountListActivity extends AbstractListActivity {
 
     @Override
     protected void addItem() {
-        Intent intent = new Intent(AccountListActivity.this, AccountActivity.class);
-        startActivityForResult(intent, NEW_ACCOUNT_REQUEST);
+        Intent intent = new Intent(requireContext(), AccountActivity.class);
+        startForResult(intent, NEW_ACCOUNT_REQUEST);
     }
 
     @Override
     protected void deleteItem(View v, int position, final long id) {
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(requireContext())
                 .setMessage(R.string.delete_account_confirm)
                 .setPositiveButton(R.string.yes, (arg0, arg1) -> {
                     db.deleteAccount(id);
@@ -242,15 +244,15 @@ public class AccountListActivity extends AbstractListActivity {
     }
 
     private void editAccount(long id) {
-        Intent intent = new Intent(AccountListActivity.this, AccountActivity.class);
+        Intent intent = new Intent(requireContext(), AccountActivity.class);
         intent.putExtra(AccountActivity.ACCOUNT_ID_EXTRA, id);
-        startActivityForResult(intent, EDIT_ACCOUNT_REQUEST);
+        startForResult(intent, EDIT_ACCOUNT_REQUEST);
     }
 
     private long selectedId = -1;
 
     private void showAccountInfo(long id) {
-        LayoutInflater layoutInflater = (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+        LayoutInflater layoutInflater = (LayoutInflater) requireContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE);
         NodeInflater inflater = new NodeInflater(layoutInflater);
         AccountInfoDialog accountInfoDialog = new AccountInfoDialog(this, id, db, inflater);
         accountInfoDialog.show();
@@ -259,7 +261,7 @@ public class AccountListActivity extends AbstractListActivity {
 
     @Override
     protected void onItemClick(View v, int position, long id) {
-        if (isQuickMenuEnabledForAccount(this)) {
+        if (isQuickMenuEnabledForAccount(requireContext())) {
             selectedId = id;
             prepareAccountActionGrid();
             accountActionGrid.show(v);
@@ -276,32 +278,32 @@ public class AccountListActivity extends AbstractListActivity {
     private void showAccountTransactions(long id) {
         Account account = db.getAccount(id);
         if (account != null) {
-            Intent intent = new Intent(AccountListActivity.this, BlotterActivity.class);
+            Intent intent = new Intent(requireContext(), BlotterActivity.class);
             Criteria.eq(BlotterFilter.FROM_ACCOUNT_ID, String.valueOf(id))
                     .toIntent(account.title, intent);
             intent.putExtra(BlotterFilterActivity.IS_ACCOUNT_FILTER, true);
-            startActivityForResult(intent, VIEW_ACCOUNT_REQUEST);
+            startForResult(intent, VIEW_ACCOUNT_REQUEST);
         }
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
+    protected void onResult(int requestCode, int resultCode, Intent data) {
+        super.onResult(requestCode, resultCode, data);
         if (requestCode == VIEW_ACCOUNT_REQUEST || requestCode == PURGE_ACCOUNT_REQUEST) {
             recreateCursor();
         }
     }
 
     private void purgeAccount() {
-        Intent intent = new Intent(this, PurgeAccountActivity.class);
+        Intent intent = new Intent(requireContext(), PurgeAccountActivity.class);
         intent.putExtra(PurgeAccountActivity.ACCOUNT_ID, selectedId);
-        startActivityForResult(intent, PURGE_ACCOUNT_REQUEST);
+        startForResult(intent, PURGE_ACCOUNT_REQUEST);
     }
 
     private void closeOrOpenAccount() {
         Account a = db.getAccount(selectedId);
         if (a.isActive) {
-            new AlertDialog.Builder(this)
+            new AlertDialog.Builder(requireContext())
                     .setMessage(R.string.close_account_confirm)
                     .setPositiveButton(R.string.yes, (arg0, arg1) -> flipAccountActive(a))
                     .setNegativeButton(R.string.no, null)
@@ -318,7 +320,7 @@ public class AccountListActivity extends AbstractListActivity {
     }
 
     private void deleteAccount() {
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(requireContext())
                 .setMessage(R.string.delete_account_confirm)
                 .setPositiveButton(R.string.yes, (arg0, arg1) -> {
                     db.deleteAccount(selectedId);
@@ -330,7 +332,7 @@ public class AccountListActivity extends AbstractListActivity {
 
     @Override
     public void integrityCheck() {
-        new IntegrityCheckTask(this).execute(new IntegrityCheckAutobackup(this, TimeUnit.DAYS.toMillis(7)));
+        new IntegrityCheckTask(requireContext(), getView()).execute(new IntegrityCheckAutobackup(requireContext(), TimeUnit.DAYS.toMillis(7)));
     }
 
 }

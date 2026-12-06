@@ -20,7 +20,6 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.text.format.DateUtils;
 import android.view.View;
-import android.view.Window;
 import android.view.animation.AlphaAnimation;
 import android.view.animation.Animation;
 import android.view.animation.AnimationSet;
@@ -52,13 +51,14 @@ import ru.orangesoftware.financisto.report.ReportData;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.utils.Utils;
 
-public class ReportActivity extends ListActivity implements RefreshSupportedActivity {
+public class ReportActivity extends BaseActivity implements RefreshSupportedActivity {
 
     protected static final int FILTER_REQUEST = 1;
 
     public static final String FILTER_INCOME_EXPENSE = "FILTER_INCOME_EXPENSE";
     
 	private DatabaseAdapter db;
+	private ListView listView;
 	private ImageButton bFilter;
     private ImageButton bToggle;
     private Report currentReport;
@@ -69,16 +69,13 @@ public class ReportActivity extends ListActivity implements RefreshSupportedActi
     
     private IncomeExpense incomeExpenseState = IncomeExpense.BOTH;
 
-    @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(MyPreferences.switchLocale(base));
-    }
-
-	@Override
+    	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-        requestWindowFeature(Window.FEATURE_INDETERMINATE_PROGRESS);
 		setContentView(R.layout.report);
+		listView = findViewById(android.R.id.list);
+		listView.setEmptyView(findViewById(android.R.id.empty));
+		listView.setOnItemClickListener((parent, view, position, id) -> onListItemClick(id));
 
         db = new DatabaseAdapter(this);
 		db.open();
@@ -88,7 +85,7 @@ public class ReportActivity extends ListActivity implements RefreshSupportedActi
 		bFilter.setOnClickListener(v -> {
             Intent intent = new Intent(ReportActivity.this, ReportFilterActivity.class);
             filter.toIntent(intent);
-            startActivityForResult(intent, FILTER_REQUEST);
+            startForResult(intent, FILTER_REQUEST);
         });
 
         bToggle = findViewById(R.id.bToggle);
@@ -99,7 +96,7 @@ public class ReportActivity extends ListActivity implements RefreshSupportedActi
 
 		Intent intent = getIntent();
 		if (intent != null) {
-            currentReport = ReportsListActivity.createReport(this, db, intent.getExtras());
+            currentReport = ReportsListFragment.createReport(this, db, intent.getExtras());
             filter = WhereFilter.fromIntent(intent);
             if (intent.hasExtra(FILTER_INCOME_EXPENSE)) {
                 incomeExpenseState = IncomeExpense.valueOf(intent.getStringExtra(FILTER_INCOME_EXPENSE));
@@ -160,12 +157,10 @@ public class ReportActivity extends ListActivity implements RefreshSupportedActi
         set.addAnimation(animation);
 
         LayoutAnimationController controller = new LayoutAnimationController(set, 0.5f);
-        ListView listView = getListView();
         listView.setLayoutAnimation(controller);
     }
 
-    @Override
-	protected void onListItemClick(ListView l, View v, int position, long id) {
+	private void onListItemClick(long id) {
 		if (currentReport != null) {
 			Intent intent = currentReport.createActivityIntent(this, db, WhereFilter.copyOf(filter), id);
 			startActivity(intent);
@@ -229,7 +224,7 @@ public class ReportActivity extends ListActivity implements RefreshSupportedActi
     }
 
     @Override
-	protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+	protected void onResult(int requestCode, int resultCode, Intent data) {
 		if (requestCode == FILTER_REQUEST) {
 			if (resultCode == RESULT_FIRST_USER) {
 				filter.clear();
@@ -281,7 +276,7 @@ public class ReportActivity extends ListActivity implements RefreshSupportedActi
 
         @Override
         protected void onPreExecute() {
-            setProgressBarIndeterminateVisibility(true);
+            setBusy(true);
             ((TextView)findViewById(android.R.id.empty)).setText(R.string.calculating);
         }
 
@@ -293,11 +288,11 @@ public class ReportActivity extends ListActivity implements RefreshSupportedActi
 
         @Override
         protected void onPostExecute(ReportData data) {
-            setProgressBarIndeterminateVisibility(false);
+            setBusy(false);
             displayTotal(data.total);
             ((TextView) findViewById(android.R.id.empty)).setText(R.string.empty_report);
             ReportAdapter adapter = new ReportAdapter(ReportActivity.this, data.units);
-            setListAdapter(adapter);
+            listView.setAdapter(adapter);
             applyAnimationToListView();
         }
 
@@ -307,7 +302,7 @@ public class ReportActivity extends ListActivity implements RefreshSupportedActi
 
         @Override
         protected void onPreExecute() {
-            setProgressBarIndeterminateVisibility(true);
+            setBusy(true);
         }
 
         @Override
@@ -356,7 +351,7 @@ public class ReportActivity extends ListActivity implements RefreshSupportedActi
 
         @Override
         protected void onPostExecute(Intent intent) {
-            setProgressBarIndeterminateVisibility(false);
+            setBusy(false);
             startActivity(intent);
         }
 

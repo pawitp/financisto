@@ -20,17 +20,12 @@ import ru.orangesoftware.financisto.utils.MyPreferences;
  * User: Denis Solonenko
  * Date: 3/24/11 10:22 PM
  */
-public class WebViewActivity extends Activity {
+public class WebViewActivity extends BaseActivity {
 
     public static final String FILENAME = "filename";
     public static final String URL = "url";
 
-    @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(MyPreferences.switchLocale(base));
-    }
-
-    @Override
+        @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 

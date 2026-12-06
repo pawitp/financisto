@@ -36,6 +36,7 @@
 
         <activity
             android:name=".activity.MainActivity"
+            android:theme="@style/AppTheme.NoActionBar"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="true"
             android:taskAffinity=".MainActivity">
@@ -94,15 +95,9 @@
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:icon="@drawable/icon_transfer"
             android:label="@string/recur"
-            android:theme="@android:style/Theme.Dialog" />
+            android:theme="@style/AppTheme.Dialog" />
 
-        <activity
-            android:name=".activity.ReportsListActivity"
-            android:label="@string/reports" />
 
-        <activity
-            android:name=".activity.MenuListActivity"
-            android:label="@string/menu" />
 
         <activity
             android:name=".activity.CurrencyListActivity"
@@ -117,9 +112,6 @@
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:label="@string/exchange_rate" />
 
-        <activity
-            android:name=".activity.AccountListActivity"
-            android:label="@string/accounts" />
 
         <activity
             android:name=".activity.CategoryListActivity2"
@@ -148,32 +140,32 @@
             android:name=".activity.AttributeActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:label="@string/attribute"
-            android:theme="@android:style/Theme.Dialog" />
+            android:theme="@style/AppTheme.Dialog" />
 
 
         <activity
             android:name=".activity.DateFilterActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:label="@string/filter"
-            android:theme="@android:style/Theme.Dialog" />
+            android:theme="@style/AppTheme.Dialog.NoTitle" />
 
         <activity
             android:name=".activity.NoteFilterActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:label="@string/filter"
-            android:theme="@android:style/Theme.Dialog" />
+            android:theme="@style/AppTheme.Dialog.NoTitle" />
 
         <activity
             android:name=".activity.BlotterFilterActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:label="@string/filter"
-            android:theme="@android:style/Theme.Dialog" />
+            android:theme="@style/AppTheme.Dialog.NoTitle" />
 
         <activity
             android:name=".activity.ReportFilterActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:label="@string/filter"
-            android:theme="@android:style/Theme.Dialog" />
+            android:theme="@style/AppTheme.Dialog.NoTitle" />
 
         <activity
             android:name=".activity.CategoryActivity"
@@ -187,18 +179,14 @@
 
         <activity
             android:name=".activity.PreferencesActivity"
-            android:label="@string/preferences"
-            android:theme="@style/Theme.AppCompat" />
+            android:label="@string/preferences" />
 
-        <activity
-            android:name=".activity.BudgetListActivity"
-            android:label="@string/budgets" />
 
         <activity
             android:name=".activity.ProjectActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:label="@string/project"
-            android:theme="@android:style/Theme.Dialog" />
+            android:theme="@style/AppTheme.Dialog" />
 
         <activity
             android:name=".activity.ProjectListActivity"
@@ -208,7 +196,7 @@
             android:name=".activity.PayeeActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:label="@string/payee"
-            android:theme="@android:style/Theme.Dialog" />
+            android:theme="@style/AppTheme.Dialog" />
 
         <activity
             android:name=".activity.PayeeListActivity"
@@ -222,7 +210,7 @@
             android:name=".activity.SelectTemplateActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:label="@string/transaction_templates"
-            android:theme="@android:style/Theme.Dialog" />
+            android:theme="@style/AppTheme.Dialog" />
 
         <activity
             android:name=".activity.CsvExportActivity"
@@ -233,8 +221,7 @@
             android:label="@string/report" />
         <activity
             android:name=".activity.ReportPreferencesActivity"
-            android:label="@string/report_preferences"
-            android:theme="@style/Theme.AppCompat" />
+            android:label="@string/report_preferences" />
         <activity
             android:name=".activity.AboutActivity"
             android:label="@string/about" />
@@ -257,19 +244,19 @@
             android:name=".activity.AccountListTotalsDetailsActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:label="@string/totals"
-            android:theme="@android:style/Theme.Dialog" />
+            android:theme="@style/AppTheme.Dialog" />
 
         <activity
             android:name=".activity.BlotterTotalsDetailsActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:label="@string/totals"
-            android:theme="@android:style/Theme.Dialog" />
+            android:theme="@style/AppTheme.Dialog" />
 
         <activity
             android:name=".activity.BudgetListTotalsDetailsActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:label="@string/totals"
-            android:theme="@android:style/Theme.Dialog" />
+            android:theme="@style/AppTheme.Dialog" />
 
         <activity
             android:name=".activity.PurgeAccountActivity"

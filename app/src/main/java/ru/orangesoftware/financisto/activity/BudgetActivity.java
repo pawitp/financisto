@@ -203,7 +203,7 @@ public class BudgetActivity extends AbstractActivity {
                 if (budget.recur != null) {
                     intent.putExtra(RecurActivity.EXTRA_RECUR, budget.recur);
                 }
-                startActivityForResult(intent, RECUR_REQUEST);
+                startForResult(intent, RECUR_REQUEST);
             }
             break;
         }
@@ -274,8 +274,8 @@ public class BudgetActivity extends AbstractActivity {
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
+    protected void onResult(int requestCode, int resultCode, Intent data) {
+        super.onResult(requestCode, resultCode, data);
         if (resultCode == RESULT_OK && requestCode == RECUR_REQUEST) {
             String recur = data.getStringExtra(RecurActivity.EXTRA_RECUR);
             if (recur != null) {

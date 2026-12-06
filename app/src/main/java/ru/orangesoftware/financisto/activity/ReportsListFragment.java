@@ -11,6 +11,8 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import androidx.annotation.NonNull;
+
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.adapter.SummaryEntityListAdapter;
 import ru.orangesoftware.financisto.db.MyEntityManager;
@@ -20,7 +22,6 @@ import ru.orangesoftware.financisto.report.Report;
 import ru.orangesoftware.financisto.report.ReportType;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 
-import android.app.ListActivity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -29,37 +30,34 @@ import android.widget.ListView;
 
 import java.util.ArrayList;
 
-public class ReportsListActivity extends ListActivity {
+public class ReportsListFragment extends BaseListFragment {
 	
 	public static final String EXTRA_REPORT_TYPE = "reportType";
 	
 	private ReportType[] reports;
 
-	@Override
-	protected void attachBaseContext(Context base) {
-		super.attachBaseContext(MyPreferences.switchLocale(base));
+	public ReportsListFragment() {
+		super(R.layout.reports_list);
 	}
-
+	
 	@Override
-	protected void onCreate(Bundle savedInstanceState) {
-		super.onCreate(savedInstanceState);
+	public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+		super.onViewCreated(view, savedInstanceState);
 
 		reports = getReportsList();
-
-		setContentView(R.layout.reports_list);		
-		setListAdapter(new SummaryEntityListAdapter(this, reports));
+		setListAdapter(new SummaryEntityListAdapter(requireContext(), reports));
 	}
 	
 	@Override
 	protected void onListItemClick(ListView l, View v, int position, long id) {
 		if (reports[position].isConventionalBarReport()) {
 			// Conventional Bars reports
-			Intent intent = new Intent(this, ReportActivity.class);
+			Intent intent = new Intent(requireContext(), ReportActivity.class);
 			intent.putExtra(EXTRA_REPORT_TYPE, reports[position].name());
 			startActivity(intent);
 		} else {
 			// 2D Chart reports
-			Intent intent = new Intent(this, Report2DChartActivity.class);
+			Intent intent = new Intent(requireContext(), Report2DChartActivity.class);
 			intent.putExtra(Report2DChart.REPORT_TYPE, reports[position].name());
 			startActivity(intent);
 		}
@@ -78,22 +76,22 @@ public class ReportsListActivity extends ListActivity {
 		reports.add(ReportType.BY_PERIOD);
 		reports.add(ReportType.BY_CATEGORY);
 
-		if (MyPreferences.isShowPayee(getBaseContext())) {
+		if (MyPreferences.isShowPayee(requireContext())) {
 			reports.add(ReportType.BY_PAYEE);
 		}
 
-		if (MyPreferences.isShowProject(getBaseContext())) {
+		if (MyPreferences.isShowProject(requireContext())) {
 			reports.add(ReportType.BY_PROJECT);
 		}
 
 		reports.add(ReportType.BY_ACCOUNT_BY_PERIOD);
 		reports.add(ReportType.BY_CATEGORY_BY_PERIOD);
 
-		if (MyPreferences.isShowPayee(getBaseContext())) {
+		if (MyPreferences.isShowPayee(requireContext())) {
 			reports.add(ReportType.BY_PAYEE_BY_PERIOD);
 		}
 
-		if (MyPreferences.isShowProject(getBaseContext())) {
+		if (MyPreferences.isShowProject(requireContext())) {
 			reports.add(ReportType.BY_PROJECT_BY_PERIOD);
 		}
 

@@ -29,7 +29,7 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.AdapterView.OnItemSelectedListener;
 
-public class AttributeActivity extends Activity implements OnItemSelectedListener {
+public class AttributeActivity extends BaseActivity implements OnItemSelectedListener {
 	
 	public static final String CATEGORY_ID = "category_id";
 
@@ -43,12 +43,7 @@ public class AttributeActivity extends Activity implements OnItemSelectedListene
 	
 	private Attribute attribute = new Attribute();
 
-	@Override
-	protected void attachBaseContext(Context base) {
-		super.attachBaseContext(MyPreferences.switchLocale(base));
-	}
-
-	@Override
+		@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 				

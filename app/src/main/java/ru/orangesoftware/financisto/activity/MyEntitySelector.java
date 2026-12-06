@@ -148,7 +148,7 @@ public abstract class MyEntitySelector<T extends MyEntity, A extends AbstractAct
 
     private void createEntity() {
         Intent intent = new Intent(activity, getEditActivityClass());
-        activity.startActivityForResult(intent, actBtnId);
+        activity.startForResult(intent, actBtnId);
     }
 
     private void showFilter() {

@@ -17,7 +17,7 @@ import android.view.View.OnClickListener;
 import android.widget.*;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.activity.AccountActivity;
-import ru.orangesoftware.financisto.activity.AccountListActivity;
+import ru.orangesoftware.financisto.activity.AccountListFragment;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.db.MyEntityManager;
 import ru.orangesoftware.financisto.model.*;
@@ -28,27 +28,27 @@ import static ru.orangesoftware.financisto.utils.Utils.isNotEmpty;
 
 public class AccountInfoDialog {
 
-    private final AccountListActivity parentActivity;
+    private final AccountListFragment parentActivity;
     private final long accountId;
     private final DatabaseAdapter db;
     private final NodeInflater inflater;
     private final LayoutInflater layoutInflater;
     private final Utils u;
 
-    public AccountInfoDialog(AccountListActivity parentActivity, long accountId,
+    public AccountInfoDialog(AccountListFragment parentActivity, long accountId,
                              DatabaseAdapter db, NodeInflater inflater) {
         this.parentActivity = parentActivity;
         this.accountId = accountId;
         this.db = db;
         this.inflater = inflater;
-        this.layoutInflater = (LayoutInflater) parentActivity.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-        this.u = new Utils(parentActivity);
+        this.layoutInflater = (LayoutInflater) parentActivity.requireContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+        this.u = new Utils(parentActivity.requireContext());
     }
 
     public void show() {
         Account a = db.getAccount(accountId);
         if (a == null) {
-            Toast t = Toast.makeText(parentActivity, R.string.no_account, Toast.LENGTH_LONG);
+            Toast t = Toast.makeText(parentActivity.requireContext(), R.string.no_account, Toast.LENGTH_LONG);
             t.show();
             return;
         }
@@ -104,7 +104,7 @@ public class AccountInfoDialog {
     }
 
     private void showDialog(final View v, View titleView) {
-        final Dialog d = new AlertDialog.Builder(parentActivity)
+        final Dialog d = new AlertDialog.Builder(parentActivity.requireContext())
                 .setCustomTitle(titleView)
                 .setView(v)
                 .create();
@@ -115,9 +115,9 @@ public class AccountInfoDialog {
             @Override
             public void onClick(View arg0) {
                 d.dismiss();
-                Intent intent = new Intent(parentActivity, AccountActivity.class);
+                Intent intent = new Intent(parentActivity.requireContext(), AccountActivity.class);
                 intent.putExtra(AccountActivity.ACCOUNT_ID_EXTRA, accountId);
-                parentActivity.startActivityForResult(intent, AccountListActivity.EDIT_ACCOUNT_REQUEST);
+                parentActivity.startForResult(intent, AccountListFragment.EDIT_ACCOUNT_REQUEST);
             }
         });
 

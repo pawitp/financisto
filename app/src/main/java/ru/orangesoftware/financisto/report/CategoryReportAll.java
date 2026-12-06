@@ -10,6 +10,7 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.report;
 
+import android.app.Activity;
 import android.content.Context;
 import ru.orangesoftware.financisto.activity.BlotterActivity;
 import ru.orangesoftware.financisto.activity.SplitsBlotterActivity;
@@ -46,7 +47,7 @@ public class CategoryReportAll extends Report {
     }
 
     @Override
-    protected Class<? extends BlotterActivity> getBlotterActivityClass() {
+    protected Class<? extends Activity> getBlotterActivityClass() {
         return SplitsBlotterActivity.class;
     }
 

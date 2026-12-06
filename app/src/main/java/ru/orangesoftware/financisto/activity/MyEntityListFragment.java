@@ -30,7 +30,7 @@ import ru.orangesoftware.financisto.model.MyEntity;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.widget.SearchFilterTextWatcherListener;
 
-public abstract class MyEntityListActivity<T extends MyEntity> extends AbstractListActivity {
+public abstract class MyEntityListFragment<T extends MyEntity> extends AbstractListFragment {
 
     private static final int NEW_ENTITY_REQUEST = 1;
     private static final int EDIT_ENTITY_REQUEST = 2;
@@ -44,21 +44,17 @@ public abstract class MyEntityListActivity<T extends MyEntity> extends AbstractL
     private EditText searchFilter;
     protected volatile String titleFilter;
 
-    public MyEntityListActivity(Class<T> clazz, int emptyResId) {
+    public MyEntityListFragment(Class<T> clazz, int emptyResId) {
         this(clazz, R.layout.entity_list, emptyResId);
     }
 
-    private MyEntityListActivity(Class<T> clazz, int layoutId, int emptyResId) {
+    private MyEntityListFragment(Class<T> clazz, int layoutId, int emptyResId) {
         super(layoutId);
         this.clazz = clazz;
         this.emptyResId = emptyResId;
     }
 
-    @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(MyPreferences.switchLocale(base));
-    }
-
+    
     @Override
     protected void internalOnCreate(Bundle savedInstanceState) {
         super.internalOnCreate(savedInstanceState);
@@ -95,15 +91,15 @@ public abstract class MyEntityListActivity<T extends MyEntity> extends AbstractL
 
     @Override
     protected void addItem() {
-        Intent intent = new Intent(MyEntityListActivity.this, getEditActivityClass());
-        startActivityForResult(intent, NEW_ENTITY_REQUEST);
+        Intent intent = new Intent(requireContext(), getEditActivityClass());
+        startForResult(intent, NEW_ENTITY_REQUEST);
     }
 
     protected abstract Class<? extends MyEntityActivity> getEditActivityClass();
 
     @Override
     protected ListAdapter createAdapter(Cursor cursor) {
-        return new EntityListAdapter<>(this, entities);
+        return new EntityListAdapter<>(requireContext(), entities);
     }
 
     @Override
@@ -120,8 +116,8 @@ public abstract class MyEntityListActivity<T extends MyEntity> extends AbstractL
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
+    protected void onResult(int requestCode, int resultCode, Intent data) {
+        super.onResult(requestCode, resultCode, data);
         if (resultCode == RESULT_OK) {
             recreateCursor();
         }
@@ -135,15 +131,15 @@ public abstract class MyEntityListActivity<T extends MyEntity> extends AbstractL
 
     @Override
     public void editItem(View v, int position, long id) {
-        Intent intent = new Intent(MyEntityListActivity.this, getEditActivityClass());
+        Intent intent = new Intent(requireContext(), getEditActivityClass());
         intent.putExtra(MyEntityActivity.ENTITY_ID_EXTRA, id);
-        startActivityForResult(intent, EDIT_ENTITY_REQUEST);
+        startForResult(intent, EDIT_ENTITY_REQUEST);
     }
 
     @Override
     protected void viewItem(View v, int position, long id) {
         T e = db.load(clazz, id);
-        Intent intent = new Intent(this, BlotterActivity.class);
+        Intent intent = new Intent(requireContext(), BlotterActivity.class);
         Criteria blotterFilter = createBlotterCriteria(e);
         blotterFilter.toIntent(e.title, intent);
         startActivity(intent);

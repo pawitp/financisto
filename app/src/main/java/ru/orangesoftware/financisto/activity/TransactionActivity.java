@@ -484,12 +484,12 @@ public class TransactionActivity extends AbstractTransactionActivity {
     private void editSplit(Transaction split, Class splitActivityClass) {
         Intent intent = new Intent(this, splitActivityClass);
         split.toIntentAsSplit(intent);
-        startActivityForResult(intent, SPLIT_REQUEST);
+        startForResult(intent, SPLIT_REQUEST);
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
+    protected void onResult(int requestCode, int resultCode, Intent data) {
+        super.onResult(requestCode, resultCode, data);
         if (requestCode == SPLIT_REQUEST) {
             if (resultCode == RESULT_OK) {
                 Transaction split = Transaction.fromIntentAsSplit(data);

@@ -14,7 +14,7 @@ import ru.orangesoftware.financisto.db.DatabaseHelper;
 import ru.orangesoftware.financisto.model.MyEntity;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 
-public abstract class MyEntityActivity<T extends MyEntity> extends Activity {
+public abstract class MyEntityActivity<T extends MyEntity> extends BaseActivity {
 	
 	public static final String ENTITY_ID_EXTRA = "entityId";
 
@@ -33,12 +33,7 @@ public abstract class MyEntityActivity<T extends MyEntity> extends Activity {
         }
     }
 
-	@Override
-	protected void attachBaseContext(Context base) {
-		super.attachBaseContext(MyPreferences.switchLocale(base));
-	}
-
-	@Override
+		@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.entity);

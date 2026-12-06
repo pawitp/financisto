@@ -288,7 +288,7 @@ public class AccountActivity extends AbstractActivity {
         new CurrencySelector(this, db, currencyId -> {
             if (currencyId == 0) {
                 Intent intent = new Intent(AccountActivity.this, CurrencyActivity.class);
-                startActivityForResult(intent, NEW_CURRENCY_REQUEST);
+                startForResult(intent, NEW_CURRENCY_REQUEST);
             } else {
                 currencyCursor.requery();
                 selectCurrency(currencyId);
@@ -403,8 +403,8 @@ public class AccountActivity extends AbstractActivity {
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
+    protected void onResult(int requestCode, int resultCode, Intent data) {
+        super.onResult(requestCode, resultCode, data);
         if (resultCode == RESULT_OK) {
             switch (requestCode) {
                 case NEW_CURRENCY_REQUEST:

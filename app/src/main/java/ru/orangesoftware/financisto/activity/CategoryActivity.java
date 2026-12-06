@@ -227,7 +227,7 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
                 break;
             case R.id.add_attribute: {
                 Intent intent = new Intent(this, AttributeActivity.class);
-                startActivityForResult(intent, NEW_ATTRIBUTE_REQUEST);
+                startForResult(intent, NEW_ATTRIBUTE_REQUEST);
             }
             break;
             case R.id.edit_attribute: {
@@ -235,7 +235,7 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
                 if (o instanceof Attribute) {
                     Intent intent = new Intent(this, AttributeActivity.class);
                     intent.putExtra(AttributeColumns.ID, ((Attribute) o).id);
-                    startActivityForResult(intent, EDIT_ATTRIBUTE_REQUEST);
+                    startForResult(intent, EDIT_ATTRIBUTE_REQUEST);
                 }
             }
             break;
@@ -268,8 +268,8 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
+    protected void onResult(int requestCode, int resultCode, Intent data) {
+        super.onResult(requestCode, resultCode, data);
         if (resultCode == RESULT_OK) {
             switch (requestCode) {
                 case NEW_ATTRIBUTE_REQUEST: {

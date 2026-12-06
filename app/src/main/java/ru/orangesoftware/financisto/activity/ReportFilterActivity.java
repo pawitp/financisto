@@ -11,7 +11,6 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
 import android.view.View;
-import android.view.Window;
 import android.widget.*;
 
 import ru.orangesoftware.financisto.R;
@@ -45,7 +44,6 @@ public class ReportFilterActivity extends FilterAbstractActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        requestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.blotter_filter);
 
         df = DateUtils.getShortDateFormat(this);
@@ -137,7 +135,7 @@ public class ReportFilterActivity extends FilterAbstractActivity {
             case R.id.period:
                 Intent intent = new Intent(this, DateFilterActivity.class);
                 filter.toIntent(intent);
-                startActivityForResult(intent, 1);
+                startForResult(intent, 1);
                 break;
             case R.id.period_clear:
                 clear(BlotterFilter.DATETIME, period);
@@ -206,8 +204,8 @@ public class ReportFilterActivity extends FilterAbstractActivity {
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
+    protected void onResult(int requestCode, int resultCode, Intent data) {
+        super.onResult(requestCode, resultCode, data);
         if (requestCode == 1) {
             if (resultCode == RESULT_FIRST_USER) {
                 onClick(period, R.id.period_clear);

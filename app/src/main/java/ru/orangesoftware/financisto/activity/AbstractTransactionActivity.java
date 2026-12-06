@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.text.InputType;
 import android.util.Log;
 import android.view.View;
-import android.view.Window;
 import android.widget.*;
 
 import com.wdullaer.materialdatetimepicker.date.DatePickerDialog;
@@ -99,7 +98,6 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
         long t0 = System.currentTimeMillis();
 
-        requestWindowFeature(Window.FEATURE_INDETERMINATE_PROGRESS);
 
         setContentView(getLayoutId());
 
@@ -164,7 +162,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
                     dateTime.get(Calendar.DAY_OF_MONTH)
             );
             applyTheme(this, dialog);
-            dialog.show(getFragmentManager(), "DatePickerDialog");
+            dialog.show(getSupportFragmentManager(), "DatePickerDialog");
         });
 
         timeText = findViewById(R.id.time);
@@ -180,7 +178,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
                     dateTime.get(Calendar.HOUR_OF_DAY), dateTime.get(Calendar.MINUTE), is24Format
             );
             applyTheme(this, dialog);
-            dialog.show(getFragmentManager(), "TimePickerDialog");
+            dialog.show(getSupportFragmentManager(), "TimePickerDialog");
         });
 
         internalOnCreate();
@@ -217,7 +215,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
             } else {
                 if (saveAndFinish()) {
                     intent.putExtra(DATETIME_EXTRA, transaction.dateTime);
-                    startActivityForResult(intent, -1);
+                    startForResult(intent, -1);
                 }
             }
         });
@@ -388,8 +386,8 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
+    protected void onResult(int requestCode, int resultCode, Intent data) {
+        super.onResult(requestCode, resultCode, data);
         projectSelector.onActivityResult(requestCode, resultCode, data);
         categorySelector.onActivityResult(requestCode, resultCode, data);
         if (isShowPayee) {

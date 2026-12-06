@@ -17,7 +17,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup.LayoutParams;
-import android.view.Window;
 import android.widget.AdapterView;
 import android.widget.AdapterView.OnItemSelectedListener;
 import android.widget.ArrayAdapter;
@@ -49,7 +48,7 @@ import ru.orangesoftware.financisto.utils.Utils;
 
 import static ru.orangesoftware.financisto.activity.UiUtils.applyTheme;
 
-public class RecurActivity extends Activity {
+public class RecurActivity extends BaseActivity {
 
     public static final String EXTRA_RECUR = "recur";
 
@@ -66,17 +65,10 @@ public class RecurActivity extends Activity {
 
     private DateFormat df;
 
-    @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(MyPreferences.switchLocale(base));
-    }
-
-    @Override
+        @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        requestWindowFeature(Window.FEATURE_LEFT_ICON);
         setContentView(R.layout.recur);
-        setFeatureDrawableResource(Window.FEATURE_LEFT_ICON, R.drawable.ic_dialog_time);
 
         df = DateUtils.getLongDateFormat(this);
 
@@ -103,7 +95,7 @@ public class RecurActivity extends Activity {
                     c.get(Calendar.DAY_OF_MONTH)
             );
             applyTheme(this, dialog);
-            dialog.show(getFragmentManager(), "DatePickerDialog");
+            dialog.show(getSupportFragmentManager(), "DatePickerDialog");
         });
 
         addSpinnerItems(sInterval, new RecurInterval[]{RecurInterval.NO_RECUR, RecurInterval.WEEKLY, RecurInterval.MONTHLY, RecurInterval.YEARLY});
@@ -257,7 +249,7 @@ public class RecurActivity extends Activity {
                                 c.get(Calendar.DAY_OF_MONTH)
                         );
                         applyTheme(RecurActivity.this, dialog);
-                        dialog.show(getFragmentManager(), "DatePickerDialog");
+                        dialog.show(getSupportFragmentManager(), "DatePickerDialog");
                     });
                 }
                 layout.addView(v, LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);

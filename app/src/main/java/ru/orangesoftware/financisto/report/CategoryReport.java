@@ -14,7 +14,7 @@ import android.content.Context;
 import android.content.Intent;
 
 import ru.orangesoftware.financisto.activity.ReportActivity;
-import ru.orangesoftware.financisto.activity.ReportsListActivity;
+import ru.orangesoftware.financisto.activity.ReportsListFragment;
 import ru.orangesoftware.financisto.blotter.BlotterFilter;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.filter.Criteria;
@@ -42,7 +42,7 @@ public class CategoryReport extends Report {
         WhereFilter filter = createFilterForSubCategory(db, parentFilter, id);
 		Intent intent = new Intent(context, ReportActivity.class);
 		filter.toIntent(intent);
-		intent.putExtra(ReportsListActivity.EXTRA_REPORT_TYPE, ReportType.BY_SUB_CATEGORY.name());
+		intent.putExtra(ReportsListFragment.EXTRA_REPORT_TYPE, ReportType.BY_SUB_CATEGORY.name());
         intent.putExtra(ReportActivity.FILTER_INCOME_EXPENSE, incomeExpense.name());
 		return intent;
 	}

@@ -35,7 +35,7 @@ import ru.orangesoftware.financisto.view.Report2DChartView;
  *
  * @author Abdsandryk
  */
-public class Report2DChartActivity extends Activity {
+public class Report2DChartActivity extends BaseActivity {
 
     // activity result identifier to get results back
     public static final int REPORT_PREFERENCES = 1;
@@ -57,12 +57,7 @@ public class Report2DChartActivity extends Activity {
     // boolean to check if preferred period is set
     private boolean prefPerNotSet = false;
 
-    @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(MyPreferences.switchLocale(base));
-    }
-
-    /**
+        /**
      * Called when the activity is first created.
      */
     @Override
@@ -373,11 +368,11 @@ public class Report2DChartActivity extends Activity {
         initialPrefs = MyPreferences.getReportPreferences(this);
         // call report preferences activity asking for result when closed
         Intent intent = new Intent(this, ReportPreferencesActivity.class);
-        startActivityForResult(intent, REPORT_PREFERENCES);
+        startForResult(intent, REPORT_PREFERENCES);
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    protected void onResult(int requestCode, int resultCode, Intent data) {
         // See which child activity is calling us back.
         if (initialPrefs != null) {
             boolean changed = preferencesChanged(initialPrefs, MyPreferences.getReportPreferences(this));

@@ -10,6 +10,8 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import android.content.Context;
+
 import ru.orangesoftware.financisto.utils.BackgroundTask;
 
 import android.app.AlertDialog;
@@ -45,7 +47,7 @@ import ru.orangesoftware.financisto.utils.Utils;
 
 import java.util.ArrayList;
 
-public class BudgetListActivity extends AbstractListActivity {
+public class BudgetListFragment extends AbstractListFragment {
 
     private static final int NEW_BUDGET_REQUEST = 1;
     private static final int EDIT_BUDGET_REQUEST = 2;
@@ -56,7 +58,7 @@ public class BudgetListActivity extends AbstractListActivity {
 
     private WhereFilter filter = WhereFilter.empty();
 
-    public BudgetListActivity() {
+    public BudgetListFragment() {
         super(R.layout.budget_list);
     }
 
@@ -72,13 +74,13 @@ public class BudgetListActivity extends AbstractListActivity {
 
         bFilter = findViewById(R.id.bFilter);
         bFilter.setOnClickListener(v -> {
-            Intent intent = new Intent(BudgetListActivity.this, DateFilterActivity.class);
+            Intent intent = new Intent(requireContext(), DateFilterActivity.class);
             filter.toIntent(intent);
-            startActivityForResult(intent, FILTER_BUDGET_REQUEST);
+            startForResult(intent, FILTER_BUDGET_REQUEST);
         });
 
         if (filter.isEmpty()) {
-            filter = WhereFilter.fromSharedPreferences(getPreferences(0));
+            filter = WhereFilter.fromSharedPreferences(requireContext().getSharedPreferences("activity.BudgetListActivity", Context.MODE_PRIVATE));
         }
         if (filter.isEmpty()) {
             filter.put(new DateTimeCriteria(PeriodType.THIS_MONTH));
@@ -92,24 +94,24 @@ public class BudgetListActivity extends AbstractListActivity {
     }
 
     private void showTotals() {
-        Intent intent = new Intent(this, BudgetListTotalsDetailsActivity.class);
+        Intent intent = new Intent(requireContext(), BudgetListTotalsDetailsActivity.class);
         filter.toIntent(intent);
-        startActivityForResult(intent, -1);
+        startForResult(intent, -1);
     }
 
     private void saveFilter() {
-        SharedPreferences preferences = getPreferences(0);
+        SharedPreferences preferences = requireContext().getSharedPreferences("activity.BudgetListActivity", Context.MODE_PRIVATE);
         filter.toSharedPreferences(preferences);
         applyFilter();
         recreateCursor();
     }
 
     private void applyFilter() {
-        FilterState.updateFilterColor(this, filter, bFilter);
+        FilterState.updateFilterColor(requireContext(), filter, bFilter);
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    protected void onResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == FILTER_BUDGET_REQUEST) {
             if (resultCode == RESULT_FIRST_USER) {
                 filter.clear();
@@ -131,7 +133,7 @@ public class BudgetListActivity extends AbstractListActivity {
 
     @Override
     protected ListAdapter createAdapter(Cursor cursor) {
-        return new BudgetListAdapter(this, budgets);
+        return new BudgetListAdapter(requireContext(), budgets);
     }
 
     @Override
@@ -164,15 +166,15 @@ public class BudgetListActivity extends AbstractListActivity {
 
     @Override
     protected void addItem() {
-        Intent intent = new Intent(this, BudgetActivity.class);
-        startActivityForResult(intent, NEW_BUDGET_REQUEST);
+        Intent intent = new Intent(requireContext(), BudgetActivity.class);
+        startForResult(intent, NEW_BUDGET_REQUEST);
     }
 
     @Override
     protected void deleteItem(View v, int position, final long id) {
         final Budget b = db.load(Budget.class, id);
         if (b.parentBudgetId > 0) {
-            new AlertDialog.Builder(this)
+            new AlertDialog.Builder(requireContext())
                     .setMessage(R.string.delete_budget_recurring_select)
                     .setPositiveButton(R.string.delete_budget_one_entry, (arg0, arg1) -> {
                         db.deleteBudgetOneEntry(id);
@@ -186,7 +188,7 @@ public class BudgetListActivity extends AbstractListActivity {
                     .show();
         } else {
             Recur recur = RecurUtils.createFromExtraString(b.recur);
-            new AlertDialog.Builder(this)
+            new AlertDialog.Builder(requireContext())
                     .setMessage(recur.interval == RecurInterval.NO_RECUR ? R.string.delete_budget_confirm : R.string.delete_budget_recurring_confirm)
                     .setPositiveButton(R.string.yes, (arg0, arg1) -> {
                         db.deleteBudget(id);
@@ -202,21 +204,21 @@ public class BudgetListActivity extends AbstractListActivity {
         Budget b = db.load(Budget.class, id);
         Recur recur = b.getRecur();
         if (recur.interval != RecurInterval.NO_RECUR) {
-            Toast t = Toast.makeText(this, R.string.edit_recurring_budget, Toast.LENGTH_LONG);
+            Toast t = Toast.makeText(requireContext(), R.string.edit_recurring_budget, Toast.LENGTH_LONG);
             t.show();
         }
-        Intent intent = new Intent(this, BudgetActivity.class);
+        Intent intent = new Intent(requireContext(), BudgetActivity.class);
         intent.putExtra(BudgetActivity.BUDGET_ID_EXTRA, b.parentBudgetId > 0 ? b.parentBudgetId : id);
-        startActivityForResult(intent, EDIT_BUDGET_REQUEST);
+        startForResult(intent, EDIT_BUDGET_REQUEST);
     }
 
     @Override
     protected void viewItem(View v, int position, long id) {
         Budget b = db.load(Budget.class, id);
-        Intent intent = new Intent(this, BudgetBlotterActivity.class);
+        Intent intent = new Intent(requireContext(), BudgetBlotterActivity.class);
         Criteria.eq(BlotterFilter.BUDGET_ID, String.valueOf(id))
                 .toIntent(b.title, intent);
-        startActivityForResult(intent, VIEW_BUDGET_REQUEST);
+        startForResult(intent, VIEW_BUDGET_REQUEST);
     }
 
     public class BudgetTotalsCalculationTask extends BackgroundTask<Void, Total, Total> {
@@ -245,7 +247,7 @@ public class BudgetListActivity extends AbstractListActivity {
         @Override
         protected void onPostExecute(Total result) {
             if (isRunning) {
-                Utils u = new Utils(BudgetListActivity.this);
+                Utils u = new Utils(requireContext());
                 u.setTotal(totalText, result);
                 ((BudgetListAdapter) adapter).notifyDataSetChanged();
             }

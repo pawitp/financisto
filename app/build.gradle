@@ -85,12 +85,13 @@ android {
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.1'
     implementation 'androidx.preference:preference:1.2.1'
+    implementation 'com.google.android.material:material:1.12.0'
     implementation 'androidx.work:work-runtime:2.10.2'
 
     implementation 'com.dropbox.core:dropbox-android-sdk:7.0.0'
     implementation 'com.squareup.okhttp3:okhttp:5.1.0'
     implementation 'org.greenrobot:eventbus:3.3.1'
-    implementation 'com.wdullaer:materialdatetimepicker:3.6.4'
+    implementation 'com.wdullaer:materialdatetimepicker:4.2.3'
 
     implementation fileTree(include: '**/*.jar', dir: 'libs')
 

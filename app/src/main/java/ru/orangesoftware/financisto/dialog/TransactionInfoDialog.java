@@ -25,7 +25,7 @@ import android.widget.Toast;
 import java.util.List;
 
 import ru.orangesoftware.financisto.R;
-import ru.orangesoftware.financisto.activity.BlotterActivity;
+import ru.orangesoftware.financisto.activity.BlotterFragment;
 import ru.orangesoftware.financisto.activity.BlotterOperations;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.model.Account;
@@ -61,10 +61,10 @@ public class TransactionInfoDialog {
         this.u = new Utils(context);
     }
 
-    public void show(BlotterActivity blotterActivity, long transactionId) {
+    public void show(BlotterFragment blotterActivity, long transactionId) {
         TransactionInfo ti = db.getTransactionInfo(transactionId);
         if (ti == null) {
-            Toast t = Toast.makeText(blotterActivity, R.string.no_transaction_found, Toast.LENGTH_LONG);
+            Toast t = Toast.makeText(blotterActivity.requireContext(), R.string.no_transaction_found, Toast.LENGTH_LONG);
             t.show();
             return;
         }
@@ -199,8 +199,8 @@ public class TransactionInfoDialog {
         return titleView;
     }
 
-    private void showDialog(final BlotterActivity blotterActivity, final long transactionId, final View v, View titleView) {
-        final Dialog d = new AlertDialog.Builder(blotterActivity)
+    private void showDialog(final BlotterFragment blotterActivity, final long transactionId, final View v, View titleView) {
+        final Dialog d = new AlertDialog.Builder(blotterActivity.requireContext())
                 .setCustomTitle(titleView)
                 .setView(v)
                 .create();

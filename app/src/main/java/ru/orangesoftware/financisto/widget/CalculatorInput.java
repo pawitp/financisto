@@ -1,7 +1,7 @@
 package ru.orangesoftware.financisto.widget;
 
 import android.app.Dialog;
-import android.app.DialogFragment;
+import androidx.fragment.app.DialogFragment;
 import android.os.Bundle;
 import android.os.Vibrator;
 import android.os.VibrationEffect;
@@ -54,7 +54,7 @@ public class CalculatorInput extends DialogFragment {
     }
 
     public void init() {
-        vibrator = getActivity().getSystemService(VibratorManager.class).getDefaultVibrator();
+        vibrator = requireContext().getSystemService(VibratorManager.class).getDefaultVibrator();
     }
 
     private void initViews() {
@@ -99,7 +99,7 @@ public class CalculatorInput extends DialogFragment {
 
     public void initUi() {
         int bgColorResource = R.color.mdtp_date_picker_view_animator_dark_theme;
-        int bgColor = ContextCompat.getColor(getActivity(), bgColorResource);
+        int bgColor = ContextCompat.getColor(requireContext(), bgColorResource);
         getView().setBackgroundColor(bgColor);
         setDisplay(amount);
     }
@@ -170,7 +170,7 @@ public class CalculatorInput extends DialogFragment {
     }
 
     private void onButtonClick(char c) {
-        if (vibrator != null && MyPreferences.isPinHapticFeedbackEnabled(getActivity())) {
+        if (vibrator != null && MyPreferences.isPinHapticFeedbackEnabled(requireContext())) {
             vibrator.vibrate(VibrationEffect.createOneShot(20, VibrationEffect.DEFAULT_AMPLITUDE));
         }
         switch (c) {

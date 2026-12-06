@@ -10,6 +10,7 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.report;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
@@ -188,7 +189,7 @@ public abstract class Report {
 
     protected abstract Criteria getCriteriaForId(DatabaseAdapter db, long id);
 
-    protected Class<? extends BlotterActivity> getBlotterActivityClass() {
+    protected Class<? extends Activity> getBlotterActivityClass() {
         return BlotterActivity.class;
     }
 

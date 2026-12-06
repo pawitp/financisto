@@ -14,7 +14,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.Window;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -32,7 +31,7 @@ import ru.orangesoftware.financisto.utils.MyPreferences;
 import static ru.orangesoftware.financisto.utils.Utils.checkEditText;
 import static ru.orangesoftware.financisto.utils.Utils.text;
 
-public class CurrencyActivity extends Activity {
+public class CurrencyActivity extends BaseActivity {
 
     public static final String CURRENCY_ID_EXTRA = "currencyId";
     private static final DecimalFormatSymbols s = new DecimalFormatSymbols();
@@ -56,17 +55,10 @@ public class CurrencyActivity extends Activity {
 
     private Currency currency = new Currency();
 
-    @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(MyPreferences.switchLocale(base));
-    }
-
-    @Override
+        @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        requestWindowFeature(Window.FEATURE_LEFT_ICON);
         setContentView(R.layout.currency);
-        setFeatureDrawableResource(Window.FEATURE_LEFT_ICON, R.drawable.ic_dialog_currency);
 
         db = new DatabaseAdapter(this);
         db.open();

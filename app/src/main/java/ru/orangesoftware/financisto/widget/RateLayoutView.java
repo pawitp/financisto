@@ -1,6 +1,6 @@
 package ru.orangesoftware.financisto.widget;
 
-import android.app.Activity;
+import androidx.fragment.app.FragmentActivity;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
@@ -269,7 +269,7 @@ public class RateLayoutView implements RateNodeOwner {
     }
 
     @Override
-    public Activity getActivity() {
+    public FragmentActivity getActivity() {
         return activity;
     }
 
