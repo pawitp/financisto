@@ -1,5 +1,5 @@
 plugins {
-    id 'com.android.application'
+    alias(libs.plugins.android.application)
 }
 
 // Load properties from keys.properties file
@@ -11,7 +11,7 @@ if (keysPropertiesFile.exists()) {
 
 android {
     namespace = 'ru.orangesoftware.financisto'
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "ru.orangesoftware.financisto"
@@ -85,21 +85,22 @@ android {
 }
 
 dependencies {
-    implementation 'androidx.appcompat:appcompat:1.7.1'
-    implementation 'androidx.preference:preference:1.2.1'
-    implementation 'com.google.android.material:material:1.12.0'
-    implementation 'androidx.recyclerview:recyclerview:1.4.0'
-    implementation 'androidx.work:work-runtime:2.10.2'
+    implementation libs.androidx.appcompat
+    implementation libs.androidx.preference
+    implementation libs.material
+    implementation libs.androidx.recyclerview
+    implementation libs.androidx.documentfile
+    implementation libs.androidx.work.runtime
 
-    implementation 'com.dropbox.core:dropbox-android-sdk:7.0.0'
-    implementation 'com.squareup.okhttp3:okhttp:5.1.0'
-    implementation 'com.wdullaer:materialdatetimepicker:4.2.3'
+    implementation libs.dropbox.android.sdk
+    implementation libs.okhttp
+    implementation libs.materialdatetimepicker
 
     implementation fileTree(include: '**/*.jar', dir: 'libs')
 
-    testImplementation 'junit:junit:4.13.2'
-    testImplementation 'org.hamcrest:hamcrest:3.0'
-    testImplementation 'androidx.test:core:1.6.1'
-    testImplementation 'org.robolectric:robolectric:4.15.1'
-    testImplementation 'commons-io:commons-io:2.20.0'
+    testImplementation libs.junit
+    testImplementation libs.hamcrest
+    testImplementation libs.androidx.test.core
+    testImplementation libs.robolectric
+    testImplementation libs.commons.io
 }

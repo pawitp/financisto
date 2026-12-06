@@ -1,0 +1,35 @@
+[versions]
+agp = "9.5.3"
+appcompat = "1.8.0"
+preference = "1.2.1"
+material = "1.14.0"
+recyclerview = "1.4.0"
+documentfile = "1.1.0"
+work = "2.12.0"
+dropbox = "7.0.0"
+okhttp = "5.5.1"
+materialdatetimepicker = "4.2.3"
+junit = "4.13.2"
+hamcrest = "3.0"
+androidx-test-core = "1.7.0"
+robolectric = "4.18.1"
+commons-io = "2.22.0"
+
+[libraries]
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
+androidx-preference = { module = "androidx.preference:preference", version.ref = "preference" }
+material = { module = "com.google.android.material:material", version.ref = "material" }
+androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "recyclerview" }
+androidx-documentfile = { module = "androidx.documentfile:documentfile", version.ref = "documentfile" }
+androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
+dropbox-android-sdk = { module = "com.dropbox.core:dropbox-android-sdk", version.ref = "dropbox" }
+okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+materialdatetimepicker = { module = "com.wdullaer:materialdatetimepicker", version.ref = "materialdatetimepicker" }
+junit = { module = "junit:junit", version.ref = "junit" }
+hamcrest = { module = "org.hamcrest:hamcrest", version.ref = "hamcrest" }
+androidx-test-core = { module = "androidx.test:core", version.ref = "androidx-test-core" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }

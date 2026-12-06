@@ -312,11 +312,9 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         if (isShowPayee) payeeSelector.onClick(id);
         projectSelector.onClick(id);
         categorySelector.onClick(id);
-        switch (id) {
-            case R.id.account:
-                x.select(this, R.id.account, R.string.account, accountCursor, accountAdapter,
-                        AccountColumns.ID, getSelectedAccountId());
-                break;
+        if (id == R.id.account) {
+            x.select(this, R.id.account, R.string.account, accountCursor, accountAdapter,
+                    AccountColumns.ID, getSelectedAccountId());
         }
     }
 
@@ -324,10 +322,8 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     public void onSelectedPos(int id, int selectedPos) {
         if (isShowPayee) payeeSelector.onSelectedPos(id, selectedPos);
         projectSelector.onSelectedPos(id, selectedPos);
-        switch (id) {
-            case R.id.status:
-                selectStatus(statuses[selectedPos]);
-                break;
+        if (id == R.id.status) {
+            selectStatus(statuses[selectedPos]);
         }
     }
 
@@ -336,10 +332,8 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         if (isShowPayee) payeeSelector.onSelectedId(id, selectedId);
         categorySelector.onSelectedId(id, selectedId);
         projectSelector.onSelectedId(id, selectedId);
-        switch (id) {
-            case R.id.account:
-                selectAccount(selectedId);
-                break;
+        if (id == R.id.account) {
+            selectAccount(selectedId);
         }
     }
 

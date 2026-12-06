@@ -117,23 +117,20 @@ public class PurgeAccountActivity extends AbstractActivity {
 
     @Override
     protected void onClick(View v, int id) {
-        switch (id) {
-            case R.id.date:
-                DatePickerDialog dialog = DatePickerDialog.newInstance(
-                        (view, year, monthOfYear, dayOfMonth) -> {
-                            date = date.with(LocalDate.of(year, monthOfYear + 1, dayOfMonth));
-                            setDateText();
-                        },
-                        date.getYear(),
-                        date.getMonthValue() - 1,
-                        date.getDayOfMonth()
-                );
-                applyTheme(this, dialog);
-                dialog.show(getSupportFragmentManager(), "DatePickerDialog");
-                break;
-            case R.id.backup:
-                databaseBackup.setChecked(!databaseBackup.isChecked());
-                break;
+        if (id == R.id.date) {
+            DatePickerDialog dialog = DatePickerDialog.newInstance(
+                    (view, year, monthOfYear, dayOfMonth) -> {
+                        date = date.with(LocalDate.of(year, monthOfYear + 1, dayOfMonth));
+                        setDateText();
+                    },
+                    date.getYear(),
+                    date.getMonthValue() - 1,
+                    date.getDayOfMonth()
+            );
+            applyTheme(this, dialog);
+            dialog.show(getSupportFragmentManager(), "DatePickerDialog");
+        } else if (id == R.id.backup) {
+            databaseBackup.setChecked(!databaseBackup.isChecked());
         }
     }
 

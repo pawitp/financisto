@@ -211,51 +211,35 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
 
     @Override
     protected void onClick(final View v, final int id) {
-        switch (id) {
-            case R.id.category:
-            case R.id.category_show_filter:
-            case R.id.category_close_filter:
-            case R.id.category_show_list:
-                parentCatSelector.onClick(R.id.category);
-                break;
-
-            // Attributes >>
-            case R.id.new_attribute:
-                x.select(this, R.id.new_attribute, R.string.attribute, attributeCursor, attributeAdapter,
-                        AttributeColumns.ID, -1);
-                break;
-            case R.id.add_attribute: {
+        if (id == R.id.category || id == R.id.category_show_filter || id == R.id.category_close_filter || id == R.id.category_show_list) {
+            parentCatSelector.onClick(R.id.category);
+        } else if (id == R.id.new_attribute) {
+            x.select(this, R.id.new_attribute, R.string.attribute, attributeCursor, attributeAdapter,
+                    AttributeColumns.ID, -1);
+        } else if (id == R.id.add_attribute) {
+            Intent intent = new Intent(this, AttributeActivity.class);
+            startForResult(intent, NEW_ATTRIBUTE_REQUEST);
+        } else if (id == R.id.edit_attribute) {
+            Object o = v.getTag();
+            if (o instanceof Attribute) {
                 Intent intent = new Intent(this, AttributeActivity.class);
-                startForResult(intent, NEW_ATTRIBUTE_REQUEST);
+                intent.putExtra(AttributeColumns.ID, ((Attribute) o).id);
+                startForResult(intent, EDIT_ATTRIBUTE_REQUEST);
             }
-            break;
-            case R.id.edit_attribute: {
-                Object o = v.getTag();
-                if (o instanceof Attribute) {
-                    Intent intent = new Intent(this, AttributeActivity.class);
-                    intent.putExtra(AttributeColumns.ID, ((Attribute) o).id);
-                    startForResult(intent, EDIT_ATTRIBUTE_REQUEST);
-                }
-            }
-            break;
-            case R.id.remove_attribute:
-                attributesLayout.removeView((View) v.getTag());
-                attributesLayout.removeView((View) v.getParent());
-                scrollView.fullScroll(ScrollView.FOCUS_DOWN);
-                break;
+        } else if (id == R.id.remove_attribute) {
+            attributesLayout.removeView((View) v.getTag());
+            attributesLayout.removeView((View) v.getParent());
+            scrollView.fullScroll(ScrollView.FOCUS_DOWN);
         }
     }
 
     @Override
     public void onSelectedId(int id, long selectedId) {
-        switch (id) {
-            case R.id.category:
-                parentCatSelector.selectCategory(selectedId);
-                break;
-            case R.id.new_attribute:
-                Attribute a = db.getAttribute(selectedId);
-                addAttribute(a);
-                break;
+        if (id == R.id.category) {
+            parentCatSelector.selectCategory(selectedId);
+        } else if (id == R.id.new_attribute) {
+            Attribute a = db.getAttribute(selectedId);
+            addAttribute(a);
         }
     }
 
@@ -270,29 +254,22 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
     protected void onResult(int requestCode, int resultCode, Intent data) {
         super.onResult(requestCode, resultCode, data);
         if (resultCode == RESULT_OK) {
-            switch (requestCode) {
-                case NEW_ATTRIBUTE_REQUEST: {
-                    long attributeId = data.getLongExtra(AttributeColumns.ID, -1);
-                    if (attributeId != -1) {
-                        Attribute a = db.getAttribute(attributeId);
-                        addAttribute(a);
-                    }
+            if (requestCode == NEW_ATTRIBUTE_REQUEST) {
+                long attributeId = data.getLongExtra(AttributeColumns.ID, -1);
+                if (attributeId != -1) {
+                    Attribute a = db.getAttribute(attributeId);
+                    addAttribute(a);
                 }
-                break;
-                case EDIT_ATTRIBUTE_REQUEST: {
-                    long attributeId = data.getLongExtra(AttributeColumns.ID, -1);
-                    if (attributeId != -1) {
-                        Attribute a = db.getAttribute(attributeId);
-                        attributeCursor = replaceCursor(attributeAdapter, db.getAllAttributes());
-                        updateAttribute(attributesLayout, a);
-                        updateAttribute(parentAttributesLayout, a);
-                    }
+            } else if (requestCode == EDIT_ATTRIBUTE_REQUEST) {
+                long attributeId = data.getLongExtra(AttributeColumns.ID, -1);
+                if (attributeId != -1) {
+                    Attribute a = db.getAttribute(attributeId);
+                    attributeCursor = replaceCursor(attributeAdapter, db.getAllAttributes());
+                    updateAttribute(attributesLayout, a);
+                    updateAttribute(parentAttributesLayout, a);
                 }
-                break;
-                case R.id.category_pick: {
-                    parentCatSelector.onResult(requestCode, resultCode, data);
-                }
-                break;
+            } else if (requestCode == R.id.category_pick) {
+                parentCatSelector.onResult(requestCode, resultCode, data);
             }
         }
     }
