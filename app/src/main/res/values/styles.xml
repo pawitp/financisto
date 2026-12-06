@@ -33,6 +33,8 @@
         <item name="colorSurfaceContainer">@color/ui_surface</item>
         <item name="colorSurfaceContainerHigh">@color/ui_surface</item>
         <item name="colorSurfaceContainerHighest">@color/ui_surface</item>
+        <!-- raised surfaces keep ui_surface instead of an amber tint -->
+        <item name="elevationOverlayEnabled">false</item>
         <item name="colorOutline">@color/ui_stroke</item>
         <item name="colorOutlineVariant">@color/ui_button</item>
         <item name="colorAccent">@color/ui_accent</item>
@@ -56,6 +58,7 @@
     </style>
 
     <style name="AppTheme.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="elevationOverlayEnabled">false</item>
         <item name="colorPrimary">@color/ui_accent</item>
         <item name="colorSurface">@color/ui_surface</item>
         <item name="colorSurfaceContainerHigh">@color/ui_surface</item>
@@ -124,6 +127,7 @@
     </style>
 
     <style name="AppTheme.Dialog" parent="Theme.Material3.DayNight.Dialog">
+        <item name="elevationOverlayEnabled">false</item>
         <item name="colorPrimary">@color/ui_accent</item>
         <item name="colorOnPrimary">@color/ui_on_accent</item>
         <item name="colorSurface">@color/ui_surface</item>

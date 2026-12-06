@@ -37,22 +37,18 @@
         android:id="@+id/search_text_frame"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
-        android:padding="5dp"
         android:visibility="gone">
 
         <EditText
             android:id="@+id/search_text"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:maxLines="1"
-            android:inputType="text" />
+            style="@style/SearchField"
+            android:paddingRight="48dp" />
 
         <ImageButton
             android:id="@+id/search_text_clear"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginRight="10dp"
+            android:layout_marginRight="20dp"
             android:layout_gravity="right|center_vertical"
             android:visibility="gone"
             android:background="@android:drawable/ic_delete" />

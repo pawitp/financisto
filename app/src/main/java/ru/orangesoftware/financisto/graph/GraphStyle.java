@@ -10,8 +10,9 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.graph;
 
+import ru.orangesoftware.financisto.R;
+
 import android.content.Context;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
@@ -97,14 +98,15 @@ public class GraphStyle {
 			Paint namePaint = new Paint();
 			Paint amountPaint = new Paint();
 			Paint linePaint = new Paint();
-			namePaint.setColor(Color.WHITE);
+			int textColor = context.getColor(R.color.ui_text);
+			namePaint.setColor(textColor);
 			namePaint.setAntiAlias(true);
 			namePaint.setTextAlign(Align.LEFT);
 			namePaint.setTextSize(spToPx(nameTextSize, density));
 			namePaint.setTypeface(Typeface.DEFAULT_BOLD);
 			namePaint.getTextBounds("A", 0, 1, rect);		
 			int nameHeight = rect.height();
-			amountPaint.setColor(Color.WHITE);
+			amountPaint.setColor(textColor);
 			amountPaint.setAntiAlias(true);
 			amountPaint.setTextSize(spToPx(amountTextSize, density));
 			amountPaint.setTextAlign(Align.CENTER);
