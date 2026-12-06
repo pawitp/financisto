@@ -35,8 +35,8 @@
         android:layout_marginLeft="11dip"
         android:layout_marginTop="-10dip"
         android:layout_toRightOf="@id/icon"
-        android:ellipsize="marquee"
-        android:singleLine="true"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:text="label"
         android:textAppearance="?android:attr/textAppearanceSmall" />
 
@@ -49,9 +49,9 @@
         android:layout_alignWithParentIfMissing="true"
         android:layout_marginLeft="11dip"
         android:layout_toRightOf="@id/icon"
-        android:ellipsize="marquee"
+        android:ellipsize="end"
         android:gravity="center_vertical"
-        android:singleLine="true"
+        android:maxLines="1"
         android:text="line1"
         android:textAppearance="?android:attr/textAppearanceLarge" />
 </RelativeLayout>

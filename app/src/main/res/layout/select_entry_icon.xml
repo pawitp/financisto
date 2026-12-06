@@ -26,9 +26,9 @@
 		android:layout_marginTop="3dip" android:layout_marginBottom="3dip"
 		android:layout_weight="1" android:duplicateParentState="true">
 		<TextView android:id="@+id/label" android:layout_width="wrap_content"
-			android:layout_height="wrap_content" android:singleLine="true"
+			android:layout_height="wrap_content" android:maxLines="1"
 			android:textAppearance="?android:attr/textAppearanceMedium"
-			android:ellipsize="marquee" android:fadingEdge="horizontal"
+			android:ellipsize="end" android:fadingEdge="horizontal"
 			android:duplicateParentState="true" android:text="Label"/>
 		<TextView android:id="@+id/data" android:layout_width="wrap_content"
 			android:layout_height="wrap_content" android:layout_below="@+id/label"

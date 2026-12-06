@@ -32,9 +32,9 @@
         android:layout_alignParentTop="true"
         android:layout_marginStart="11dip"
         android:layout_toEndOf="@id/icon"
-        android:ellipsize="marquee"
+        android:ellipsize="end"
         android:gravity="center_vertical"
-        android:singleLine="true"
+        android:maxLines="1"
         android:text="line1"
         android:textAppearance="?android:attr/textAppearanceLarge"/>
 </RelativeLayout>

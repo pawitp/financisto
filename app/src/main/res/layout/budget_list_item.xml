@@ -19,7 +19,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:paddingTop="2dp"
-        android:singleLine="true"
+        android:maxLines="1"
+        android:ellipsize="end"
         android:text="top"
         android:textSize="12sp" />
 
@@ -36,8 +37,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="-5dp"
             android:layout_weight="1"
-            android:ellipsize="marquee"
-            android:singleLine="true"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="center"
             android:textAppearance="?android:attr/textAppearanceLarge" />
 
@@ -47,7 +48,8 @@
             android:layout_height="match_parent"
             android:gravity="bottom"
             android:paddingLeft="5dp"
-            android:singleLine="true"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:text="right_center"
             android:textAppearance="?android:attr/textAppearanceSmall" />
     </LinearLayout>
@@ -65,8 +67,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:ellipsize="marquee"
-            android:singleLine="true"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="bottom"
             android:textAppearance="?android:attr/textAppearanceSmall" />
 
@@ -75,7 +77,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:paddingLeft="5dp"
-            android:singleLine="true"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:text="right2"
             android:textAppearance="?android:attr/textAppearanceSmall" />
 
@@ -84,7 +87,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:paddingLeft="3dp"
-            android:singleLine="true"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:text="|"
             android:textAppearance="?android:attr/textAppearanceSmall" />
 
@@ -93,7 +97,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:paddingLeft="3dp"
-            android:singleLine="true"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:text="right1"
             android:textAppearance="?android:attr/textAppearanceSmall" />
     </LinearLayout>

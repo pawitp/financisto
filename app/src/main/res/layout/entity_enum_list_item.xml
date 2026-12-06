@@ -23,12 +23,6 @@
         android:layout_alignParentBottom="true"
         android:layout_marginStart="11dip"
         android:layout_marginTop="8dip" />
-    <!-- TextView android:id="@+id/label" android:layout_width="wrap_content"
-        android:layout_height="wrap_content" android:layout_toRightOf="@id/icon"
-        android:layout_alignParentBottom="true" android:layout_marginBottom="8dip"
-        android:layout_marginTop="-10dip" android:singleLine="true"
-        android:ellipsize="marquee" android:textAppearance="?android:attr/textAppearanceSmall"
-        android:layout_marginLeft="11dip" android:text="label" android:textColor="#444"/ -->
     <TextView
         android:id="@+id/line1"
         android:layout_width="wrap_content"
@@ -38,9 +32,9 @@
         android:layout_alignParentTop="true"
         android:layout_marginStart="11dip"
         android:layout_toEndOf="@id/icon"
-        android:ellipsize="marquee"
+        android:ellipsize="end"
         android:gravity="center_vertical"
-        android:singleLine="true"
+        android:maxLines="1"
         android:text="line1"
         android:textAppearance="?android:attr/textAppearanceLarge"
         android:textColor="@color/ui_text"/>

@@ -37,12 +37,12 @@
                           android:layout_height="wrap_content">
                     <EditText android:layout_height="wrap_content"
                               android:layout_width="match_parent" android:id="@+id/name"
-                              android:ellipsize="none" android:singleLine="true"
+                              android:ellipsize="none" android:maxLines="1" android:inputType="text"
                               android:maxLength="3" android:layout_weight="1"
                               android:hint="@string/currency_code_hint"/>
                     <EditText android:layout_height="wrap_content"
                               android:layout_width="match_parent" android:id="@+id/symbol"
-                              android:singleLine="true" android:maxLength="3" android:layout_weight="1"
+                              android:maxLines="1" android:inputType="text" android:maxLength="3" android:layout_weight="1"
                               android:hint="@string/currency_symbol_hint"/>
                 </TableRow>
             </TableLayout>

@@ -41,9 +41,9 @@
                 a:layout_width="wrap_content"
                 a:layout_height="wrap_content"
                 a:duplicateParentState="true"
-                a:ellipsize="marquee"
+                a:ellipsize="end"
                 a:fadingEdge="horizontal"
-                a:singleLine="true"
+                a:maxLines="1"
                 a:textAppearance="?android:attr/textAppearanceMedium" />
 
             <TextView

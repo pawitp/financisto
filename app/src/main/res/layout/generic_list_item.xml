@@ -20,29 +20,29 @@
 	<TextView android:id="@+id/date" android:layout_width="wrap_content"
 		android:layout_height="wrap_content" android:layout_alignParentRight="true"
 		android:layout_alignParentBottom="true" android:textAppearance="?android:attr/textAppearanceSmall"
-		android:singleLine="true" android:text="" android:layout_marginBottom="9dip"/>
+		android:maxLines="1" android:ellipsize="end" android:text="" android:layout_marginBottom="9dip"/>
 
 	<TextView android:id="@+id/label" android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_alignParentBottom="true" android:layout_marginBottom="8dip"
-		android:layout_marginTop="-10dip" android:singleLine="true"
-		android:ellipsize="marquee" android:textAppearance="?android:attr/textAppearanceSmall"		
+		android:layout_marginTop="-10dip" android:maxLines="1"
+		android:ellipsize="end" android:textAppearance="?android:attr/textAppearanceSmall"		
 		android:visibility="invisible" android:layout_marginLeft="5dip"/>
 
 	<TextView android:id="@+id/number" android:layout_width="wrap_content"
 		android:layout_height="wrap_content" android:layout_marginLeft="5dp"
 		android:layout_toRightOf="@id/label" android:layout_toLeftOf="@id/date"
 		android:layout_alignBaseline="@id/label"
-		android:layout_alignWithParentIfMissing="true" android:singleLine="true"
-		android:ellipsize="marquee" android:textAppearance="?android:attr/textAppearanceSmall"/>
+		android:layout_alignWithParentIfMissing="true" android:maxLines="1"
+		android:ellipsize="end" android:textAppearance="?android:attr/textAppearanceSmall"/>
 
 	<TextView android:id="@+id/line1" android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_alignParentTop="true" android:layout_above="@id/label"
 		android:layout_alignWithParentIfMissing="true"
 		android:textAppearance="?android:attr/textAppearanceLarge"
-		android:singleLine="true" android:gravity="center_vertical"
+		android:maxLines="1" android:gravity="center_vertical"
 		android:text="" android:layout_marginLeft="11dp"
-		android:ellipsize="marquee" android:layout_toLeftOf="@id/icon"/>
+		android:ellipsize="end" android:layout_toLeftOf="@id/icon"/>
 
 </RelativeLayout>

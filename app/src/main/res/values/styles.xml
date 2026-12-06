@@ -56,7 +56,8 @@
         <item name="android:background">@drawable/ui_field_bg</item>
         <item name="android:textColor">@color/ui_text</item>
         <item name="android:textColorHint">@color/ui_text_secondary</item>
-        <item name="android:singleLine">true</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:inputType">text</item>
     </style>
 
     <style name="BarSpinner">
@@ -261,7 +262,7 @@
         <item name="android:paddingLeft">8dip</item>
         <item name="android:ellipsize">end</item>
         <item name="android:fadingEdge">horizontal</item>
-        <item name="android:singleLine">true</item>
+        <item name="android:maxLines">1</item>
         <item name="android:textAllCaps">true</item>
     </style>
 </resources>
