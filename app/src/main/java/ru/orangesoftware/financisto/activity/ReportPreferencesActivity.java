@@ -13,7 +13,6 @@ package ru.orangesoftware.financisto.activity;
  *******************************************************************************/
 
 import android.app.AlertDialog;
-import android.content.Context;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -30,10 +29,6 @@ import ru.orangesoftware.financisto.utils.PreferenceUtils;
 
 public class ReportPreferencesActivity extends AppCompatActivity {
 
-	@Override
-	protected void attachBaseContext(Context base) {
-		super.attachBaseContext(MyPreferences.switchLocale(base));
-	}
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {

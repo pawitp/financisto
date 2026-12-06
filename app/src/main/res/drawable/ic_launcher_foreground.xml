@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wallet with a card, drawn after the original bitmap icon. 108dp canvas, art inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- card -->
+    <group android:rotation="-12" android:pivotX="56" android:pivotY="42">
+        <path
+            android:fillColor="#F4F7F9"
+            android:strokeColor="#8E9BA4"
+            android:strokeWidth="1.5"
+            android:pathData="M40,31h32a3,3 0,0 1,3 3v18h-38v-18a3,3 0,0 1,3 -3z" />
+        <path
+            android:fillColor="#6F8796"
+            android:pathData="M37,36h38v5h-38z" />
+    </group>
+    <!-- wallet body -->
+    <path
+        android:fillColor="#8D5A2B"
+        android:pathData="M36,41h36a7,7 0,0 1,7 7v22a7,7 0,0 1,-7 7h-36a7,7 0,0 1,-7 -7v-22a7,7 0,0 1,7 -7z" />
+    <path
+        android:fillColor="#A86E38"
+        android:pathData="M36,41h36a7,7 0,0 1,7 7v2h-50v-2a7,7 0,0 1,7 -7z" />
+    <!-- flap and clasp -->
+    <path
+        android:fillColor="#6B4120"
+        android:pathData="M60,51h21a3,3 0,0 1,3 3v10a3,3 0,0 1,-3 3h-21a8,8 0,0 1,0 -16z" />
+    <path
+        android:fillColor="#F2C14E"
+        android:pathData="M63,59m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0" />
+</vector>

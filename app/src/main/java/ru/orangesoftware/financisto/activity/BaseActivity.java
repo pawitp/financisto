@@ -1,6 +1,5 @@
 package ru.orangesoftware.financisto.activity;
 
-import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
@@ -29,10 +28,6 @@ public abstract class BaseActivity extends AppCompatActivity implements ResultSt
     private final List<Cursor> managedCursors = new ArrayList<>();
     private ProgressBar busyIndicator;
 
-    @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(MyPreferences.switchLocale(base));
-    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

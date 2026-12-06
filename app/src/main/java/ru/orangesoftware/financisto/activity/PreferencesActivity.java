@@ -19,6 +19,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceScreen;
@@ -33,10 +34,6 @@ import ru.orangesoftware.financisto.utils.SafStorageHelper;
 public class PreferencesActivity extends AppCompatActivity
         implements PreferenceFragmentCompat.OnPreferenceStartScreenCallback {
 
-    @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(MyPreferences.switchLocale(base));
-    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -95,8 +92,10 @@ public class PreferencesActivity extends AppCompatActivity
 
         private void setupRootPreferences() {
             dropbox = new Dropbox(requireActivity());
-            requirePreference("ui_language").setOnPreferenceChangeListener((preference, newValue) -> {
-                MyPreferences.switchLocale(requireContext(), (String) newValue);
+            ListPreference uiLanguage = requirePreference("ui_language");
+            uiLanguage.setValue(MyPreferences.getUiLanguage(requireContext()));
+            uiLanguage.setOnPreferenceChangeListener((preference, newValue) -> {
+                MyPreferences.setUiLanguage(requireContext(), (String) newValue);
                 return true;
             });
             requirePreference("database_backup_folder").setOnPreferenceClickListener(p -> {
@@ -136,8 +135,8 @@ public class PreferencesActivity extends AppCompatActivity
         }
 
         @NonNull
-        private Preference requirePreference(String key) {
-            Preference p = findPreference(key);
+        private <T extends Preference> T requirePreference(String key) {
+            T p = findPreference(key);
             if (p == null) {
                 throw new IllegalStateException("Missing preference " + key);
             }

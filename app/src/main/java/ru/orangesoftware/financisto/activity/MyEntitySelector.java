@@ -297,7 +297,7 @@ public abstract class MyEntitySelector<T extends MyEntity, A extends AbstractAct
         }
     }
 
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+    public void onResult(int requestCode, int resultCode, Intent data) {
         if (resultCode == Activity.RESULT_OK && requestCode == actBtnId) {
             onNewEntity(data);
         }

@@ -249,7 +249,7 @@ public abstract class FilterAbstractActivity extends AbstractActivity implements
         switch (requestCode) {
             case R.id.category_pick:
             case R.id.category_add:
-                categorySelector.onActivityResult(requestCode, resultCode, data);
+                categorySelector.onResult(requestCode, resultCode, data);
                 break;
         }
     }

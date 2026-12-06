@@ -113,9 +113,6 @@
         <item name="android:textSize">14sp</item>
     </style>
 
-    <style name="CupcakeDialog" parent="android:Theme.Dialog">
-        <item name="android:windowAnimationStyle">@null</item>
-    </style>
 
     <style name="TextAppearance" parent="android:TextAppearance.Small">
         <item name="android:textStyle">normal</item>
@@ -181,9 +178,6 @@
         <item name="android:src">@drawable/ic_action_transfer</item>
     </style>
 
-    <style name="EditButton" parent="ListButton">
-        <item name="android:src">@drawable/ic_action_edit</item>
-    </style>
 
     <style name="FilterButton" parent="ListButton">
         <item name="android:src">@drawable/actionbar_filter</item>
@@ -197,29 +191,11 @@
         <item name="android:src">@drawable/ic_action_list</item>
     </style>
 
-    <style name="DeleteButton" parent="ListButton">
-        <item name="android:src">@drawable/ic_action_trash</item>
-    </style>
 
-    <style name="UpButton">
-        <item name="android:src">@drawable/ic_btn_round_up</item>
-    </style>
 
-    <style name="DownButton">
-        <item name="android:src">@drawable/ic_btn_round_down</item>
-    </style>
 
-    <style name="TopButton">
-        <item name="android:src">@drawable/ic_btn_round_top</item>
-    </style>
 
-    <style name="BottomButton">
-        <item name="android:src">@drawable/ic_btn_round_bottom</item>
-    </style>
 
-    <style name="UpDownButton" parent="ListButton">
-        <item name="android:src">@drawable/ic_action_drag</item>
-    </style>
 
     <style name="CalcButton" parent="ListButton">
         <item name="android:src">@drawable/ic_action_calculator</item>
@@ -229,9 +205,6 @@
         <item name="android:src">@drawable/ic_action_download</item>
     </style>
 
-    <style name="TallTitleBarTheme" parent="android:Theme.NoTitleBar">
-        <item name="android:windowContentOverlay">@null</item>
-    </style>
 
     <!-- footer with action buttons, 8dp apart -->
     <style name="ButtonBar">

@@ -291,7 +291,7 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
                 }
                 break;
                 case R.id.category_pick: {
-                    parentCatSelector.onActivityResult(requestCode, resultCode, data);
+                    parentCatSelector.onResult(requestCode, resultCode, data);
                 }
                 break;
             }

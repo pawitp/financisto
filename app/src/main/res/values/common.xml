@@ -12,8 +12,6 @@
 <resources>
 	<string name="app_name" translatable="false">Financisto</string>
 	<string name="app_description">Open-source personal finance tracker</string>
-	<string name="about_copyright1">Released under GNU GPL v2</string>
-	<color name="scheduled">#7cc623</color>
 	<color name="positive_amount">#66bb6a</color>
 	<color name="negative_amount">#ff6b68</color>
 	<color name="zero_amount">#bebebe</color>
@@ -24,22 +22,11 @@
 	<color name="reconciled_transaction_color">#006a25</color>	
 	<color name="category_type_income">#39b54a</color>
 	<color name="category_type_expense">#f26522</color>
-	<color name="bottom_bar_tint">#555555</color>
-	<dimen name="picker_width">62dp</dimen>
 	<dimen name="calculator_button_width">56dp</dimen>
 	<dimen name="calculator_button_height">56dp</dimen>
 	<dimen name="select_entry_height">51dp</dimen>
 	<dimen name="select_entry_height_no_label">45dp</dimen>
 	<dimen name="title_entry_height">25dp</dimen>
-	<dimen name="amount_picker_width">47dp</dimen>
-	<string-array name="numbers">
-		<item>1</item>
-		<item>2</item>
-		<item>3</item>
-		<item>4</item>
-		<item>5</item>
-		<item>6</item>
-	</string-array>
 	<string-array name="decimals">
 		<!-- <item>3</item> -->
 		<item>2</item>
@@ -100,7 +87,7 @@
 		<item>fr</item>
         <item>hu</item>
 		<item>it</item>
-        <item>no-NB</item>
+        <item>nb</item>
         <item>pl</item>
 		<item>pt-BR</item>
         <item>pt-PT</item>
@@ -118,10 +105,6 @@
         <item>LAST_TRANSACTION_ASC</item>
         <item>LAST_TRANSACTION_DESC</item>
     </string-array>
-	<string-array name="sort_locations_values">
-		<item>NAME</item>
-		<item>FREQUENCY</item>
-	</string-array>
 	<string-array name="sort_templates_values">
 		<item>DATE</item>
 		<item>NAME</item>
@@ -131,10 +114,6 @@
 		<item>DATE</item>
 		<item>NAME</item>
 		<item>AMOUNT</item>
-	</string-array>
-	<string-array name="sort_blotter_values">
-		<item>DESC</item>
-		<item>ASC</item>
 	</string-array>
 	<string-array name="report_reference_period_values">
 		<item>3</item>
@@ -161,24 +140,10 @@
 	<string name="card_issuer_diners" translatable="false">Diners Club</string>
 	<string name="card_issuer_discover" translatable="false">Discover</string>
 	<string name="card_issuer_nets" translatable="false">NETS</string>
-	<string name="recur_rrule" translatable="false">RFC-2445 RRULE</string>
 	<dimen name="category_padding">10dp</dimen>
     <dimen name="transaction_icon_padding">10dp</dimen>
 
-    <string-array name="date_format_values">
-        <item>dd/MM/yyyy</item>
-        <item>MM/dd/yyyy</item>
-        <item>yyyy-MM-dd</item>
-        <item>dd.MM.yyyy</item>
-    </string-array>
 
-    <string-array name="unsplit_quick_action_items">
-        <item>@string/add_transaction</item>
-        <item>@string/add_transfer</item>
-        <item>@string/unsplit_adjust_amount_summary</item>
-        <item>@string/unsplit_adjust_evenly_summary</item>
-        <item>@string/unsplit_adjust_last_summary</item>
-    </string-array>
 
     <string-array name="symbol_formats">
         <item>1 $</item>
@@ -218,7 +183,6 @@
 
 	<string name="card_issuer_unionpay" translatable="false">UnionPay</string>
     <string name="card_issuer_cirrus" translatable="false">Cirrus</string>
-    <string name="card_issuer_eps" translatable="false">EPS</string>
 
 	<dimen name="list_section_divider_min_height">32dip</dimen>
 

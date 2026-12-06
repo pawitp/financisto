@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single-colour wallet for themed launcher icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:rotation="-12" android:pivotX="56" android:pivotY="42">
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="3"
+            android:pathData="M40,31h32a3,3 0,0 1,3 3v8h-38v-8a3,3 0,0 1,3 -3z" />
+    </group>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M36,41h36a7,7 0,0 1,7 7v3h-19a8,8 0,0 0,0 16h19v3a7,7 0,0 1,-7 7h-36a7,7 0,0 1,-7 -7v-22a7,7 0,0 1,7 -7z
+            M60,53.5h21.5v11h-21.5a5.5,5.5 0,0 1,0 -11z
+            M63,59m-3,0a3,3 0,1 0,6 0a3,3 0,1 0,-6 0" />
+</vector>

@@ -388,10 +388,10 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     @Override
     protected void onResult(int requestCode, int resultCode, Intent data) {
         super.onResult(requestCode, resultCode, data);
-        projectSelector.onActivityResult(requestCode, resultCode, data);
-        categorySelector.onActivityResult(requestCode, resultCode, data);
+        projectSelector.onResult(requestCode, resultCode, data);
+        categorySelector.onResult(requestCode, resultCode, data);
         if (isShowPayee) {
-            payeeSelector.onActivityResult(requestCode, resultCode, data);
+            payeeSelector.onResult(requestCode, resultCode, data);
         }
     }
 

@@ -379,7 +379,7 @@ public class CategorySelector<A extends AbstractActivity> {
         return AttributeViewFactory.createViewForAttribute(activity, attribute);
     }
 
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+    public void onResult(int requestCode, int resultCode, Intent data) {
         if (resultCode == Activity.RESULT_OK) {
             switch (requestCode) {
                 case R.id.category_add: {

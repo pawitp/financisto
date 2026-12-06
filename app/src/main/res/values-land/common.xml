@@ -10,5 +10,4 @@
       Denis Solonenko - initial API and implementation
 -->
 <resources>
-	<dimen name="amount_picker_width">60dp</dimen>
 </resources>

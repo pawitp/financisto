@@ -2,13 +2,11 @@ package ru.orangesoftware.financisto.utils;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.content.res.Configuration;
-import android.content.res.Resources;
+import android.app.LocaleManager;
 import androidx.preference.PreferenceManager;
-import android.util.Log;
+import android.os.LocaleList;
 
 import java.util.Collection;
-import java.util.Locale;
 
 import ru.orangesoftware.financisto.export.ImportExportException;
 import ru.orangesoftware.financisto.model.Currency;
@@ -351,30 +349,34 @@ public class MyPreferences {
     }
 
     private static final String DEFAULT = "default";
+    private static final String UI_LANGUAGE = "ui_language";
 
-    public static Context switchLocale(Context context) {
+    /**
+     * Moves the language chosen in older versions (stored in preferences and applied by
+     * wrapping every context) to the platform's per-app language setting.
+     */
+    public static void migrateUiLanguage(Context context) {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        String locale = sharedPreferences.getString("ui_language", DEFAULT);
-        return switchLocale(context, locale);
-    }
-
-    public static Context switchLocale(Context context, String locale) {
-        if (DEFAULT.equals(locale)) {
-            return context;
-        } else {
-            Locale newLocale = Locale.forLanguageTag(locale);
-            return switchLocale(context, newLocale);
+        if (!sharedPreferences.contains(UI_LANGUAGE)) {
+            return;
         }
+        String locale = sharedPreferences.getString(UI_LANGUAGE, DEFAULT);
+        LocaleManager localeManager = context.getSystemService(LocaleManager.class);
+        if (!DEFAULT.equals(locale) && localeManager.getApplicationLocales().isEmpty()) {
+            localeManager.setApplicationLocales(LocaleList.forLanguageTags("no-NB".equals(locale) ? "nb" : locale));
+        }
+        sharedPreferences.edit().remove(UI_LANGUAGE).apply();
     }
 
-    private static Context switchLocale(Context context, Locale locale) {
-        Locale.setDefault(locale);
-        Resources res = context.getResources();
-        Configuration config = new Configuration(res.getConfiguration());
-        config.setLocale(locale);
-        context = context.createConfigurationContext(config);
-        Log.i("MyPreferences", "Switching locale to " + locale.getDisplayName());
-        return context;
+    public static String getUiLanguage(Context context) {
+        LocaleList locales = context.getSystemService(LocaleManager.class).getApplicationLocales();
+        return locales.isEmpty() ? DEFAULT : locales.get(0).toLanguageTag();
+    }
+
+    public static void setUiLanguage(Context context, String locale) {
+        context.getSystemService(LocaleManager.class).setApplicationLocales(DEFAULT.equals(locale)
+                ? LocaleList.getEmptyLocaleList()
+                : LocaleList.forLanguageTags(locale));
     }
 
     public static boolean isAutoBackupEnabled(Context context) {

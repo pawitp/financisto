@@ -107,7 +107,7 @@ public abstract class AbstractSplitActivity extends AbstractActivity {
     @Override
     protected void onResult(int requestCode, int resultCode, Intent data) {
         super.onResult(requestCode, resultCode, data);
-        projectSelector.onActivityResult(requestCode, resultCode, data);
+        projectSelector.onResult(requestCode, resultCode, data);
     }
 
     private void saveAndFinish() {

@@ -104,7 +104,7 @@ public class SplitTransactionActivity extends AbstractSplitActivity implements C
     @Override
     protected void onResult(int requestCode, int resultCode, Intent data) {
         super.onResult(requestCode, resultCode, data);
-        categorySelector.onActivityResult(requestCode, resultCode, data);
+        categorySelector.onResult(requestCode, resultCode, data);
     }
 
 

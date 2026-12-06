@@ -1,6 +1,5 @@
 plugins {
     id 'com.android.application'
-    id 'org.jetbrains.kotlin.android'
 }
 
 // Load properties from keys.properties file
@@ -69,6 +68,13 @@ android {
                     'META-INF/dependencies.txt',
                     'META-INF/LGPL2.1'
             ]
+        }
+    }
+
+    bundle {
+        language {
+            // The app switches its locale at runtime (per-app language setting)
+            enableSplit = false
         }
     }
 

@@ -15,6 +15,7 @@
             android:entries="@array/ui_language_entities"
             android:entryValues="@array/ui_language_values"
             android:key="ui_language"
+            android:persistent="false"
             android:summary="@string/ui_language_summary"
             android:title="@string/ui_language" />
         <ListPreference

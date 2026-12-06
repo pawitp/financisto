@@ -1,26 +1,12 @@
 <resources>
     <color name="colorPrimary">@color/material_blue_gray</color>
-    <color name="colorPrimaryDark">@color/material_blue_gray</color>
-    <color name="colorAccent">@color/material_blue_gray</color>
-    <color name="holo_blue_light">#ff33b5e5</color>
     <color name="holo_gray_light">#33999999</color>
-    <color name="holo_gray_dark">#323232</color>
-    <color name="holo_green_light">#ff99cc00</color>
-    <color name="holo_red_light">#ffff4444</color>
     <color name="holo_blue_dark">#ff0099cc</color>
     <color name="holo_green_dark">#ff669900</color>
     <color name="holo_red_dark">#ffcc0000</color>
-    <color name="holo_purple">#ffaa66cc</color>
-    <color name="holo_orange_light">#ffffbb33</color>
     <color name="holo_orange_dark">#ffff9800</color>
-    <color name="holo_blue_bright">#ff00ddff</color>
     <color name="holo_gray_bright">#FFCCCCCC</color>
-    <color name="material_orange">#F4511E</color>
-    <color name="material_teal">#009688</color>
     <color name="material_blue_gray">#546E7A</color>
-    <color name="material_cyan">#00BCD4</color>
-    <color name="material_brown">#795548</color>
-    <color name="calculator_background">#424242</color>
     <color name="main_tabs_text">#9e9e9e</color>
     <!-- dark UI palette -->
     <color name="ui_chrome">#20262A</color>
@@ -38,4 +24,5 @@
     <color name="ui_accent">#FFB454</color>
     <color name="integrity_info_background">#426600</color>
     <color name="calculator_display">#181B1D</color>
+    <color name="ic_launcher_background">#FFF3E0</color>
 </resources>
