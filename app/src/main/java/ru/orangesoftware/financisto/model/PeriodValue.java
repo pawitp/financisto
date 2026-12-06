@@ -1,6 +1,8 @@
 package ru.orangesoftware.financisto.model;
 
-import java.util.Calendar;
+import java.time.YearMonth;
+
+import ru.orangesoftware.financisto.datetime.DateUtils;
 
 /**
  * Data that represents a result in a month.
@@ -10,7 +12,7 @@ public class PeriodValue {
 	/**
 	 * The reference month.
 	 */
-	private Calendar month;
+	private YearMonth month;
 	
 	/**
 	 * The result value of the corresponding month.
@@ -22,7 +24,7 @@ public class PeriodValue {
 	 * @param month The month of reference.
 	 * @param value The result value in the given month.
 	 */
-	public PeriodValue(Calendar month, double value) {
+	public PeriodValue(YearMonth month, double value) {
 		this.month = month;
 		this.value = value;		
 	}
@@ -31,7 +33,7 @@ public class PeriodValue {
 	/**
 	 * @return The reference month. 
 	 */
-	public Calendar getMonth() {
+	public YearMonth getMonth() {
 		return month;
 	}
 
@@ -40,7 +42,7 @@ public class PeriodValue {
 	 * @return The reference month in time milliseconds.
 	 */
 	public long getMonthTimeInMillis() {
-		return month.getTimeInMillis();
+		return DateUtils.startOfDay(month.atDay(1));
 	}
 
 

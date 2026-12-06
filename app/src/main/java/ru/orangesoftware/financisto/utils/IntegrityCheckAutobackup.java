@@ -2,7 +2,6 @@ package ru.orangesoftware.financisto.utils;
 
 import android.content.Context;
 
-import java.util.Date;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.datetime.DateUtils;
@@ -26,7 +25,7 @@ public class IntegrityCheckAutobackup implements IntegrityCheck {
                     MyPreferences.notifyAutobackupSucceeded(context);
                     return new Result(Level.ERROR,
                             context.getString(R.string.autobackup_failed_message,
-                                    DateUtils.getTimeFormat(context).format(new Date(status.timestamp)),
+                                    DateUtils.format(DateUtils.getTimeFormat(context), status.timestamp),
                                     status.errorMessage));
                 }
             }

@@ -21,7 +21,7 @@ import ru.orangesoftware.financisto.db.DatabaseHelper.BlotterColumns;
 import javax.persistence.*;
 
 import java.util.Collection;
-import java.util.Date;
+import java.time.Instant;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -178,7 +178,7 @@ public class Transaction extends TransactionBase {
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
-        sb.append(new Date(dateTime)).append(":");
+        sb.append(Instant.ofEpochMilli(dateTime)).append(":");
         sb.append("FA(").append(fromAccountId).append(")->").append(fromAmount).append(",");
         sb.append("TA(").append(toAccountId).append(")->").append(toAmount);
         return sb.toString();

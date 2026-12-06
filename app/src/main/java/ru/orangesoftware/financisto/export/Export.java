@@ -23,8 +23,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.zip.GZIPOutputStream;
 
 import ru.orangesoftware.financisto.R;
@@ -32,6 +32,8 @@ import ru.orangesoftware.financisto.export.dropbox.Dropbox;
 import ru.orangesoftware.financisto.utils.SafStorageHelper;
 
 public abstract class Export {
+
+    private static final DateTimeFormatter FILENAME_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd'_'HHmmss'_'SSS");
 
     public static final String BACKUP_MIME_TYPE = "application/x-gzip";
 
@@ -78,8 +80,7 @@ public abstract class Export {
     }
 
     public String generateFilename() {
-        SimpleDateFormat df = new SimpleDateFormat("yyyyMMdd'_'HHmmss'_'SSS");
-        return df.format(new Date()) + getExtension();
+        return FILENAME_FORMAT.format(LocalDateTime.now()) + getExtension();
     }
 
     public byte[] generateBackupBytes() throws Exception {

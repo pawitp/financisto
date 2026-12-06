@@ -10,6 +10,8 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import java.time.format.DateTimeFormatter;
+
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
@@ -26,8 +28,6 @@ import ru.orangesoftware.financisto.model.*;
 import ru.orangesoftware.financisto.utils.EnumUtils;
 import ru.orangesoftware.financisto.utils.TransactionUtils;
 
-import java.text.DateFormat;
-import java.util.Date;
 import java.util.List;
 
 import static ru.orangesoftware.financisto.blotter.BlotterFilter.FROM_ACCOUNT_ID;
@@ -47,7 +47,7 @@ public class BlotterFilterActivity extends FilterAbstractActivity {
 	private TextView sortOrder;
 	private TextView status;
 	
-	private DateFormat df;
+	private DateTimeFormatter df;
 	private String[] sortBlotterEntries;
 
     private long accountId;
@@ -149,7 +149,7 @@ public class BlotterFilterActivity extends FilterAbstractActivity {
 			if (p.isCustom()) {
 				long periodFrom = c.getLongValue1();
 				long periodTo = c.getLongValue2();
-				period.setText(df.format(new Date(periodFrom))+"-"+df.format(new Date(periodTo)));
+				period.setText(DateUtils.format(df, periodFrom)+"-"+DateUtils.format(df, periodTo));
 			} else {
 				period.setText(p.type.titleId);
 			}

@@ -1,8 +1,7 @@
 package ru.orangesoftware.financisto.graph;
 
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.GregorianCalendar;
+import java.time.YearMonth;
 import java.util.List;
 
 import ru.orangesoftware.financisto.R;
@@ -25,7 +24,7 @@ public abstract class Report2DChart {
 
     protected Currency currency;
 
-    protected Calendar startPeriod;
+    protected YearMonth startPeriod;
     protected int periodLength;
     private String[] periodStrings;
     private int[] periods;
@@ -56,7 +55,7 @@ public abstract class Report2DChart {
      * @param periodLength The number of months to plot the chart
      * @param currency     The reference currency to filter transactions in same currency
      */
-    public Report2DChart(Context context, MyEntityManager em, Calendar startPeriod, int periodLength, Currency currency) {
+    public Report2DChart(Context context, MyEntityManager em, YearMonth startPeriod, int periodLength, Currency currency) {
         init(context, em, startPeriod, periodLength, currency);
     }
 
@@ -69,7 +68,7 @@ public abstract class Report2DChart {
      * @param periodLength The number of months to plot the chart
      * @param currency     The reference currency to filter transactions in same currency
      */
-    public void rebuild(Context context, MyEntityManager em, Calendar startPeriod, int periodLength, Currency currency) {
+    public void rebuild(Context context, MyEntityManager em, YearMonth startPeriod, int periodLength, Currency currency) {
         init(context, em, startPeriod, periodLength, currency);
     }
 
@@ -89,15 +88,12 @@ public abstract class Report2DChart {
      * @param periodLength Number of months to consider previous to the current month.
      * @return The start period based on the periodLength, assuming as reference the current month.
      */
-    public static Calendar getDefaultStartPeriod(int periodLength) {
-        Calendar now = Calendar.getInstance();
-        Calendar dsp = new GregorianCalendar(now.get(Calendar.YEAR), now.get(Calendar.MONTH), 1);
+    public static YearMonth getDefaultStartPeriod(int periodLength) {
         // move to start period (reference month - <periodLength> months)
-        dsp.add(Calendar.MONTH, (-1) * periodLength + 1);
-        return dsp;
+        return YearMonth.now().minusMonths(periodLength - 1);
     }
 
-    private void init(Context context, MyEntityManager em, Calendar startPeriod, int periodLength, Currency currency) {
+    private void init(Context context, MyEntityManager em, YearMonth startPeriod, int periodLength, Currency currency) {
         this.context = context;
         this.em = em;
         this.startPeriod = startPeriod;
@@ -184,7 +180,7 @@ public abstract class Report2DChart {
      *
      * @param startPeriod The first month of the chart period.
      */
-    public void changeStartPeriod(Calendar startPeriod) {
+    public void changeStartPeriod(YearMonth startPeriod) {
         this.startPeriod = startPeriod;
         build();
     }

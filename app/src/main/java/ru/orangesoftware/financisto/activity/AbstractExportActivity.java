@@ -10,6 +10,8 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import java.time.format.DateTimeFormatter;
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -25,8 +27,6 @@ import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.datetime.Period;
 import ru.orangesoftware.financisto.datetime.PeriodType;
 
-import java.text.DateFormat;
-import java.util.Date;
 
 public abstract class AbstractExportActivity extends BaseActivity {
 
@@ -34,7 +34,7 @@ public abstract class AbstractExportActivity extends BaseActivity {
 	private final WhereFilter filter = WhereFilter.empty();
 
 	private Button bPeriod;
-	private DateFormat df;
+	private DateTimeFormatter df;
 
     public AbstractExportActivity(int layoutId) {
         this.layoutId = layoutId;
@@ -107,7 +107,7 @@ public abstract class AbstractExportActivity extends BaseActivity {
 			if (p.isCustom()) {
 				long periodFrom = c.getLongValue1();
 				long periodTo = c.getLongValue2();
-				bPeriod.setText(df.format(new Date(periodFrom))+"-"+df.format(new Date(periodTo)));
+				bPeriod.setText(DateUtils.format(df, periodFrom)+"-"+DateUtils.format(df, periodTo));
 			} else {
 				bPeriod.setText(p.type.titleId);
 			}		

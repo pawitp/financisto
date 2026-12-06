@@ -50,4 +50,23 @@ public class RecurUtilsTest {
         long expectedEnd = DateTime.date(2012, 12, 31).at(23, 59, 59, 999).asLong();
         assertEquals(expectedEnd, yearlyPeriod.end);
     }
+
+    @Test
+    public void should_end_monthly_period_on_the_day_before_the_same_date_next_month() {
+        long startDate = DateTime.date(2011, 1, 31).at(14, 30, 0, 0).asLong();
+        Period monthlyPeriod = RecurInterval.MONTHLY.next(startDate);
+
+        assertEquals(DateTime.date(2011, 1, 31).atMidnight().asLong(), monthlyPeriod.start);
+        // Jan 31 + 1 month is clamped to Feb 28, so the period ends on Feb 27
+        assertEquals(DateTime.date(2011, 2, 27).atDayEnd().asLong(), monthlyPeriod.end);
+    }
+
+    @Test
+    public void should_calculate_weekly_period_from_any_time_of_day() {
+        long startDate = DateTime.date(2011, 3, 9).at(18, 5, 0, 0).asLong();
+        Period weeklyPeriod = RecurInterval.WEEKLY.next(startDate);
+
+        assertEquals(DateTime.date(2011, 3, 9).atMidnight().asLong(), weeklyPeriod.start);
+        assertEquals(DateTime.date(2011, 3, 15).atDayEnd().asLong(), weeklyPeriod.end);
+    }
 }

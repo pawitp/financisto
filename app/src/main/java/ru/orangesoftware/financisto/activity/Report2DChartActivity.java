@@ -11,9 +11,8 @@ import android.view.View.OnClickListener;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
-import java.util.Calendar;
+import java.time.YearMonth;
 import java.util.Collection;
-import java.util.GregorianCalendar;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
@@ -46,7 +45,7 @@ public class Report2DChartActivity extends BaseActivity {
 
     private int selectedPeriod;
     private Currency currency;
-    private Calendar startPeriod;
+    private YearMonth startPeriod;
     private ReportType reportType;
 
     // array of string report preferences to identify changes
@@ -445,13 +444,8 @@ public class Report2DChartActivity extends BaseActivity {
      */
     private void setStartPeriod(int periodLength) {
         int refMonth = MyPreferences.getReferenceMonth(this);
-        Calendar now = Calendar.getInstance();
-        startPeriod = new GregorianCalendar(now.get(Calendar.YEAR), now.get(Calendar.MONTH), 1);
-        if (refMonth != 0) {
-            startPeriod.add(Calendar.MONTH, refMonth);
-        }
         // move to start period (reference month - <periodLength> months)
-        startPeriod.add(Calendar.MONTH, (-1) * periodLength + 1);
+        startPeriod = YearMonth.now().plusMonths(refMonth).minusMonths(periodLength - 1);
     }
 
     /**

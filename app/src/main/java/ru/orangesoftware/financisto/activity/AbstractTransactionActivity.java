@@ -22,9 +22,9 @@ import ru.orangesoftware.financisto.utils.TransactionUtils;
 import ru.orangesoftware.financisto.view.AttributeView;
 import ru.orangesoftware.financisto.widget.RateLayoutView;
 
-import java.text.DateFormat;
-import java.util.Calendar;
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import static ru.orangesoftware.financisto.activity.UiUtils.applyTheme;
@@ -50,7 +50,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     protected Cursor accountCursor;
     protected ListAdapter accountAdapter;
 
-    protected Calendar dateTime;
+    protected LocalDateTime dateTime;
     protected ImageButton status;
     protected Button dateText;
     protected Button timeText;
@@ -79,8 +79,8 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
     protected AttributeView deleteAfterExpired;
 
-    protected DateFormat df;
-    protected DateFormat tf;
+    protected DateTimeFormatter df;
+    protected DateTimeFormatter tf;
 
     protected Transaction transaction = new Transaction();
 
@@ -140,8 +140,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         manageCursor(accountCursor);
         accountAdapter = TransactionUtils.createAccountAdapter(this, accountCursor);
 
-        dateTime = Calendar.getInstance();
-        Date date = dateTime.getTime();
+        dateTime = LocalDateTime.now();
 
         status = findViewById(R.id.status);
         status.setOnClickListener(v -> {
@@ -150,32 +149,31 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         });
 
         dateText = findViewById(R.id.date);
-        dateText.setText(df.format(date));
+        dateText.setText(df.format(dateTime));
         dateText.setOnClickListener(arg0 -> {
             DatePickerDialog dialog = DatePickerDialog.newInstance(
                     (view, year, monthOfYear, dayOfMonth) -> {
-                        dateTime.set(year, monthOfYear, dayOfMonth);
-                        dateText.setText(df.format(dateTime.getTime()));
+                        dateTime = dateTime.with(LocalDate.of(year, monthOfYear + 1, dayOfMonth));
+                        dateText.setText(df.format(dateTime));
                     },
-                    dateTime.get(Calendar.YEAR),
-                    dateTime.get(Calendar.MONTH),
-                    dateTime.get(Calendar.DAY_OF_MONTH)
+                    dateTime.getYear(),
+                    dateTime.getMonthValue() - 1,
+                    dateTime.getDayOfMonth()
             );
             applyTheme(this, dialog);
             dialog.show(getSupportFragmentManager(), "DatePickerDialog");
         });
 
         timeText = findViewById(R.id.time);
-        timeText.setText(tf.format(date));
+        timeText.setText(tf.format(dateTime));
         timeText.setOnClickListener(arg0 -> {
             boolean is24Format = DateUtils.is24HourFormat(AbstractTransactionActivity.this);
             TimePickerDialog dialog = TimePickerDialog.newInstance(
                     (view, hourOfDay, minute, second) -> {
-                        dateTime.set(Calendar.HOUR_OF_DAY, hourOfDay);
-                        dateTime.set(Calendar.MINUTE, minute);
-                        timeText.setText(tf.format(dateTime.getTime()));
+                        dateTime = dateTime.withHour(hourOfDay).withMinute(minute);
+                        timeText.setText(tf.format(dateTime));
                     },
-                    dateTime.get(Calendar.HOUR_OF_DAY), dateTime.get(Calendar.MINUTE), is24Format
+                    dateTime.getHour(), dateTime.getMinute(), is24Format
             );
             applyTheme(this, dialog);
             dialog.show(getSupportFragmentManager(), "TimePickerDialog");
@@ -397,10 +395,9 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
 
     protected void setDateTime(long date) {
-        Date d = new Date(date);
-        dateTime.setTime(d);
-        dateText.setText(df.format(d));
-        timeText.setText(tf.format(d));
+        dateTime = DateUtils.toLocalDateTime(date);
+        dateText.setText(df.format(dateTime));
+        timeText.setText(tf.format(dateTime));
     }
 
     protected abstract void editTransaction(Transaction transaction);
@@ -433,7 +430,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     protected void updateTransactionFromUI(Transaction transaction) {
         transaction.categoryId = categorySelector.getSelectedCategoryId();
         transaction.projectId = projectSelector.getSelectedEntityId();
-        transaction.dateTime = dateTime.getTime().getTime();
+        transaction.dateTime = DateUtils.toMillis(dateTime);
         if (isShowPayee) {
             transaction.payeeId = payeeSelector.getSelectedEntityId();
         }

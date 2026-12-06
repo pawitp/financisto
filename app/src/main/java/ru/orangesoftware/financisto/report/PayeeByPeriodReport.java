@@ -10,7 +10,7 @@ import ru.orangesoftware.financisto.model.Currency;
 import ru.orangesoftware.financisto.model.Payee;
 
 import java.util.ArrayList;
-import java.util.Calendar;
+import java.time.YearMonth;
 import java.util.List;
 
 /**
@@ -20,7 +20,7 @@ import java.util.List;
  */
 public class PayeeByPeriodReport extends Report2DChart {
 
-    public PayeeByPeriodReport(Context context, MyEntityManager em, Calendar startPeriod, int periodLength, Currency currency) {
+    public PayeeByPeriodReport(Context context, MyEntityManager em, YearMonth startPeriod, int periodLength, Currency currency) {
         super(context, em, startPeriod, periodLength, currency);
     }
 

@@ -23,8 +23,6 @@ import ru.orangesoftware.financisto.utils.Utils;
 import javax.persistence.Entity;
 import javax.persistence.JoinColumn;
 import javax.persistence.Table;
-import javax.persistence.Transient;
-import java.util.Date;
 
 @Entity
 @Table(name = "transactions")
@@ -51,8 +49,6 @@ public class TransactionInfo extends TransactionBase {
     @JoinColumn(name = "payee_id", required = false)
     public Payee payee;
 
-    @Transient
-	public Date nextDateTime;
 	
 	public boolean isTransfer() {
 		return toAccount != null;

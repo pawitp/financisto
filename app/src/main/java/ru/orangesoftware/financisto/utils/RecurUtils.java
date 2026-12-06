@@ -10,9 +10,8 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.utils;
 
-import java.text.DateFormat;
-import java.util.Calendar;
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -38,37 +37,26 @@ public class RecurUtils {
 		WEEKLY(R.layout.recur_weekly, R.string.recur_interval_weekly){
 			@Override
 			public Period next(long startDate) {
-				Calendar c = Calendar.getInstance();
-				c.setTimeInMillis(startDate);
-				startDate = DateUtils.startOfDay(c).getTimeInMillis();
-				c.add(Calendar.DAY_OF_MONTH, 6);
-				long endDate = DateUtils.endOfDay(c).getTimeInMillis();
-				return new Period(PeriodType.CUSTOM, startDate, endDate);
+				LocalDate first = DateUtils.toLocalDate(startDate);
+				LocalDate last = first.plusDays(6);
+				return new Period(PeriodType.CUSTOM, DateUtils.startOfDay(first), DateUtils.endOfDay(last));
 			}
 		},		
 		MONTHLY(0, R.string.recur_interval_monthly){
 			@Override
 			public Period next(long startDate) {
-				Calendar c = Calendar.getInstance();
-				c.setTimeInMillis(startDate);
-				startDate = DateUtils.startOfDay(c).getTimeInMillis();
-				c.add(Calendar.MONTH, 1);
-				c.add(Calendar.DAY_OF_MONTH, -1);
-				long endDate = DateUtils.endOfDay(c).getTimeInMillis();
-				return new Period(PeriodType.CUSTOM, startDate, endDate);
+				LocalDate first = DateUtils.toLocalDate(startDate);
+				LocalDate last = first.plusMonths(1).minusDays(1);
+				return new Period(PeriodType.CUSTOM, DateUtils.startOfDay(first), DateUtils.endOfDay(last));
 			}
 		},
 		SEMI_MONTHLY(R.layout.recur_semi_monthly, R.string.recur_interval_semi_monthly),
 		YEARLY(0, R.string.recur_interval_yearly){
 			@Override
 			public Period next(long startDate) {
-				Calendar c = Calendar.getInstance();
-				c.setTimeInMillis(startDate);
-				startDate = DateUtils.startOfDay(c).getTimeInMillis();
-				c.add(Calendar.YEAR, 1);
-				c.add(Calendar.DAY_OF_MONTH, -1);
-				long endDate = DateUtils.endOfDay(c).getTimeInMillis();
-				return new Period(PeriodType.CUSTOM, startDate, endDate);
+				LocalDate first = DateUtils.toLocalDate(startDate);
+				LocalDate last = first.plusYears(1).minusDays(1);
+				return new Period(PeriodType.CUSTOM, DateUtils.startOfDay(first), DateUtils.endOfDay(last));
 			}
 		};
 		
@@ -99,8 +87,8 @@ public class RecurUtils {
 		STOPS_ON_DATE(R.layout.recur_stops_on_date, R.string.recur_stops_on_date){
 			@Override
 			public String toSummary(Context context, long param) {
-				DateFormat df = DateUtils.getShortDateFormat(context);
-				return String.format(context.getString(R.string.recur_stops_on_date_summary), df.format(new Date(param)));
+				DateTimeFormatter df = DateUtils.getShortDateFormat(context);
+				return String.format(context.getString(R.string.recur_stops_on_date_summary), DateUtils.format(df, param));
 			}			
 			@Override
 			public Period[] repeat(RecurInterval interval, long startDate, long periodParam) {
@@ -208,10 +196,10 @@ public class RecurUtils {
 		}
 
 		public String toString(Context context) {
-			DateFormat df = DateUtils.getShortDateFormat(context);
+			DateTimeFormatter df = DateUtils.getShortDateFormat(context);
 			StringBuilder sb = new StringBuilder();
 			sb.append(context.getString(R.string.recur_repeat_starts_on)).append(" ");
-			sb.append(df.format(new Date(startDate))).append(", ");
+			sb.append(DateUtils.format(df, startDate)).append(", ");
 			sb.append(context.getString(interval.titleId)).append(", ");
 			sb.append(period.toSummary(context, periodParam));
 			return sb.toString();
@@ -462,12 +450,11 @@ public class RecurUtils {
 
 
 	public static Recur createDefaultRecur() {
-		Calendar c = Calendar.getInstance();
+		LocalDate today = LocalDate.now();
 		NoRecur m = new NoRecur();
-		m.startDate = DateUtils.startOfDay(c).getTimeInMillis();
+		m.startDate = DateUtils.startOfDay(today);
 		m.period = RecurPeriod.STOPS_ON_DATE;
-		c.add(Calendar.MONTH, 1);
-		m.periodParam = DateUtils.endOfDay(c).getTimeInMillis();
+		m.periodParam = DateUtils.endOfDay(today.plusMonths(1));
 		return m;
 	}
 

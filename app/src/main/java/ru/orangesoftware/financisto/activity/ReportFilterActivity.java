@@ -7,6 +7,8 @@
  */
 package ru.orangesoftware.financisto.activity;
 
+import java.time.format.DateTimeFormatter;
+
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
@@ -27,8 +29,6 @@ import ru.orangesoftware.financisto.model.TransactionStatus;
 import ru.orangesoftware.financisto.utils.EnumUtils;
 import ru.orangesoftware.financisto.utils.TransactionUtils;
 
-import java.text.DateFormat;
-import java.util.Date;
 
 public class ReportFilterActivity extends FilterAbstractActivity {
 
@@ -39,7 +39,7 @@ public class ReportFilterActivity extends FilterAbstractActivity {
     private TextView currency;
     private TextView status;
 
-    private DateFormat df;
+    private DateTimeFormatter df;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -98,7 +98,7 @@ public class ReportFilterActivity extends FilterAbstractActivity {
             if (p.isCustom()) {
                 long periodFrom = c.getLongValue1();
                 long periodTo = c.getLongValue2();
-                period.setText(df.format(new Date(periodFrom)) + "-" + df.format(new Date(periodTo)));
+                period.setText(DateUtils.format(df, periodFrom) + "-" + DateUtils.format(df, periodTo));
             } else {
                 period.setText(p.type.titleId);
             }

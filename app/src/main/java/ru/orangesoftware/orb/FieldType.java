@@ -14,7 +14,6 @@ import android.content.ContentValues;
 import android.database.Cursor;
 
 import java.lang.reflect.Field;
-import java.util.Date;
 
 public abstract class FieldType {
 
@@ -88,17 +87,6 @@ public abstract class FieldType {
 			values.put(key, Boolean.TRUE.equals(value) ? 1 : 0);
 		}
 	};
-	public static FieldType DATE = new FieldType() {
-		@Override
-		public Object valueFromCursor(Cursor c, int columnIndex) {
-			long d = c.getLong(columnIndex);
-			return d == 0 ? null : new Date(d);
-		}
-		@Override
-		protected void putValue(ContentValues values, String key, Object value) {
-			values.put(key, ((Date)value).getTime());
-		}
-	};
 
     public static class ENUM extends FieldType{
 
@@ -167,8 +155,6 @@ public abstract class FieldType {
 			return FieldType.BOOLEAN;
 		} else if (String.class == clazz) {
 			return FieldType.STRING;
-		} else if (Date.class == clazz) {
-			return FieldType.DATE;
 		} else if (clazz.isEnum()) {
             return new ENUM((Class<Enum>) clazz);
         }

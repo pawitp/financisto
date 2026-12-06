@@ -1,6 +1,6 @@
 package ru.orangesoftware.financisto.graph;
 
-import java.util.Calendar;
+import java.time.YearMonth;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.model.PeriodValue;
@@ -23,7 +23,7 @@ public class Report2DPoint {
 	 * @param month The month of reference.
 	 * @param value The result value in the reference month.
 	 */
-	public Report2DPoint(Calendar month, double value) {
+	public Report2DPoint(YearMonth month, double value) {
 		this.pointData = new PeriodValue(month, value);
 	}
 	
@@ -54,7 +54,7 @@ public class Report2DPoint {
 							  context.getResources().getString(R.string.month_x_oct),
 							  context.getResources().getString(R.string.month_x_nov),
 							  context.getResources().getString(R.string.month_x_dec)};
-		return monthName[pointData.getMonth().get(Calendar.MONTH)];
+		return monthName[pointData.getMonth().getMonthValue() - 1];
 	}
 	
 	/**
@@ -76,14 +76,14 @@ public class Report2DPoint {
 							  context.getResources().getString(R.string.month_oct),
 							  context.getResources().getString(R.string.month_nov),
 							  context.getResources().getString(R.string.month_dec)};
-		return monthName[pointData.getMonth().get(Calendar.MONTH)];
+		return monthName[pointData.getMonth().getMonthValue() - 1];
 	}
 	
 	/**
 	 * @return The string representing the year.
 	 */
 	public String getYearString() {
-		return Integer.toString(pointData.getMonth().get(Calendar.YEAR));
+		return Integer.toString(pointData.getMonth().getYear());
 	}
 
 	/**

@@ -10,6 +10,8 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.adapter;
 
+import java.time.format.DateTimeFormatter;
+
 import android.content.Context;
 import android.database.Cursor;
 import android.view.View;
@@ -29,13 +31,11 @@ import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.utils.Utils;
 import ru.orangesoftware.orb.EntityManager;
 
-import java.text.DateFormat;
-import java.util.Date;
 
 public class AccountListAdapter2 extends ResourceCursorAdapter {
 
     private final Utils u;
-    private DateFormat df;
+    private DateTimeFormatter df;
     private boolean isShowAccountLastTransactionDate;
 
     public AccountListAdapter2(Context context, Cursor c) {
@@ -92,7 +92,7 @@ public class AccountListAdapter2 extends ResourceCursorAdapter {
         if (isShowAccountLastTransactionDate && a.lastTransactionDate > 0) {
             date = a.lastTransactionDate;
         }
-        v.bottomView.setText(df.format(new Date(date)));
+        v.bottomView.setText(DateUtils.format(df, date));
 
         long amount = a.totalAmount;
         if (type == AccountType.CREDIT_CARD && a.limitAmount != 0) {

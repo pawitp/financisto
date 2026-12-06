@@ -7,7 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
-import java.util.Date;
+import java.time.Instant;
 
 import ru.orangesoftware.financisto.backup.DatabaseExport;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
@@ -28,7 +28,7 @@ public class AutoBackupWorker extends Worker {
         DatabaseAdapter db = null;
         try {
             long t0 = System.currentTimeMillis();
-            Log.i(TAG, "Auto-backup started at " + new Date());
+            Log.i(TAG, "Auto-backup started at " + Instant.now());
 
             db = new DatabaseAdapter(getApplicationContext());
             db.open();

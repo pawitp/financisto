@@ -10,74 +10,92 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.datetime;
 
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
-
 import android.content.Context;
-import android.provider.Settings;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
+import java.util.Locale;
+
+/**
+ * Conversions between the epoch milliseconds stored in the database and java.time values
+ * in the device time zone, and the date/time formats used in the UI.
+ */
 public class DateUtils {
 
-	public static final DateFormat FORMAT_DATE_ISO_8601 = new SimpleDateFormat("yyyy-MM-dd");
-	public static final DateFormat FORMAT_TIME_ISO_8601 = new SimpleDateFormat("HH:mm:ss");
+	public static final DateTimeFormatter FORMAT_DATE_ISO_8601 = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+	public static final DateTimeFormatter FORMAT_TIME_ISO_8601 = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     public static Period getPeriod(PeriodType period) {
         return period.calculatePeriod();
 	}
 
-	public static Calendar startOfDay(Calendar c) {
-		c.set(Calendar.HOUR_OF_DAY, 0);
-		c.set(Calendar.MINUTE, 0);
-		c.set(Calendar.SECOND, 0);
-		c.set(Calendar.MILLISECOND, 0);
-		return c;
+	public static ZoneId zone() {
+		return ZoneId.systemDefault();
 	}
 
-	public static Calendar endOfDay(Calendar c) {
-		c.set(Calendar.HOUR_OF_DAY, 23);
-		c.set(Calendar.MINUTE, 59);
-		c.set(Calendar.SECOND, 59);
-		c.set(Calendar.MILLISECOND, 999);
-		return c;
+	public static LocalDate toLocalDate(long millis) {
+		return Instant.ofEpochMilli(millis).atZone(zone()).toLocalDate();
+	}
+
+	public static LocalDateTime toLocalDateTime(long millis) {
+		return Instant.ofEpochMilli(millis).atZone(zone()).toLocalDateTime();
+	}
+
+	public static long toMillis(LocalDateTime dateTime) {
+		return dateTime.atZone(zone()).toInstant().toEpochMilli();
+	}
+
+	/** The first millisecond of the day. */
+	public static long startOfDay(LocalDate date) {
+		return date.atStartOfDay(zone()).toInstant().toEpochMilli();
+	}
+
+	/** The last millisecond of the day. */
+	public static long endOfDay(LocalDate date) {
+		return startOfDay(date.plusDays(1)) - 1;
 	}
 
     public static long atMidnight(long date) {
-        Calendar c = Calendar.getInstance();
-        c.setTimeInMillis(date);
-        return startOfDay(c).getTimeInMillis();
+        return startOfDay(toLocalDate(date));
     }
 
     public static long atDayEnd(long date) {
-        Calendar c = Calendar.getInstance();
-        c.setTimeInMillis(date);
-        return endOfDay(c).getTimeInMillis();
+        return endOfDay(toLocalDate(date));
     }
 
-	public static Date atDateAtTime(long now, Calendar startDate) {
-		Calendar c = Calendar.getInstance();
-		c.setTimeInMillis(now);
-		c.set(Calendar.HOUR_OF_DAY, startDate.get(Calendar.HOUR_OF_DAY));
-		c.set(Calendar.MINUTE, startDate.get(Calendar.MINUTE));
-		c.set(Calendar.SECOND, startDate.get(Calendar.SECOND));
-		c.set(Calendar.MILLISECOND, startDate.get(Calendar.MILLISECOND));
-		return c.getTime();
+	public static DateTimeFormatter getShortDateFormat(Context context) {
+		return localized(context, DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT));
 	}
 
-	public static DateFormat getShortDateFormat(Context context) {
-		return android.text.format.DateFormat.getDateFormat(context);
+	public static DateTimeFormatter getLongDateFormat(Context context) {
+		return localized(context, DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG));
 	}
 
-	public static DateFormat getLongDateFormat(Context context) {
-		return android.text.format.DateFormat.getLongDateFormat(context);
+	/** Hours and minutes, following the device's 12/24-hour setting. */
+	public static DateTimeFormatter getTimeFormat(Context context) {
+		Locale locale = locale(context);
+		String skeleton = is24HourFormat(context) ? "Hm" : "hm";
+		String pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton);
+		return localized(context, DateTimeFormatter.ofPattern(pattern));
 	}
 
-	public static DateFormat getTimeFormat(Context context) {
-		return android.text.format.DateFormat.getTimeFormat(context);
+	public static String format(DateTimeFormatter formatter, long millis) {
+		return formatter.format(Instant.ofEpochMilli(millis));
 	}
 
 	public static boolean is24HourFormat(Context context) {
-		return "24".equals(Settings.System.getString(context.getContentResolver(), Settings.System.TIME_12_24));
+		return android.text.format.DateFormat.is24HourFormat(context);
+	}
+
+	private static DateTimeFormatter localized(Context context, DateTimeFormatter formatter) {
+		return formatter.withLocale(locale(context)).withZone(zone());
+	}
+
+	private static Locale locale(Context context) {
+		return context.getResources().getConfiguration().getLocales().get(0);
 	}
 }

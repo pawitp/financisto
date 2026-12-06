@@ -24,8 +24,9 @@ import android.widget.TimePicker;
 
 import androidx.appcompat.app.AppCompatDialog;
 
-import java.text.DateFormat;
-import java.util.Calendar;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.blotter.BlotterFilter;
@@ -47,14 +48,14 @@ public class DateFilterActivity extends BaseActivity {
 	public static final String EXTRA_FILTER_DONT_SHOW_NO_FILTER = "filter_dont_show_no_filter";
     public static final String EXTRA_FILTER_SHOW_PLANNER = "filter_show_planner";
 
-	private final Calendar cFrom = Calendar.getInstance(); 
-	private final Calendar cTo = Calendar.getInstance();
+	private LocalDateTime cFrom = LocalDateTime.now();
+	private LocalDateTime cTo = LocalDateTime.now();
 	
 	private Spinner spinnerPeriodType;
 	private Button buttonPeriodFrom;
 	private Button buttonPeriodTo;
 	
-	private DateFormat df;
+	private DateTimeFormatter df;
     private PeriodType[] periods = PeriodType.allRegular();
 
 		@Override
@@ -78,8 +79,8 @@ public class DateFilterActivity extends BaseActivity {
             Intent data = new Intent();
             PeriodType period = periods[spinnerPeriodType.getSelectedItemPosition()];
             data.putExtra(EXTRA_FILTER_PERIOD_TYPE, period.name());
-            data.putExtra(EXTRA_FILTER_PERIOD_FROM, cFrom.getTimeInMillis());
-            data.putExtra(EXTRA_FILTER_PERIOD_TO, cTo.getTimeInMillis());
+            data.putExtra(EXTRA_FILTER_PERIOD_FROM, DateUtils.toMillis(cFrom));
+            data.putExtra(EXTRA_FILTER_PERIOD_TO, DateUtils.toMillis(cTo));
             setResult(RESULT_OK, data);
             finish();
         });
@@ -145,8 +146,8 @@ public class DateFilterActivity extends BaseActivity {
 	}
 
 	private void selectPeriod(long from, long to) {
-		cFrom.setTimeInMillis(from);
-		cTo.setTimeInMillis(to);			
+		cFrom = DateUtils.toLocalDateTime(from);
+		cTo = DateUtils.toLocalDateTime(to);
 		spinnerPeriodType.setSelection(indexOf(PeriodType.CUSTOM));
 	}
 
@@ -166,7 +167,13 @@ public class DateFilterActivity extends BaseActivity {
 		d.setContentView(R.layout.filter_period_select);
 		Button bOk = d.findViewById(R.id.bOK);
 		bOk.setOnClickListener(v -> {
-            setDialogResult(d, id == 1 ? cFrom : cTo);
+            LocalDateTime selected = getDialogResult(d, id == 1 ? cFrom : cTo);
+            if (id == 1) {
+                cFrom = selected;
+            } else {
+                cTo = selected;
+            }
+            updateDate();
             d.dismiss();
         });
 		Button bCancel = d.findViewById(R.id.bCancel);
@@ -175,24 +182,22 @@ public class DateFilterActivity extends BaseActivity {
 		d.show();
 	}
 
-	private void prepareDialog(AppCompatDialog dialog, Calendar c) {
+	private void prepareDialog(AppCompatDialog dialog, LocalDateTime c) {
 		DatePicker dp = dialog.findViewById(R.id.date);
-		dp.init(c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH), null);
+		dp.init(c.getYear(), c.getMonthValue() - 1, c.getDayOfMonth(), null);
 		TimePicker tp = dialog.findViewById(R.id.time);
         tp.setIs24HourView(is24HourFormat(this));
-        tp.setHour(c.get(Calendar.HOUR_OF_DAY));
-		tp.setMinute(c.get(Calendar.MINUTE));
+        tp.setHour(c.getHour());
+		tp.setMinute(c.getMinute());
 	}
 
-	private void setDialogResult(AppCompatDialog d, Calendar c) {
+	/** The picked date and time; seconds and milliseconds are kept from the current value. */
+	private LocalDateTime getDialogResult(AppCompatDialog d, LocalDateTime current) {
 		DatePicker dp = d.findViewById(R.id.date);
-		c.set(Calendar.YEAR, dp.getYear());
-		c.set(Calendar.MONTH, dp.getMonth());
-		c.set(Calendar.DAY_OF_MONTH, dp.getDayOfMonth());
 		TimePicker tp = d.findViewById(R.id.time);
-		c.set(Calendar.HOUR_OF_DAY, tp.getHour());
-		c.set(Calendar.MINUTE, tp.getMinute());
-		updateDate();
+		return current.with(LocalDate.of(dp.getYear(), dp.getMonth() + 1, dp.getDayOfMonth()))
+				.withHour(tp.getHour())
+				.withMinute(tp.getMinute());
 	}
 
 	private void enableButtons() {
@@ -206,14 +211,14 @@ public class DateFilterActivity extends BaseActivity {
 	}
 
 	private void updateDate(Period p) {
-		cFrom.setTimeInMillis(p.start);
-		cTo.setTimeInMillis(p.end);
+		cFrom = DateUtils.toLocalDateTime(p.start);
+		cTo = DateUtils.toLocalDateTime(p.end);
 		updateDate();
 	}
 	
 	private void updateDate() {
-		buttonPeriodFrom.setText(df.format(cFrom.getTime()));
-		buttonPeriodTo.setText(df.format(cTo.getTime()));
+		buttonPeriodFrom.setText(df.format(cFrom));
+		buttonPeriodTo.setText(df.format(cTo));
 	}
 
     private void selectPeriod(PeriodType periodType) {

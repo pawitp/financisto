@@ -11,7 +11,11 @@ package ru.orangesoftware.financisto.datetime;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.utils.LocalizableEnum;
 
-import java.util.*;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Created by IntelliJ IDEA.
@@ -22,90 +26,39 @@ public enum PeriodType implements LocalizableEnum {
     TODAY(R.string.period_today, true, true) {
         @Override
         public Period calculatePeriod(long refTime) {
-            Calendar c = Calendar.getInstance();
-            c.setTimeInMillis(refTime);
-            long start = DateUtils.startOfDay(c).getTimeInMillis();
-            long end = DateUtils.endOfDay(c).getTimeInMillis();
-            return new Period(PeriodType.TODAY, start, end);
+            LocalDate d = DateUtils.toLocalDate(refTime);
+            return days(this, d, d);
         }
     },
     YESTERDAY(R.string.period_yesterday, true, false) {
         @Override
         public Period calculatePeriod(long refTime) {
-            Calendar c = Calendar.getInstance();
-            c.setTimeInMillis(refTime);
-            c.add(Calendar.DAY_OF_MONTH, -1);
-            long start = DateUtils.startOfDay(c).getTimeInMillis();
-            long end = DateUtils.endOfDay(c).getTimeInMillis();
-            return new Period(PeriodType.YESTERDAY, start, end);
+            LocalDate d = DateUtils.toLocalDate(refTime).minusDays(1);
+            return days(this, d, d);
         }
     },
     THIS_WEEK(R.string.period_this_week, true, true) {
         @Override
         public Period calculatePeriod(long refTime) {
-            Calendar c = Calendar.getInstance();
-            c.setTimeInMillis(refTime);
-            int dayOfWeek = c.get(Calendar.DAY_OF_WEEK);
-            long start, end;
-            if (dayOfWeek == Calendar.MONDAY) {
-                start = DateUtils.startOfDay(c).getTimeInMillis();
-                c.add(Calendar.DAY_OF_MONTH, 6);
-                end = DateUtils.endOfDay(c).getTimeInMillis();
-            } else {
-                c.add(Calendar.DAY_OF_MONTH, -(dayOfWeek == Calendar.SUNDAY ? 6 : dayOfWeek - 2));
-                start = DateUtils.startOfDay(c).getTimeInMillis();
-                c.add(Calendar.DAY_OF_MONTH, 6);
-                end = DateUtils.endOfDay(c).getTimeInMillis();
-            }
-            return new Period(PeriodType.THIS_WEEK, start, end);
+            return week(this, DateUtils.toLocalDate(refTime));
         }
     },
     THIS_MONTH(R.string.period_this_month, true, true) {
         @Override
         public Period calculatePeriod(long refTime) {
-            Calendar c = Calendar.getInstance();
-            c.setTimeInMillis(refTime);
-            c.set(Calendar.DAY_OF_MONTH, 1);
-            long start = DateUtils.startOfDay(c).getTimeInMillis();
-            c.add(Calendar.MONTH, 1);
-            c.add(Calendar.DAY_OF_MONTH, -1);
-            long end = DateUtils.endOfDay(c).getTimeInMillis();
-            return new Period(PeriodType.THIS_MONTH, start, end);
+            return months(this, DateUtils.toLocalDate(refTime), 1);
         }
     },
     LAST_WEEK(R.string.period_last_week, true, false) {
         @Override
         public Period calculatePeriod(long refTime) {
-            Calendar c = Calendar.getInstance();
-            c.setTimeInMillis(refTime);
-            c.add(Calendar.DAY_OF_YEAR, -7);
-            int dayOfWeek = c.get(Calendar.DAY_OF_WEEK);
-            long start, end;
-            if (dayOfWeek == Calendar.MONDAY) {
-                start = DateUtils.startOfDay(c).getTimeInMillis();
-                c.add(Calendar.DAY_OF_MONTH, 6);
-                end = DateUtils.endOfDay(c).getTimeInMillis();
-            } else {
-                c.add(Calendar.DAY_OF_MONTH, -(dayOfWeek == Calendar.SUNDAY ? 6 : dayOfWeek - 2));
-                start = DateUtils.startOfDay(c).getTimeInMillis();
-                c.add(Calendar.DAY_OF_MONTH, 6);
-                end = DateUtils.endOfDay(c).getTimeInMillis();
-            }
-            return new Period(PeriodType.LAST_WEEK, start, end);
+            return week(this, DateUtils.toLocalDate(refTime).minusWeeks(1));
         }
     },
     LAST_MONTH(R.string.period_last_month, true, false) {
         @Override
         public Period calculatePeriod(long refTime) {
-            Calendar c = Calendar.getInstance();
-            c.setTimeInMillis(refTime);
-            c.add(Calendar.MONTH, -1);
-            c.set(Calendar.DAY_OF_MONTH, 1);
-            long start = DateUtils.startOfDay(c).getTimeInMillis();
-            c.add(Calendar.MONTH, 1);
-            c.add(Calendar.DAY_OF_MONTH, -1);
-            long end = DateUtils.endOfDay(c).getTimeInMillis();
-            return new Period(PeriodType.LAST_MONTH, start, end);
+            return months(this, DateUtils.toLocalDate(refTime).minusMonths(1), 1);
         }
     },
     THIS_AND_LAST_WEEK(R.string.period_this_and_last_week, true, false) {
@@ -127,39 +80,20 @@ public enum PeriodType implements LocalizableEnum {
     TOMORROW(R.string.period_tomorrow, false, true) {
         @Override
         public Period calculatePeriod(long refTime) {
-            Calendar c = Calendar.getInstance();
-            c.setTimeInMillis(refTime);
-            c.add(Calendar.DAY_OF_MONTH, 1);
-            long start = DateUtils.startOfDay(c).getTimeInMillis();
-            long end = DateUtils.endOfDay(c).getTimeInMillis();
-            return new Period(PeriodType.TOMORROW, start, end);
+            LocalDate d = DateUtils.toLocalDate(refTime).plusDays(1);
+            return days(this, d, d);
         }
     },
     NEXT_WEEK(R.string.period_next_week, false, true) {
         @Override
         public Period calculatePeriod(long refTime) {
-            Period thisWeek = THIS_WEEK.calculatePeriod(refTime);
-            Calendar start = Calendar.getInstance();
-            start.setTimeInMillis(thisWeek.start);
-            start.add(Calendar.DAY_OF_MONTH, 7);
-            Calendar end = Calendar.getInstance();
-            end.setTimeInMillis(thisWeek.end);
-            end.add(Calendar.DAY_OF_MONTH, 7);
-            return new Period(PeriodType.NEXT_WEEK, start.getTimeInMillis(), end.getTimeInMillis());
+            return week(this, DateUtils.toLocalDate(refTime).plusWeeks(1));
         }
     },
     NEXT_MONTH(R.string.period_next_month, false, true) {
         @Override
         public Period calculatePeriod(long refTime) {
-            Calendar c = Calendar.getInstance();
-            c.setTimeInMillis(refTime);
-            c.add(Calendar.MONTH, 1);
-            c.set(Calendar.DAY_OF_MONTH, 1);
-            long start = DateUtils.startOfDay(c).getTimeInMillis();
-            c.add(Calendar.MONTH, 1);
-            c.add(Calendar.DAY_OF_MONTH, -1);
-            long end = DateUtils.endOfDay(c).getTimeInMillis();
-            return new Period(PeriodType.NEXT_MONTH, start, end);
+            return months(this, DateUtils.toLocalDate(refTime).plusMonths(1), 1);
         }
     },
     THIS_AND_NEXT_MONTH(R.string.period_this_and_next_month, false, true) {
@@ -173,14 +107,7 @@ public enum PeriodType implements LocalizableEnum {
     NEXT_3_MONTHS(R.string.period_next_3_months, false, true) {
         @Override
         public Period calculatePeriod(long refTime) {
-            Calendar c = Calendar.getInstance();
-            c.setTimeInMillis(refTime);
-            c.set(Calendar.DAY_OF_MONTH, 1);
-            long start = DateUtils.startOfDay(c).getTimeInMillis();
-            c.add(Calendar.MONTH, 3);
-            c.add(Calendar.DAY_OF_MONTH, -1);
-            long end = DateUtils.endOfDay(c).getTimeInMillis();
-            return new Period(PeriodType.NEXT_3_MONTHS, start, end);
+            return months(this, DateUtils.toLocalDate(refTime), 3);
         }
     },
     CUSTOM(R.string.period_custom, true, true) {
@@ -225,6 +152,22 @@ public enum PeriodType implements LocalizableEnum {
     }
 
     public abstract Period calculatePeriod(long refTime);
+
+    private static Period days(PeriodType type, LocalDate first, LocalDate last) {
+        return new Period(type, DateUtils.startOfDay(first), DateUtils.endOfDay(last));
+    }
+
+    /** Monday to Sunday of the week containing the date. */
+    private static Period week(PeriodType type, LocalDate date) {
+        LocalDate monday = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        return days(type, monday, monday.plusDays(6));
+    }
+
+    /** From the first day of the date's month, for the given number of months. */
+    private static Period months(PeriodType type, LocalDate date, int count) {
+        LocalDate first = date.withDayOfMonth(1);
+        return days(type, first, first.plusMonths(count).minusDays(1));
+    }
 
     public Period calculatePeriod() {
         return calculatePeriod(System.currentTimeMillis());

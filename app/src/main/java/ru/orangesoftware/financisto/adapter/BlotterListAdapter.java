@@ -22,7 +22,6 @@ import android.widget.ImageView;
 import android.widget.RelativeLayout;
 import android.widget.ResourceCursorAdapter;
 import android.widget.TextView;
-import java.util.Date;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
@@ -40,7 +39,6 @@ import ru.orangesoftware.financisto.utils.Utils;
 
 public class BlotterListAdapter extends ResourceCursorAdapter {
 
-    private final Date dt = new Date();
 
     protected final StringBuilder sb = new StringBuilder();
     protected final Drawable icBlotterIncome;
@@ -182,8 +180,7 @@ public class BlotterListAdapter extends ResourceCursorAdapter {
             v.centerView.setText(templateName);
         } else {
             long date = cursor.getLong(BlotterColumns.datetime.ordinal());
-            dt.setTime(date);
-            v.bottomView.setText(StringUtil.capitalize(DateUtils.formatDateTime(context, dt.getTime(),
+            v.bottomView.setText(StringUtil.capitalize(DateUtils.formatDateTime(context, date,
                     DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_TIME | DateUtils.FORMAT_ABBREV_MONTH | DateUtils.FORMAT_SHOW_WEEKDAY | DateUtils.FORMAT_ABBREV_WEEKDAY)));
 
             if (isTemplate == 0 && date > System.currentTimeMillis()) {

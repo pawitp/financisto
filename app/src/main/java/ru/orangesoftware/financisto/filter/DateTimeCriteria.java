@@ -13,7 +13,7 @@ import ru.orangesoftware.financisto.datetime.DateUtils;
 import ru.orangesoftware.financisto.datetime.Period;
 import ru.orangesoftware.financisto.datetime.PeriodType;
 
-import java.util.Calendar;
+import java.time.LocalDate;
 
 /**
 * Created by IntelliJ IDEA.
@@ -22,28 +22,9 @@ import java.util.Calendar;
 */
 public class DateTimeCriteria extends Criteria {
 
-    public static final long START_OF_ERA;
-    public static final long END_OF_ERA;
-
-    static {
-        Calendar c = Calendar.getInstance();
-        c.set(Calendar.YEAR, 1970);
-        c.set(Calendar.MONTH, 1);
-        c.set(Calendar.DAY_OF_MONTH, 1);
-        c.set(Calendar.HOUR_OF_DAY, 0);
-        c.set(Calendar.MINUTE, 0);
-        c.set(Calendar.SECOND, 0);
-        c.set(Calendar.MILLISECOND, 0);
-        START_OF_ERA = c.getTimeInMillis();
-        c.set(Calendar.YEAR, 2025);
-        c.set(Calendar.MONTH, 12);
-        c.set(Calendar.DAY_OF_MONTH, 31);
-        c.set(Calendar.HOUR_OF_DAY, 23);
-        c.set(Calendar.MINUTE, 59);
-        c.set(Calendar.SECOND, 59);
-        c.set(Calendar.MILLISECOND, 999);
-        END_OF_ERA = c.getTimeInMillis();
-    }
+    /** Open ends for the date filters of old versions ("on or after" / "on or before"). */
+    public static final long START_OF_ERA = DateUtils.startOfDay(LocalDate.of(1970, 1, 1));
+    public static final long END_OF_ERA = DateUtils.endOfDay(LocalDate.of(9999, 12, 31));
 
     private final Period period;
 

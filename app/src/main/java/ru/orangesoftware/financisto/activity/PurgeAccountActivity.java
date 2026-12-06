@@ -25,8 +25,9 @@ import android.widget.Toast;
 
 import com.wdullaer.materialdatetimepicker.date.DatePickerDialog;
 
-import java.text.DateFormat;
-import java.util.Calendar;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.backup.DatabaseExport;
@@ -45,12 +46,12 @@ public class PurgeAccountActivity extends AbstractActivity {
     public static final String ACCOUNT_ID = "ACCOUNT_ID";
 
     private Account account;
-    private Calendar date;
+    private LocalDateTime date;
 
     private LinearLayout layout;
     private CheckBox databaseBackup;
     private TextView dateText;
-    private DateFormat df;
+    private DateTimeFormatter df;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,9 +61,7 @@ public class PurgeAccountActivity extends AbstractActivity {
         df = DateUtils.getLongDateFormat(this);
 
         layout = findViewById(R.id.layout);
-        date = Calendar.getInstance();
-        date.add(Calendar.YEAR, -1);
-        date.add(Calendar.DAY_OF_YEAR, -1);
+        date = LocalDateTime.now().minusYears(1).minusDays(1);
 
         Button bOk = findViewById(R.id.bOK);
         bOk.setOnClickListener(view -> deleteOldTransactions());
@@ -122,12 +121,12 @@ public class PurgeAccountActivity extends AbstractActivity {
             case R.id.date:
                 DatePickerDialog dialog = DatePickerDialog.newInstance(
                         (view, year, monthOfYear, dayOfMonth) -> {
-                            date.set(year, monthOfYear, dayOfMonth);
+                            date = date.with(LocalDate.of(year, monthOfYear + 1, dayOfMonth));
                             setDateText();
                         },
-                        date.get(Calendar.YEAR),
-                        date.get(Calendar.MONTH),
-                        date.get(Calendar.DAY_OF_MONTH)
+                        date.getYear(),
+                        date.getMonthValue() - 1,
+                        date.getDayOfMonth()
                 );
                 applyTheme(this, dialog);
                 dialog.show(getSupportFragmentManager(), "DatePickerDialog");
@@ -143,7 +142,7 @@ public class PurgeAccountActivity extends AbstractActivity {
     }
 
     private String getDateString() {
-        return df.format(date.getTime());
+        return df.format(date);
     }
 
     private class PurgeAccountTask extends BackgroundTask<Void, Void, Exception> {
@@ -184,7 +183,7 @@ public class PurgeAccountActivity extends AbstractActivity {
                     return e;
                 }
             }
-            db.purgeAccountAtDate(account, date.getTimeInMillis());
+            db.purgeAccountAtDate(account, DateUtils.toMillis(date));
             setResult(RESULT_OK);
             finish();
             return null;

@@ -4,7 +4,7 @@
 package ru.orangesoftware.financisto.report;
 
 import java.util.ArrayList;
-import java.util.Calendar;
+import java.time.YearMonth;
 import java.util.List;
 
 import ru.orangesoftware.financisto.R;
@@ -31,7 +31,7 @@ import android.database.sqlite.SQLiteDatabase;
  */
 public class CategoryByPeriodReport extends Report2DChart {
 
-    public CategoryByPeriodReport(Context context, MyEntityManager em, Calendar startPeriod, int periodLength, Currency currency) {
+    public CategoryByPeriodReport(Context context, MyEntityManager em, YearMonth startPeriod, int periodLength, Currency currency) {
         super(context, em, startPeriod, periodLength, currency);
     }
 

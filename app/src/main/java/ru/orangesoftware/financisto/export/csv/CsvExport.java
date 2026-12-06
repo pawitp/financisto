@@ -13,6 +13,7 @@ package ru.orangesoftware.financisto.export.csv;
 import android.content.Context;
 import android.database.Cursor;
 
+import ru.orangesoftware.financisto.datetime.DateUtils;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.export.Export;
 import ru.orangesoftware.financisto.model.*;
@@ -22,7 +23,7 @@ import ru.orangesoftware.financisto.utils.Utils;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -100,7 +101,7 @@ public class CsvExport extends Export {
     }
 
     private void writeLine(Csv.Writer w, Transaction t) {
-        Date dt = t.dateTime > 0 ? new Date(t.dateTime) : null;
+        LocalDateTime dt = t.dateTime > 0 ? DateUtils.toLocalDateTime(t.dateTime) : null;
         Category category = getCategoryById(t.categoryId);
         Project project = getProjectById(t.projectId);
         Account fromAccount = getAccount(t.fromAccountId);
@@ -123,7 +124,7 @@ public class CsvExport extends Export {
         }
     }
 
-    private void writeLine(Csv.Writer w, Date dt, String account,
+    private void writeLine(Csv.Writer w, LocalDateTime dt, String account,
                            long amount, long currencyId,
                            long originalAmount, long originalCurrencyId,
                            Category category, Payee payee, MyLocation location, Project project, String note) {

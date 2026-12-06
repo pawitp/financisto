@@ -3,10 +3,11 @@ package ru.orangesoftware.financisto.model;
 import static ru.orangesoftware.financisto.db.DatabaseHelper.TRANSACTION_TABLE;
 
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.GregorianCalendar;
+import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
+import ru.orangesoftware.financisto.datetime.DateUtils;
 import ru.orangesoftware.financisto.db.DatabaseHelper;
 import ru.orangesoftware.financisto.db.MyEntityManager;
 import ru.orangesoftware.financisto.db.DatabaseHelper.AccountColumns;
@@ -42,7 +43,7 @@ public class ReportDataByPeriod {
 	/**
 	 * First month of the report period
 	 */
-	private Calendar startDate;
+	private YearMonth startDate;
 	
 	/**
 	 * The minimum monthly result in the report
@@ -113,7 +114,7 @@ public class ReportDataByPeriod {
 	 * @param dbAdapter Database adapter to query data
 	 */
 	public ReportDataByPeriod(Context context, int periodLength, Currency currency, String filterColumn, int[] filterId, MyEntityManager em) {
-		Calendar startPeriod = Report2DChart.getDefaultStartPeriod(periodLength);
+		YearMonth startPeriod = Report2DChart.getDefaultStartPeriod(periodLength);
 		init(context, startPeriod, periodLength, currency, filterColumn, filterId, em);
 	}
 	
@@ -126,7 +127,7 @@ public class ReportDataByPeriod {
 	 * @param dbAdapter Database adapter to query data
 	 */
 	public ReportDataByPeriod(Context context, int periodLength, Currency currency, String filterColumn, int filterId, MyEntityManager em) {
-		Calendar startPeriod = Report2DChart.getDefaultStartPeriod(periodLength);
+		YearMonth startPeriod = Report2DChart.getDefaultStartPeriod(periodLength);
 		init(context, startPeriod, periodLength, currency, filterColumn, new int[]{filterId}, em);
 	}
 
@@ -139,7 +140,7 @@ public class ReportDataByPeriod {
 	 * @param filterId The report filtering id in transactions table 
 	 * @param dbAdapter Database adapter to query data
 	 */
-	public ReportDataByPeriod(Context context, Calendar startDate, int periodLength, Currency currency, String filterColumn, int[] filterId, MyEntityManager em) {
+	public ReportDataByPeriod(Context context, YearMonth startDate, int periodLength, Currency currency, String filterColumn, int[] filterId, MyEntityManager em) {
 		init(context, startDate, periodLength, currency, filterColumn, filterId, em);
 	}
 	
@@ -152,7 +153,7 @@ public class ReportDataByPeriod {
 	 * @param filterId The report filtering id in transactions table 
 	 * @param dbAdapter Database adapter to query data
 	 */
-	public ReportDataByPeriod(Context context, Calendar startDate, int periodLength, Currency currency, String filterColumn, int filterId, MyEntityManager em) {
+	public ReportDataByPeriod(Context context, YearMonth startDate, int periodLength, Currency currency, String filterColumn, int filterId, MyEntityManager em) {
 		init(context, startDate, periodLength, currency, filterColumn, new int[]{filterId}, em);
 	}
 	
@@ -165,10 +166,9 @@ public class ReportDataByPeriod {
 	 * @param filterId The report filtering id in transactions table 
 	 * @param dbAdapter Database adapter to query data
 	 */
-	private void init(Context context, Calendar startDate, int periodLength, Currency currency, String filterColumn, int[] filterId, MyEntityManager em) {
+	private void init(Context context, YearMonth startDate, int periodLength, Currency currency, String filterColumn, int[] filterId, MyEntityManager em) {
 		this.context = context;
 		this.periodLength = periodLength;
-		startDate.set(startDate.get(Calendar.YEAR), startDate.get(Calendar.MONTH), 01, 00, 00, 00);
 		this.startDate = startDate;
 		
 		SQLiteDatabase db = em.db();
@@ -247,7 +247,7 @@ public class ReportDataByPeriod {
 	 * @param filterId The id of the filtering column (account, category, location or project)
 	 * @param accounts The ids of accounts to be considered in this query
 	 * */
-	private String[] getWherePars(Calendar startDate, int periodLength, int[] filterId, int[] accounts) {
+	private String[] getWherePars(YearMonth startDate, int periodLength, int[] filterId, int[] accounts) {
 		String[] pars = new String[filterId.length + 2 + accounts.length];
 
 		// The id of the filtered column
@@ -256,13 +256,11 @@ public class ReportDataByPeriod {
 			pars[i] = Long.toString(filterId[i]);
 		
 		// The first month of the period in time millis
-		pars[i] = String.valueOf(startDate.getTimeInMillis());
+		pars[i] = String.valueOf(DateUtils.startOfDay(startDate.atDay(1)));
 		
 		// The last month of the period in time millis
 		i++;
-		Calendar endDate = new GregorianCalendar(startDate.get(Calendar.YEAR), startDate.get(Calendar.MONTH), 1, 0, 0, 0);
-		endDate.add(Calendar.MONTH, periodLength);
-		pars[i] = String.valueOf(endDate.getTimeInMillis());
+		pars[i] = String.valueOf(DateUtils.startOfDay(startDate.plusMonths(periodLength).atDay(1)));
 		
 		// Account ids to be considered in this query due the report reference currency
 		for (int j=0; j<accounts.length; j++) {
@@ -278,11 +276,9 @@ public class ReportDataByPeriod {
 	 * @param startDate The first month of the period
 	 * @param periodLength The number of months in the report period
 	 */
-	private void fillEmptyList(Calendar startDate, int periodLength) {
-		Calendar month;
+	private void fillEmptyList(YearMonth startDate, int periodLength) {
 		for(int index=0; index<periodLength; index++) {
-			month = new GregorianCalendar(startDate.get(Calendar.YEAR), startDate.get(Calendar.MONTH)+index, 1, 0, 0, 0);
-			PeriodValue periodValue = new PeriodValue(month, 0);
+			PeriodValue periodValue = new PeriodValue(startDate.plusMonths(index), 0);
 			values.add(periodValue);
 		}		
 	}
@@ -304,14 +300,14 @@ public class ReportDataByPeriod {
 		while (c.moveToNext()) {
 			
 			// get month of reference  
-			Calendar month = getMonthInTransaction(c);
+			YearMonth month = getMonthInTransaction(c);
 			
 			double result=0;
 			boolean stepMonth = false;
 			// get result from transactions in the reference month
 			do {
-				Calendar transactionMonth = getMonthInTransaction(c);
- 				if(transactionMonth.compareTo(month)!=0) {
+				YearMonth transactionMonth = getMonthInTransaction(c);
+ 				if (!transactionMonth.equals(month)) {
  					stepMonth = true;
 					break;
 				}
@@ -324,8 +320,7 @@ public class ReportDataByPeriod {
 			
 			// store the result of the month
 			PeriodValue periodValue = new PeriodValue(month, result);
-			int monthPosition = (month.get(Calendar.YEAR)-startDate.get(Calendar.YEAR))*12+
-								 month.get(Calendar.MONTH)-startDate.get(Calendar.MONTH);
+			int monthPosition = (int) ChronoUnit.MONTHS.between(startDate, month);
 			values.set(monthPosition, periodValue); 
 		}
 		
@@ -376,14 +371,10 @@ public class ReportDataByPeriod {
 	/**
 	 * Get the month of a given transaction in the given cursor.
 	 * @param c The transactions cursor.
-	 * @return The Calendar month.
+	 * @return The month of the transaction.
 	 */
-	private Calendar getMonthInTransaction(Cursor c) {
-		Calendar month = new GregorianCalendar();
-		month.setTimeInMillis(c.getLong(c.getColumnIndex(TransactionColumns.datetime.name())));
-		month.set(month.get(Calendar.YEAR), month.get(Calendar.MONTH), 1, 0, 0, 0);
-		month.set(Calendar.MILLISECOND, 0);
-		return month;
+	private YearMonth getMonthInTransaction(Cursor c) {
+		return YearMonth.from(DateUtils.toLocalDate(c.getLong(c.getColumnIndex(TransactionColumns.datetime.name()))));
 	}
 		
 	/**
@@ -509,7 +500,7 @@ public class ReportDataByPeriod {
 	/**
 	 * @return The first month of the report period.
 	 */
-	public Calendar getStartPeriod() {
+	public YearMonth getStartPeriod() {
 		return this.startDate;
 	}
 

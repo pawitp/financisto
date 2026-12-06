@@ -26,7 +26,8 @@ import ru.orangesoftware.financisto.widget.AmountInput;
 import ru.orangesoftware.financisto.widget.RateNode;
 import ru.orangesoftware.financisto.widget.RateNodeOwner;
 
-import java.util.Calendar;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import static ru.orangesoftware.financisto.utils.Utils.formatRateDate;
 
@@ -136,17 +137,15 @@ public class ExchangeRateActivity extends AbstractActivity implements RateNodeOw
     }
 
     private void editDate() {
-        final Calendar c = Calendar.getInstance();
-        c.setTimeInMillis(date);
+        final LocalDateTime c = DateUtils.toLocalDateTime(date);
         DatePickerDialog datePickerDialog = DatePickerDialog.newInstance(
                 (view, year, monthOfYear, dayOfMonth) -> {
-                    c.set(year, monthOfYear, dayOfMonth);
-                    date = c.getTimeInMillis();
+                    date = DateUtils.toMillis(c.with(LocalDate.of(year, monthOfYear + 1, dayOfMonth)));
                     dateNode.setText(formatRateDate(ExchangeRateActivity.this, date));
                 },
-                c.get(Calendar.YEAR),
-                c.get(Calendar.MONTH),
-                c.get(Calendar.DAY_OF_MONTH)
+                c.getYear(),
+                c.getMonthValue() - 1,
+                c.getDayOfMonth()
         );
         datePickerDialog.show(getSupportFragmentManager(), "DatePickerDialog");
     }

@@ -28,8 +28,9 @@ import android.widget.SpinnerAdapter;
 
 import com.wdullaer.materialdatetimepicker.date.DatePickerDialog;
 
-import java.text.DateFormat;
-import java.util.Calendar;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.datetime.DateUtils;
@@ -60,10 +61,10 @@ public class RecurActivity extends BaseActivity {
     private LinearLayout layoutRecur;
     private Button bStartDate;
 
-    private final Calendar startDate = Calendar.getInstance();
-    private final Calendar stopsOnDate = Calendar.getInstance();
+    private LocalDateTime startDate = LocalDateTime.now();
+    private LocalDateTime stopsOnDate = LocalDateTime.now().plusYears(1);
 
-    private DateFormat df;
+    private DateTimeFormatter df;
 
         @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -72,7 +73,6 @@ public class RecurActivity extends BaseActivity {
 
         df = DateUtils.getLongDateFormat(this);
 
-        stopsOnDate.add(Calendar.YEAR, 1);
 
         sInterval = findViewById(R.id.intervalSpinner);
         sPeriod = findViewById(R.id.recurSpinner);
@@ -81,18 +81,12 @@ public class RecurActivity extends BaseActivity {
 
         bStartDate = findViewById(R.id.bStartDate);
         bStartDate.setOnClickListener(v -> {
-            final Calendar c = startDate;
             DatePickerDialog dialog = DatePickerDialog.newInstance(
-                    (view, year, monthOfYear, dayOfMonth) -> {
-                        c.set(Calendar.YEAR, year);
-                        c.set(Calendar.MONTH, monthOfYear);
-                        c.set(Calendar.DAY_OF_MONTH, dayOfMonth);
-                        DateUtils.startOfDay(c);
-                        editStartDate(c.getTimeInMillis());
-                    },
-                    c.get(Calendar.YEAR),
-                    c.get(Calendar.MONTH),
-                    c.get(Calendar.DAY_OF_MONTH)
+                    (view, year, monthOfYear, dayOfMonth) ->
+                            editStartDate(DateUtils.startOfDay(LocalDate.of(year, monthOfYear + 1, dayOfMonth))),
+                    startDate.getYear(),
+                    startDate.getMonthValue() - 1,
+                    startDate.getDayOfMonth()
             );
             applyTheme(this, dialog);
             dialog.show(getSupportFragmentManager(), "DatePickerDialog");
@@ -146,7 +140,7 @@ public class RecurActivity extends BaseActivity {
             RecurInterval interval = getRecurInterval(sInterval.getSelectedItem());
             RecurPeriod period = periods[sPeriod.getSelectedItemPosition()];
             Recur r = RecurUtils.createRecur(interval);
-            r.startDate = startDate.getTimeInMillis();
+            r.startDate = DateUtils.toMillis(startDate);
             r.period = period;
             if (updateInterval(r) && updatePeriod(r)) {
                 Intent data = new Intent();
@@ -233,20 +227,14 @@ public class RecurActivity extends BaseActivity {
                 v.setVisibility(View.INVISIBLE);
                 if (i == RecurPeriod.STOPS_ON_DATE) {
                     Button b = v.findViewById(R.id.bStopsOnDate);
-                    final Calendar c = this.stopsOnDate;
-                    editStopsOnDate(v, c.getTimeInMillis());
+                    editStopsOnDate(v, DateUtils.toMillis(stopsOnDate));
                     b.setOnClickListener(view -> {
                         DatePickerDialog dialog = DatePickerDialog.newInstance(
-                                (view1, year, monthOfYear, dayOfMonth) -> {
-                                    c.set(Calendar.YEAR, year);
-                                    c.set(Calendar.MONTH, monthOfYear);
-                                    c.set(Calendar.DAY_OF_MONTH, dayOfMonth);
-                                    DateUtils.endOfDay(c);
-                                    editStopsOnDate(v, c.getTimeInMillis());
-                                },
-                                c.get(Calendar.YEAR),
-                                c.get(Calendar.MONTH),
-                                c.get(Calendar.DAY_OF_MONTH)
+                                (view1, year, monthOfYear, dayOfMonth) ->
+                                        editStopsOnDate(v, DateUtils.endOfDay(LocalDate.of(year, monthOfYear + 1, dayOfMonth))),
+                                stopsOnDate.getYear(),
+                                stopsOnDate.getMonthValue() - 1,
+                                stopsOnDate.getDayOfMonth()
                         );
                         applyTheme(RecurActivity.this, dialog);
                         dialog.show(getSupportFragmentManager(), "DatePickerDialog");
@@ -329,12 +317,11 @@ public class RecurActivity extends BaseActivity {
 
     private boolean updateWeekly(View v, Recur r) {
         Weekly w = (Weekly) r;
-        int i = startDate.get(Calendar.DAY_OF_WEEK);
-        DayOfWeek[] days = DayOfWeek.values();
+        DayOfWeek[] days = DayOfWeek.values(); // Sunday first
         for (DayOfWeek d : days) {
             w.unset(d);
         }
-        w.set(days[i - 1]);
+        w.set(days[startDate.getDayOfWeek().getValue() % 7]);
         return true;
     }
 
@@ -361,16 +348,14 @@ public class RecurActivity extends BaseActivity {
     }
 
     private void editStartDate(long date) {
-        Calendar c = startDate;
-        c.setTimeInMillis(date);
-        bStartDate.setText(df.format(c.getTime()));
+        startDate = DateUtils.toLocalDateTime(date);
+        bStartDate.setText(df.format(startDate));
     }
 
     private void editStopsOnDate(View v, long date) {
-        Calendar c = stopsOnDate;
-        c.setTimeInMillis(date);
+        stopsOnDate = DateUtils.toLocalDateTime(date);
         Button b = v.findViewById(R.id.bStopsOnDate);
-        b.setText(df.format(c.getTime()));
+        b.setText(df.format(stopsOnDate));
     }
 
     private boolean updateExactlyTimes(View v, Recur r) {
@@ -384,7 +369,7 @@ public class RecurActivity extends BaseActivity {
     }
 
     private boolean updateStopsOnDate(View v, Recur r) {
-        r.periodParam = stopsOnDate.getTimeInMillis();
+        r.periodParam = DateUtils.toMillis(stopsOnDate);
         return true;
     }
 
