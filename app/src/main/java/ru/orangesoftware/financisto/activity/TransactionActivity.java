@@ -18,7 +18,7 @@ import android.widget.LinearLayout;
 import android.widget.ListAdapter;
 import android.widget.TextView;
 import android.widget.Toast;
-import ru.orangesoftware.financisto.view.ActionSheet;
+import ru.orangesoftware.financisto.view.ActionPopup;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.model.*;
 import ru.orangesoftware.financisto.model.Currency;
@@ -52,7 +52,7 @@ public class TransactionActivity extends AbstractTransactionActivity {
     private TextView unsplitAmountText;
     private TextView currencyText;
 
-    private ActionSheet unsplitActions;
+    private ActionPopup unsplitActions;
     private long selectedOriginCurrencyId = -1;
 
     public TransactionActivity() {
@@ -84,7 +84,7 @@ public class TransactionActivity extends AbstractTransactionActivity {
     }
 
     private void prepareUnsplitActions() {
-        unsplitActions = new ActionSheet(this);
+        unsplitActions = new ActionPopup(this);
         unsplitActions.add(R.drawable.ic_action_add, R.string.transaction);
         unsplitActions.add(R.drawable.ic_action_transfer, R.string.transfer);
         unsplitActions.add(R.drawable.ic_action_money, R.string.unsplit_adjust_amount);
@@ -93,7 +93,7 @@ public class TransactionActivity extends AbstractTransactionActivity {
         unsplitActions.setOnActionClickListener(unsplitActionListener);
     }
 
-    private final ActionSheet.OnActionClickListener unsplitActionListener = position -> {
+    private final ActionPopup.OnActionClickListener unsplitActionListener = position -> {
         switch (position) {
             case 0:
                 createSplit(false);
@@ -379,10 +379,7 @@ public class TransactionActivity extends AbstractTransactionActivity {
     protected void onClick(View v, int id) {
         super.onClick(v, id);
         if (id == R.id.unsplit_action) {
-            CharSequence unsplit = unsplitAmountText != null ? unsplitAmountText.getText() : null;
-            unsplitActions.setTitle(unsplit != null && unsplit.length() > 0
-                    ? getString(R.string.unsplit_amount) + ": " + unsplit : getString(R.string.unsplit_amount));
-            unsplitActions.show();
+            unsplitActions.show(v);
         } else if (id == R.id.add_split) {
             createSplit(false);
         } else if (id == R.id.add_split_transfer) {

@@ -24,7 +24,7 @@ import android.widget.Toast;
 
 import java.util.List;
 
-import ru.orangesoftware.financisto.view.ActionSheet;
+import ru.orangesoftware.financisto.view.ActionPopup;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.adapter.ItemListAdapter;
 import ru.orangesoftware.financisto.adapter.BlotterListAdapter;
@@ -64,8 +64,8 @@ public class BlotterFragment extends AbstractListFragment {
     protected ImageButton bTemplate;
     protected ImageButton bSearch;
 
-    protected ActionSheet transactionActions;
-    protected ActionSheet addButtonActions;
+    protected ActionPopup transactionActions;
+    protected ActionPopup addButtonActions;
 
     private TotalCalculationTask calculationTask;
 
@@ -230,38 +230,17 @@ public class BlotterFragment extends AbstractListFragment {
     }
 
     protected void prepareTransactionActions() {
-        transactionActions = new ActionSheet(requireContext());
+        transactionActions = new ActionPopup(requireContext());
         transactionActions.add(R.drawable.ic_action_info, R.string.info);
         transactionActions.add(R.drawable.ic_action_edit, R.string.edit);
+        transactionActions.addDestructive(R.drawable.ic_action_trash, R.string.delete);
         transactionActions.add(R.drawable.ic_action_copy, R.string.duplicate);
         transactionActions.add(R.drawable.ic_action_tick, R.string.unreconcile);
         transactionActions.add(R.drawable.ic_action_double_tick, R.string.reconcile);
-        transactionActions.addDestructive(R.drawable.ic_action_trash, R.string.delete);
         transactionActions.setOnActionClickListener(transactionActionListener);
     }
 
-    /** The sheet title for a blotter row: its payee, note or category, then its amount. */
-    static CharSequence transactionTitle(View row) {
-        String name = textOf(row, R.id.center);
-        if (name.isEmpty()) {
-            name = textOf(row, R.id.top);
-        }
-        String amount = textOf(row, R.id.right_center);
-        if (name.isEmpty()) {
-            return amount.isEmpty() ? null : amount;
-        }
-        return amount.isEmpty() ? name : name + " \u00b7 " + amount;
-    }
-
-    private static String textOf(View row, int id) {
-        View v = row.findViewById(id);
-        if (v instanceof TextView && v.getVisibility() == View.VISIBLE) {
-            return ((TextView) v).getText().toString().trim();
-        }
-        return "";
-    }
-
-    private final ActionSheet.OnActionClickListener transactionActionListener = new ActionSheet.OnActionClickListener() {
+    private final ActionPopup.OnActionClickListener transactionActionListener = new ActionPopup.OnActionClickListener() {
         public void onActionClicked(int position) {
             switch (position) {
                 case 0:
@@ -271,16 +250,16 @@ public class BlotterFragment extends AbstractListFragment {
                     editTransaction(selectedId);
                     break;
                 case 2:
-                    duplicateTransaction(selectedId, 1);
+                    deleteTransaction(selectedId);
                     break;
                 case 3:
-                    unreconcileTransaction(selectedId);
+                    duplicateTransaction(selectedId, 1);
                     break;
                 case 4:
-                    reconcileTransaction(selectedId);
+                    unreconcileTransaction(selectedId);
                     break;
                 case 5:
-                    deleteTransaction(selectedId);
+                    reconcileTransaction(selectedId);
                     break;
             }
         }
@@ -288,7 +267,7 @@ public class BlotterFragment extends AbstractListFragment {
     };
 
     private void prepareAddButtonActions() {
-        addButtonActions = new ActionSheet(requireContext());
+        addButtonActions = new ActionPopup(requireContext());
         addButtonActions.add(R.drawable.ic_action_add, R.string.transaction);
         addButtonActions.add(R.drawable.ic_action_transfer, R.string.transfer);
         if (addTemplateToAddButton()) {
@@ -301,7 +280,7 @@ public class BlotterFragment extends AbstractListFragment {
         return true;
     }
 
-    private final ActionSheet.OnActionClickListener addButtonActionListener = position -> {
+    private final ActionPopup.OnActionClickListener addButtonActionListener = position -> {
         switch (position) {
             case 0:
                 addItem(NEW_TRANSACTION_REQUEST, TransactionActivity.class);
@@ -383,7 +362,7 @@ public class BlotterFragment extends AbstractListFragment {
         if (showAllBlotterButtons) {
             addItem(NEW_TRANSACTION_REQUEST, TransactionActivity.class);
         } else {
-            addButtonActions.show();
+            addButtonActions.show(bAdd);
         }
     }
 
@@ -503,8 +482,7 @@ public class BlotterFragment extends AbstractListFragment {
     protected void onItemClick(View v, int position, long id) {
         if (isQuickMenuEnabledForTransaction(requireContext())) {
             selectedId = id;
-            transactionActions.setTitle(transactionTitle(v));
-            transactionActions.show();
+            transactionActions.show(v);
         } else {
             showTransactionInfo(id);
         }

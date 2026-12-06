@@ -13,6 +13,8 @@
     <color name="ui_background">#FFFFFF</color>
     <color name="ui_chrome">#ECEFF1</color>
     <color name="ui_bar">#F1F3F4</color>
+    <!-- action popups: set apart from the list they open over -->
+    <color name="ui_popup">#F1F3F4</color>
     <color name="ui_surface">#FFFFFF</color>
     <color name="ui_button">#E2E6E9</color>
     <color name="ui_button_pressed">#C9D0D4</color>

@@ -1,0 +1,109 @@
+package ru.orangesoftware.financisto.view;
+
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.GridLayout;
+import android.widget.PopupWindow;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.shadows.ShadowLooper;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import ru.orangesoftware.financisto.R;
+import ru.orangesoftware.financisto.activity.PickerRowTest;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+
+@RunWith(RobolectricTestRunner.class)
+public class ActionPopupTest {
+
+    private AppCompatActivity activity;
+    private View anchor;
+
+    @Before
+    public void setUp() {
+        activity = Robolectric.buildActivity(PickerRowTest.ThemedActivity.class).setup().get();
+        FrameLayout root = new FrameLayout(activity);
+        anchor = new View(activity);
+        root.addView(anchor, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 150));
+        activity.setContentView(root);
+        ShadowLooper.idleMainLooper();
+    }
+
+    @Test
+    public void keeps_the_old_grid_positions_and_reports_the_tapped_action() {
+        List<Integer> clicked = new ArrayList<>();
+        ActionPopup popup = new ActionPopup(activity)
+                .add(R.drawable.ic_action_info, R.string.info)
+                .add(R.drawable.ic_action_edit, R.string.edit)
+                .addDestructive(R.drawable.ic_action_trash, R.string.delete)
+                .add(R.drawable.ic_action_copy, R.string.duplicate)
+                .add(R.drawable.ic_action_tick, R.string.unreconcile)
+                .add(R.drawable.ic_action_double_tick, R.string.reconcile)
+                .setOnActionClickListener(clicked::add);
+        popup.show(anchor);
+        ShadowLooper.idleMainLooper();
+        PopupWindow window = popup.getPopup();
+        assertTrue(window.isShowing());
+
+        GridLayout grid = window.getContentView().findViewById(R.id.actions);
+        assertEquals(3, grid.getColumnCount());
+        assertEquals(6, grid.getChildCount());
+        // Delete stays top right, as in the old popup, in the error color
+        TextView delete = grid.getChildAt(2).findViewById(R.id.label);
+        assertEquals(activity.getString(R.string.delete), delete.getText().toString());
+        TextView edit = grid.getChildAt(1).findViewById(R.id.label);
+        assertNotEquals(edit.getCurrentTextColor(), delete.getCurrentTextColor());
+        assertEquals(activity.getString(R.string.duplicate),
+                ((TextView) grid.getChildAt(3).findViewById(R.id.label)).getText().toString());
+
+        grid.getChildAt(2).performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals(List.of(2), clicked);
+        assertFalse(window.isShowing());
+    }
+
+    @Test
+    public void uses_fewer_columns_for_fewer_actions() {
+        ActionPopup popup = new ActionPopup(activity)
+                .add(R.drawable.ic_action_add, R.string.transaction)
+                .add(R.drawable.ic_action_transfer, R.string.transfer);
+        popup.show(anchor);
+        ShadowLooper.idleMainLooper();
+        GridLayout grid = popup.getPopup().getContentView().findViewById(R.id.actions);
+        assertEquals(2, grid.getColumnCount());
+    }
+
+    @Test
+    public void ignores_a_second_show_while_the_popup_is_open() {
+        ActionPopup popup = new ActionPopup(activity).add(R.drawable.ic_action_info, R.string.info);
+        popup.show(anchor);
+        ShadowLooper.idleMainLooper();
+        PopupWindow first = popup.getPopup();
+        popup.show(anchor);
+        ShadowLooper.idleMainLooper();
+        assertSame(first, popup.getPopup());
+
+        first.dismiss();
+        ShadowLooper.idleMainLooper();
+        popup.show(anchor);
+        ShadowLooper.idleMainLooper();
+        assertNotSame(first, popup.getPopup());
+        assertTrue(popup.getPopup().isShowing());
+    }
+
+}

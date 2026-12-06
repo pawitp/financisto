@@ -32,7 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-import ru.orangesoftware.financisto.view.ActionSheet;
+import ru.orangesoftware.financisto.view.ActionPopup;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.adapter.ItemListAdapter;
 import ru.orangesoftware.financisto.adapter.AccountListAdapter2;
@@ -73,7 +73,7 @@ public class AccountListFragment extends AbstractListFragment {
     private static final int VIEW_ACCOUNT_REQUEST = 3;
     private static final int PURGE_ACCOUNT_REQUEST = 4;
 
-    private ActionSheet accountActions;
+    private ActionPopup accountActions;
 
     public AccountListFragment() {
         super(R.layout.account_list);
@@ -95,30 +95,30 @@ public class AccountListFragment extends AbstractListFragment {
     protected boolean onListItemLongClick(View view, int position, long id) {
         selectedId = id;
         prepareAccountActions();
-        accountActions.show();
+        accountActions.show(view);
         return true;
     }
 
     protected void prepareAccountActions() {
         Account a = db.getAccount(selectedId);
-        accountActions = new ActionSheet(requireContext()).setTitle(a.title);
+        accountActions = new ActionPopup(requireContext());
         accountActions.add(R.drawable.ic_action_info, R.string.info);
         accountActions.add(R.drawable.ic_action_list, R.string.blotter);
         accountActions.add(R.drawable.ic_action_edit, R.string.edit);
         accountActions.add(R.drawable.ic_action_add, R.string.transaction);
         accountActions.add(R.drawable.ic_action_transfer, R.string.transfer);
         accountActions.add(R.drawable.ic_action_tick, R.string.balance);
+        accountActions.addDestructive(R.drawable.ic_action_flash, R.string.delete_old_transactions);
         if (a.isActive) {
             accountActions.add(R.drawable.ic_action_lock_closed, R.string.close_account);
         } else {
             accountActions.add(R.drawable.ic_action_lock_open, R.string.reopen_account);
         }
-        accountActions.addDestructive(R.drawable.ic_action_flash, R.string.delete_old_transactions);
         accountActions.addDestructive(R.drawable.ic_action_trash, R.string.delete_account);
         accountActions.setOnActionClickListener(accountActionListener);
     }
 
-    private final ActionSheet.OnActionClickListener accountActionListener = new ActionSheet.OnActionClickListener() {
+    private final ActionPopup.OnActionClickListener accountActionListener = new ActionPopup.OnActionClickListener() {
         public void onActionClicked(int position) {
             switch (position) {
                 case 0:
@@ -140,10 +140,10 @@ public class AccountListFragment extends AbstractListFragment {
                     updateAccountBalance(selectedId);
                     break;
                 case 6:
-                    closeOrOpenAccount();
+                    purgeAccount();
                     break;
                 case 7:
-                    purgeAccount();
+                    closeOrOpenAccount();
                     break;
                 case 8:
                     deleteAccount();
@@ -284,7 +284,7 @@ public class AccountListFragment extends AbstractListFragment {
         if (isQuickMenuEnabledForAccount(requireContext())) {
             selectedId = id;
             prepareAccountActions();
-            accountActions.show();
+            accountActions.show(v);
         } else {
             showAccountTransactions(id);
         }

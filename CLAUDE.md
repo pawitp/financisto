@@ -47,7 +47,7 @@ Financisto is an Android personal finance tracker written in Java using traditio
 
 2. **Main UI Flow**
    - `MainActivity` with 5 tabs (Accounts, Blotter, Budgets, Reports, Menu), each a fragment under a `TabLayout`
-   - RecyclerView lists; item menus are Material bottom sheets (`view/ActionSheet`)
+   - RecyclerView lists; item menus are anchored action popups (`view/ActionPopup`) that keep the old quick-action grid positions
    - ViewBinding for fixed layouts; the form node builder (`ActivityLayout`, `NodeInflater`) still uses `findViewById`
 
 3. **Component Communication**

@@ -1,7 +1,9 @@
 package ru.orangesoftware.financisto.screenshots;
 
 import android.app.Activity;
-import android.app.Dialog;
+import android.view.WindowManager;
+import android.widget.FrameLayout;
+import android.widget.PopupWindow;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.view.View;
@@ -27,7 +29,7 @@ import java.util.concurrent.TimeUnit;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.activity.PickerRowTest;
 import ru.orangesoftware.financisto.activity.PieChartActivity;
-import ru.orangesoftware.financisto.view.ActionSheet;
+import ru.orangesoftware.financisto.view.ActionPopup;
 
 import static org.junit.Assume.assumeTrue;
 
@@ -66,34 +68,49 @@ public class NewUiScreenshots {
 
     private void renderAll(String theme) throws IOException {
         Activity host = Robolectric.buildActivity(PickerRowTest.ThemedActivity.class).setup().get();
-        sheet(host, theme + "_sheet_account", new ActionSheet(host).setTitle("Credit card")
+        // a list row near the top and a button in the bottom bar, as anchors
+        FrameLayout root = new FrameLayout(host);
+        View row = new View(host);
+        row.setBackgroundColor(0x33888888);
+        float d = host.getResources().getDisplayMetrics().density;
+        FrameLayout.LayoutParams rowLp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, (int) (80 * d));
+        rowLp.topMargin = (int) (60 * d);
+        root.addView(row, rowLp);
+        View button = new View(host);
+        button.setBackgroundColor(0x33888888);
+        FrameLayout.LayoutParams buttonLp = new FrameLayout.LayoutParams((int) (56 * d), (int) (56 * d));
+        buttonLp.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.START;
+        root.addView(button, buttonLp);
+        host.setContentView(root);
+        ShadowLooper.idleMainLooper();
+        popup(host, theme + "_popup_account", row, new ActionPopup(host)
                 .add(R.drawable.ic_action_info, R.string.info)
                 .add(R.drawable.ic_action_list, R.string.blotter)
                 .add(R.drawable.ic_action_edit, R.string.edit)
                 .add(R.drawable.ic_action_add, R.string.transaction)
                 .add(R.drawable.ic_action_transfer, R.string.transfer)
                 .add(R.drawable.ic_action_tick, R.string.balance)
-                .add(R.drawable.ic_action_lock_closed, R.string.close_account)
                 .addDestructive(R.drawable.ic_action_flash, R.string.delete_old_transactions)
+                .add(R.drawable.ic_action_lock_closed, R.string.close_account)
                 .addDestructive(R.drawable.ic_action_trash, R.string.delete_account));
-        sheet(host, theme + "_sheet_transaction", new ActionSheet(host).setTitle("Groceries \u00b7 \u221245.20 \u20ac")
+        popup(host, theme + "_popup_transaction", row, new ActionPopup(host)
                 .add(R.drawable.ic_action_info, R.string.info)
                 .add(R.drawable.ic_action_edit, R.string.edit)
+                .addDestructive(R.drawable.ic_action_trash, R.string.delete)
                 .add(R.drawable.ic_action_copy, R.string.duplicate)
                 .add(R.drawable.ic_action_tick, R.string.unreconcile)
-                .add(R.drawable.ic_action_double_tick, R.string.reconcile)
-                .addDestructive(R.drawable.ic_action_trash, R.string.delete));
-        sheet(host, theme + "_sheet_add", new ActionSheet(host)
+                .add(R.drawable.ic_action_double_tick, R.string.reconcile));
+        popup(host, theme + "_popup_add", button, new ActionPopup(host)
                 .add(R.drawable.ic_action_add, R.string.transaction)
                 .add(R.drawable.ic_action_transfer, R.string.transfer)
                 .add(R.drawable.ic_action_template, R.string.template));
-        sheet(host, theme + "_sheet_unsplit", new ActionSheet(host).setTitle(
-                        host.getString(R.string.unsplit_amount) + ": \u221212.50 \u20ac")
+        popup(host, theme + "_popup_unsplit", row, new ActionPopup(host)
                 .add(R.drawable.ic_action_add, R.string.transaction)
                 .add(R.drawable.ic_action_transfer, R.string.transfer)
                 .add(R.drawable.ic_action_money, R.string.unsplit_adjust_amount)
                 .add(R.drawable.ic_action_list, R.string.unsplit_adjust_evenly)
                 .add(R.drawable.ic_action_arrow_left_bottom, R.string.unsplit_adjust_last));
+
         Activity pie = Robolectric.buildActivity(PieChartActivity.class, PieChartActivity.intent(
                 ApplicationProvider.getApplicationContext(),
                 new String[]{"Salary", "Groceries", "Rent", "Transport", "Restaurants", "Utilities", "Interest", "Gifts"},
@@ -109,24 +126,25 @@ public class NewUiScreenshots {
         save(empty.getWindow().getDecorView(), theme + "_pie_empty");
     }
 
-    private void sheet(Activity host, String name, ActionSheet sheet) throws IOException {
-        sheet.show();
+    private void popup(Activity host, String name, View anchor, ActionPopup popup) throws IOException {
+        popup.show(anchor);
         ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
-        Dialog d = sheet.getDialog();
+        PopupWindow window = popup.getPopup();
+        View popupRoot = window.getContentView().getRootView();
+        WindowManager.LayoutParams lp = (WindowManager.LayoutParams) popupRoot.getLayoutParams();
+        popupRoot.measure(View.MeasureSpec.makeMeasureSpec(window.getWidth(), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(window.getHeight(), View.MeasureSpec.EXACTLY));
+        popupRoot.layout(0, 0, window.getWidth(), window.getHeight());
         View hostView = host.getWindow().getDecorView();
-        View sheetView = d.getWindow().getDecorView();
-        int w = hostView.getWidth(), h = hostView.getHeight();
-        sheetView.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
-        sheetView.layout(0, 0, w, h);
-        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
-        Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Bitmap b = Bitmap.createBitmap(hostView.getWidth(), hostView.getHeight(), Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
         hostView.draw(c);
-        c.drawColor(0x52000000); // the modal scrim
-        sheetView.draw(c);
+        c.save();
+        c.translate(lp.x, lp.y);
+        popupRoot.draw(c);
+        c.restore();
         write(b, name);
-        d.dismiss();
+        window.dismiss();
         ShadowLooper.idleMainLooper();
     }
 

@@ -408,9 +408,9 @@
     <string name="downloading_rate" formatted="false">Downloading %s/%s conversion rate…</string>
     <string name="downloading_rates">Downloading conversion rates for %s…</string>
 
-    <string name="unsplit_adjust_amount">Set amount to the splits\' total</string>
-    <string name="unsplit_adjust_evenly">Spread evenly across splits</string>
-    <string name="unsplit_adjust_last">Add to the last split</string>
+    <string name="unsplit_adjust_amount">Set to splits\' total</string>
+    <string name="unsplit_adjust_evenly">Spread evenly</string>
+    <string name="unsplit_adjust_last">Add to last split</string>
 
 
     <string name="remember_last_category_for_payee">Last category</string>
