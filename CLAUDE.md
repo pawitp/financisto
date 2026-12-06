@@ -46,9 +46,9 @@ Financisto is an Android personal finance tracker written in Java using traditio
    - SQLite backend with schema versioning (current version 217)
 
 2. **Main UI Flow**
-   - `MainActivity` with 5 tabs: Accounts, Blotter, Budgets, Reports, Menu
-   - Uses deprecated `TabActivity` pattern
-   - List-based interfaces for entity management
+   - `MainActivity` with 5 tabs (Accounts, Blotter, Budgets, Reports, Menu), each a fragment under a `TabLayout`
+   - RecyclerView lists; item menus are Material bottom sheets (`view/ActionSheet`)
+   - ViewBinding for fixed layouts; the form node builder (`ActivityLayout`, `NodeInflater`) still uses `findViewById`
 
 3. **Component Communication**
    - Direct callbacks between components (no event bus)
@@ -65,8 +65,9 @@ Financisto is an Android personal finance tracker written in Java using traditio
 
 ### Configuration
 - `app/build.gradle` - Main Android build configuration
+- `gradle/libs.versions.toml` - Version catalog for plugins and dependencies
 - `app/src/main/AndroidManifest.xml` - App manifest with permissions and components
-- `app/proguard-rules.pro` - ProGuard configuration for release builds
+- `app/proguard-rules.pro` - R8 rules for the minified release build (the ORM needs entity class and field names)
 
 ### Core Classes
 - `FinancistoApp.java` - Main application class with DI setup
@@ -96,9 +97,11 @@ Key entities in `model/` package:
 - Database tests verify CRUD operations and calculations
 
 ### Key Dependencies
+- AndroidX AppCompat, Material 3 Components, RecyclerView, WorkManager
+- Dropbox SDK and OkHttp for cloud backup
 - Robolectric for Android unit testing
 
-### Legacy Considerations
-- Uses deprecated `TabActivity` pattern
-- Minimum Android API level 33, target API level 34
-- Uses AndroidX libraries
+### Platform
+- Gradle 9.9, Android Gradle Plugin 9.5, Java 17
+- Minimum API level 33, target API level 36, compile API level 37
+- Resource ids are not final, so code compares `R.id` values with `if`/`else` rather than `switch`
