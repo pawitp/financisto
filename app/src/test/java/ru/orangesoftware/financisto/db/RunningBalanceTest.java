@@ -177,12 +177,14 @@ public class RunningBalanceTest extends AbstractDbTest {
 
     @Test
     public void should_update_running_balance_for_two_accounts_when_updating_transfer_split() {
-        Transaction t1 = TransactionBuilder.withDb(db).account(a1).amount(1000).create();
-        Transaction t2 = TransactionBuilder.withDb(db).account(a2).amount(2000).create();
-        Transaction t3 = TransactionBuilder.withDb(db).account(a1).amount(-100)
+        // distinct times: at the same time, the re-inserted split would come after t5
+        DateTime day = DateTime.date(2024, 1, 1);
+        Transaction t1 = TransactionBuilder.withDb(db).account(a1).amount(1000).dateTime(day.at(10, 0, 0, 0)).create();
+        Transaction t2 = TransactionBuilder.withDb(db).account(a2).amount(2000).dateTime(day.at(11, 0, 0, 0)).create();
+        Transaction t3 = TransactionBuilder.withDb(db).account(a1).amount(-100).dateTime(day.at(12, 0, 0, 0))
                 .withTransferSplit(a2, -100, 50).create();
-        Transaction t4 = TransactionBuilder.withDb(db).account(a1).amount(-100).create();
-        Transaction t5 = TransactionBuilder.withDb(db).account(a2).amount(-100).create();
+        Transaction t4 = TransactionBuilder.withDb(db).account(a1).amount(-100).dateTime(day.at(13, 0, 0, 0)).create();
+        Transaction t5 = TransactionBuilder.withDb(db).account(a2).amount(-100).dateTime(day.at(14, 0, 0, 0)).create();
         db.rebuildRunningBalances();
         assertFinalBalanceForAccount(a1, 800);
         assertFinalBalanceForAccount(a2, 1950);
@@ -203,6 +205,48 @@ public class RunningBalanceTest extends AbstractDbTest {
         db.rebuildRunningBalances();
         assertFinalBalanceForAccount(a1, 700);
         assertFinalBalanceForAccount(a2, 2000);
+    }
+
+    @Test
+    public void should_update_running_balance_when_updating_transfer_split_with_transactions_at_the_same_time() {
+        // Ties are ordered by id, as in rebuildRunningBalances; the incremental update has to agree with it
+        DateTime dt = DateTime.date(2024, 1, 1).atNoon();
+        Transaction t1 = TransactionBuilder.withDb(db).account(a1).amount(1000).dateTime(dt).create();
+        Transaction t2 = TransactionBuilder.withDb(db).account(a2).amount(2000).dateTime(dt).create();
+        Transaction t3 = TransactionBuilder.withDb(db).account(a1).amount(-100).dateTime(dt)
+                .withTransferSplit(a2, -100, 50).create();
+        Transaction t4 = TransactionBuilder.withDb(db).account(a1).amount(-100).dateTime(dt).create();
+        Transaction t5 = TransactionBuilder.withDb(db).account(a2).amount(-100).dateTime(dt).create();
+        assertAccountBalanceForTransaction(t4, a1, 800);
+        assertAccountBalanceForTransaction(t5, a2, 1950);
+        List<Transaction> splits = db.getSplitsForTransaction(t3.id);
+        t3.fromAmount = -200;
+        splits.get(0).fromAmount = -200;
+        splits.get(0).toAmount = 100;
+        t3.splits = splits;
+        db.insertOrUpdate(t3);
+        // the update re-inserts the split, so its new id now comes after t5
+        assertAccountBalanceForTransaction(t1, a1, 1000);
+        assertAccountBalanceForTransaction(t2, a2, 2000);
+        assertAccountBalanceForTransaction(t3, a1, 800);
+        assertAccountBalanceForTransaction(t4, a1, 700);
+        assertAccountBalanceForTransaction(t5, a2, 1900);
+        assertFinalBalanceForAccount(a1, 700);
+        assertFinalBalanceForAccount(a2, 2000);
+        List<String> incremental = runningBalances();
+        db.rebuildRunningBalances();
+        assertEquals(runningBalances(), incremental);
+    }
+
+    private List<String> runningBalances() {
+        List<String> rows = new java.util.ArrayList<>();
+        try (android.database.Cursor c = db.db().rawQuery(
+                "select account_id, transaction_id, datetime, balance from running_balance order by account_id, transaction_id", null)) {
+            while (c.moveToNext()) {
+                rows.add(c.getLong(0) + "/" + c.getLong(1) + "/" + c.getLong(2) + "=" + c.getLong(3));
+            }
+        }
+        return rows;
     }
 
     @Test

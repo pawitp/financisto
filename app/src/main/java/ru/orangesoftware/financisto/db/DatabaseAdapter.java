@@ -524,8 +524,10 @@ public class DatabaseAdapter extends MyEntityManager {
     private static final String INSERT_RUNNING_BALANCE =
             "insert or replace into running_balance(account_id,transaction_id,datetime,balance) values (?,?,?,?)";
 
+    // Running balances are ordered by (datetime, transaction_id), as in rebuildRunningBalanceForAccount,
+    // so transactions at the same time are ordered by id
     private static final String UPDATE_RUNNING_BALANCE =
-            "update running_balance set balance = balance+(?) where account_id = ? and datetime > ?";
+            "update running_balance set balance = balance+(?) where account_id = ? and (datetime > ? or (datetime = ? and transaction_id > ?))";
 
     private static final String DELETE_RUNNING_BALANCE =
             "delete from running_balance where account_id = ? and transaction_id = ?";
@@ -534,10 +536,10 @@ public class DatabaseAdapter extends MyEntityManager {
         if (accountId <= 0) {
             return;
         }
-        long previousTransactionBalance = fetchAccountBalanceAtTheTime(accountId, datetime);
+        long previousTransactionBalance = fetchAccountBalanceBefore(accountId, datetime, transactionId);
         SQLiteDatabase db = db();
         db.execSQL(INSERT_RUNNING_BALANCE, new Object[]{accountId, transactionId, datetime, previousTransactionBalance + amount});
-        db.execSQL(UPDATE_RUNNING_BALANCE, new Object[]{deltaAmount, accountId, datetime});
+        db.execSQL(UPDATE_RUNNING_BALANCE, new Object[]{deltaAmount, accountId, datetime, datetime, transactionId});
         // last_transaction_date is derived from running_balance, keep it in sync on every change
         updateAccountLastTransactionDate(accountId);
     }
@@ -557,13 +559,13 @@ public class DatabaseAdapter extends MyEntityManager {
         }
         SQLiteDatabase db = db();
         db.execSQL(DELETE_RUNNING_BALANCE, new Object[]{accountId, transactionId});
-        db.execSQL(UPDATE_RUNNING_BALANCE, new Object[]{-amount, accountId, dateTime});
+        db.execSQL(UPDATE_RUNNING_BALANCE, new Object[]{-amount, accountId, dateTime, dateTime, transactionId});
         updateAccountLastTransactionDate(accountId);
     }
 
-    private long fetchAccountBalanceAtTheTime(long accountId, long datetime) {
-        return DatabaseUtils.rawFetchLongValue(this, "select balance from running_balance where account_id = ? and datetime <= ? order by datetime desc, transaction_id desc limit 1",
-                new String[]{String.valueOf(accountId), String.valueOf(datetime)});
+    private long fetchAccountBalanceBefore(long accountId, long datetime, long transactionId) {
+        return DatabaseUtils.rawFetchLongValue(this, "select balance from running_balance where account_id = ? and (datetime < ? or (datetime = ? and transaction_id < ?)) order by datetime desc, transaction_id desc limit 1",
+                new String[]{String.valueOf(accountId), String.valueOf(datetime), String.valueOf(datetime), String.valueOf(transactionId)});
     }
 
     // ===================================================================
