@@ -9,7 +9,7 @@
 package ru.orangesoftware.financisto.export.dropbox;
 
 import android.app.Activity;
-import android.app.ProgressDialog;
+import ru.orangesoftware.financisto.dialog.BusyDialog;
 import android.content.Context;
 import ru.orangesoftware.financisto.activity.MainActivity;
 import ru.orangesoftware.financisto.backup.DatabaseExport;
@@ -23,7 +23,7 @@ import ru.orangesoftware.financisto.export.ImportExportAsyncTask;
  */
 public class DropboxBackupTask extends ImportExportAsyncTask {
 
-    public DropboxBackupTask(Activity mainActivity, ProgressDialog dialog) {
+    public DropboxBackupTask(Activity mainActivity, BusyDialog dialog) {
         super(mainActivity, dialog);
     }
 

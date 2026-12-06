@@ -8,8 +8,9 @@
 
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.utils.BackgroundTask;
+
 import android.app.Activity;
-import android.os.AsyncTask;
 import android.view.View;
 import android.widget.TextView;
 
@@ -21,7 +22,7 @@ import ru.orangesoftware.financisto.utils.IntegrityCheck;
  * User: denis.solonenko
  * Date: 8/21/12 10:28 PM
  */
-public class IntegrityCheckTask extends AsyncTask<IntegrityCheck, Void, IntegrityCheck.Result> {
+public class IntegrityCheckTask extends BackgroundTask<IntegrityCheck, Void, IntegrityCheck.Result> {
 
     private final Activity activity;
 

@@ -8,10 +8,11 @@
 
 package ru.orangesoftware.financisto.widget;
 
+import ru.orangesoftware.financisto.utils.BackgroundTask;
+
 import android.app.Activity;
-import android.app.ProgressDialog;
+import ru.orangesoftware.financisto.dialog.BusyDialog;
 import android.content.Context;
-import android.os.AsyncTask;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
@@ -128,9 +129,9 @@ public class RateNode {
         rateInfo.setText(sb.toString());
     }
 
-    private class RateDownloadTask extends AsyncTask<Void, Void, ExchangeRate> {
+    private class RateDownloadTask extends BackgroundTask<Void, Void, ExchangeRate> {
 
-        private ProgressDialog progressDialog;
+        private BusyDialog progressDialog;
 
         @Override
         protected ExchangeRate doInBackground(Void... args) {
@@ -151,7 +152,7 @@ public class RateNode {
         private void showProgressDialog() {
             Context context = owner.getActivity();
             String message = context.getString(R.string.downloading_rate, owner.getCurrencyFrom(), owner.getCurrencyTo());
-            progressDialog = ProgressDialog.show(context, null, message, true, true, dialogInterface -> cancel(true));
+            progressDialog = BusyDialog.show(context, null, message, true, dialogInterface -> cancel(true));
         }
 
         @Override

@@ -8,12 +8,13 @@
 
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.utils.BackgroundTask;
+
 import android.app.AlertDialog;
-import android.app.ProgressDialog;
+import ru.orangesoftware.financisto.dialog.BusyDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -226,10 +227,10 @@ public class ExchangeRatesListActivity extends AbstractListActivity {
         new RatesDownloadTask(this).execute();
     }
 
-    private class RatesDownloadTask extends AsyncTask<Void, Void, List<ExchangeRate>> {
+    private class RatesDownloadTask extends BackgroundTask<Void, Void, List<ExchangeRate>> {
 
         private final Context context;
-        private ProgressDialog progressDialog;
+        private BusyDialog progressDialog;
 
         private RatesDownloadTask(Context context) {
             this.context = context;
@@ -253,7 +254,7 @@ public class ExchangeRatesListActivity extends AbstractListActivity {
 
         private void showProgressDialog() {
             String message = context.getString(R.string.downloading_rates, asString(currencies));
-            progressDialog = ProgressDialog.show(context, null, message, true, true, dialogInterface -> cancel(true));
+            progressDialog = BusyDialog.show(context, null, message, true, dialogInterface -> cancel(true));
         }
 
         private String asString(List<Currency> currencies) {

@@ -9,7 +9,7 @@
 package ru.orangesoftware.financisto.export;
 
 import android.app.Activity;
-import android.app.ProgressDialog;
+import ru.orangesoftware.financisto.dialog.BusyDialog;
 import android.app.TabActivity;
 import android.content.Context;
 import android.widget.TabHost;
@@ -26,7 +26,7 @@ import ru.orangesoftware.financisto.db.DatabaseAdapter;
  */
 public class BackupImportTask extends ImportExportAsyncTask {
 
-    public BackupImportTask(final Activity activity, ProgressDialog dialog) {
+    public BackupImportTask(final Activity activity, BusyDialog dialog) {
         super(activity, dialog);
     }
 

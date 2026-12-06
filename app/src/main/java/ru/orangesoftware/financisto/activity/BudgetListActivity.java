@@ -10,13 +10,14 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.utils.BackgroundTask;
+
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.DialogInterface.OnClickListener;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -218,7 +219,7 @@ public class BudgetListActivity extends AbstractListActivity {
         startActivityForResult(intent, VIEW_BUDGET_REQUEST);
     }
 
-    public class BudgetTotalsCalculationTask extends AsyncTask<Void, Total, Total> {
+    public class BudgetTotalsCalculationTask extends BackgroundTask<Void, Total, Total> {
 
         private volatile boolean isRunning = true;
 

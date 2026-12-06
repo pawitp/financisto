@@ -1,10 +1,11 @@
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.utils.BackgroundTask;
+
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.ProgressDialog;
+import ru.orangesoftware.financisto.dialog.BusyDialog;
 import android.content.Intent;
-import android.os.AsyncTask;
 import android.widget.ListAdapter;
 import androidx.documentfile.provider.DocumentFile;
 
@@ -54,7 +55,7 @@ public enum MenuListItem implements SummaryEntityEnum {
                 showSelectFolderMessage(activity);
                 return;
             }
-            ProgressDialog d = ProgressDialog.show(activity, null, activity.getString(R.string.backup_database_inprogress), true);
+            BusyDialog d = BusyDialog.show(activity, null, activity.getString(R.string.backup_database_inprogress));
             new BackupExportTask(activity, d, true).execute();
         }
     },
@@ -71,7 +72,7 @@ public enum MenuListItem implements SummaryEntityEnum {
                     .setTitle(R.string.restore_database)
                     .setPositiveButton(R.string.restore, (dialog, which) -> {
                         if (selectedBackupFile[0] != null) {
-                            ProgressDialog d = ProgressDialog.show(activity, null, activity.getString(R.string.restore_database_inprogress), true);
+                            BusyDialog d = BusyDialog.show(activity, null, activity.getString(R.string.restore_database_inprogress));
                             new BackupImportTask(activity, d).execute(selectedBackupFile);
                         }
                     })
@@ -110,7 +111,7 @@ public enum MenuListItem implements SummaryEntityEnum {
                 showSelectFolderMessage(activity);
                 return;
             }
-            ProgressDialog d = ProgressDialog.show(activity, null, activity.getString(R.string.backup_database_inprogress), true);
+            BusyDialog d = BusyDialog.show(activity, null, activity.getString(R.string.backup_database_inprogress));
             final BackupExportTask t = new BackupExportTask(activity, d, false);
             t.setShowResultMessage(false);
             t.setListener(result -> {
@@ -237,14 +238,14 @@ public enum MenuListItem implements SummaryEntityEnum {
     }
 
     public static void doCsvExport(Activity activity, CsvExportOptions options) {
-        ProgressDialog progressDialog = ProgressDialog.show(activity, null, activity.getString(R.string.csv_export_inprogress), true);
+        BusyDialog progressDialog = BusyDialog.show(activity, null, activity.getString(R.string.csv_export_inprogress));
         new CsvExportTask(activity, progressDialog, options).execute();
     }
 
-    private static class IntegrityFixTask extends AsyncTask<Void, Void, Void> {
+    private static class IntegrityFixTask extends BackgroundTask<Void, Void, Void> {
 
         private final Activity context;
-        private ProgressDialog progressDialog;
+        private BusyDialog progressDialog;
 
         IntegrityFixTask(Activity context) {
             this.context = context;
@@ -252,8 +253,7 @@ public enum MenuListItem implements SummaryEntityEnum {
 
         @Override
         protected void onPreExecute() {
-            progressDialog = ProgressDialog.show(context, null, context.getString(R.string.integrity_fix_in_progress), true);
-            progressDialog.show();
+            progressDialog = BusyDialog.show(context, null, context.getString(R.string.integrity_fix_in_progress));
         }
 
         @Override

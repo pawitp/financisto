@@ -8,8 +8,9 @@
 
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.utils.BackgroundTask;
+
 import android.graphics.drawable.Drawable;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
@@ -80,7 +81,7 @@ public abstract class AbstractTotalsDetailsActivity extends AbstractActivity {
     protected void onClick(View v, int id) {
     }
     
-    private class CalculateAccountsTotalsTask extends AsyncTask<Void, Void, TotalsInfo> {
+    private class CalculateAccountsTotalsTask extends BackgroundTask<Void, Void, TotalsInfo> {
 
         @Override
         protected TotalsInfo doInBackground(Void... voids) {

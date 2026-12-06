@@ -7,8 +7,9 @@
  */
 package ru.orangesoftware.financisto.blotter;
 
+import ru.orangesoftware.financisto.utils.BackgroundTask;
+
 import android.content.Context;
-import android.os.AsyncTask;
 import android.util.Log;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -17,7 +18,7 @@ import ru.orangesoftware.financisto.model.Currency;
 import ru.orangesoftware.financisto.model.Total;
 import ru.orangesoftware.financisto.utils.Utils;
 
-public abstract class TotalCalculationTask extends AsyncTask<Object, Total, Total> {
+public abstract class TotalCalculationTask extends BackgroundTask<Object, Total, Total> {
 	
 	private volatile boolean isRunning = true;
 	

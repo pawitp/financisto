@@ -10,11 +10,12 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.export;
 
+import ru.orangesoftware.financisto.utils.BackgroundTask;
+
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.ProgressDialog;
+import ru.orangesoftware.financisto.dialog.BusyDialog;
 import android.content.Context;
-import android.os.AsyncTask;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -26,15 +27,15 @@ import ru.orangesoftware.financisto.utils.MyPreferences;
 
 import static ru.orangesoftware.financisto.export.Export.uploadBackupFileToDropbox;
 
-public abstract class ImportExportAsyncTask extends AsyncTask<String, String, Object> {
+public abstract class ImportExportAsyncTask extends BackgroundTask<String, String, Object> {
 
     protected final Activity context;
-    protected final ProgressDialog dialog;
+    protected final BusyDialog dialog;
     private boolean showResultMessage = true;
 
     private ImportExportAsyncTaskListener listener;
 
-    public ImportExportAsyncTask(Activity context, ProgressDialog dialog) {
+    public ImportExportAsyncTask(Activity context, BusyDialog dialog) {
         this.dialog = dialog;
         this.context = context;
     }

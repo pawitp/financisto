@@ -8,12 +8,12 @@
 
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.utils.BackgroundTask;
+
 import android.app.AlertDialog;
-import android.app.Dialog;
-import android.app.ProgressDialog;
+import ru.orangesoftware.financisto.dialog.BusyDialog;
 import android.content.Context;
 import android.content.Intent;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -146,12 +146,12 @@ public class PurgeAccountActivity extends AbstractActivity {
         return df.format(date.getTime());
     }
 
-    private class PurgeAccountTask extends AsyncTask<Void, Void, Exception> {
+    private class PurgeAccountTask extends BackgroundTask<Void, Void, Exception> {
 
         private final Context context;
         private final boolean databaseBackupChecked;
 
-        private Dialog d;
+        private BusyDialog d;
 
         private PurgeAccountTask() {
             this.context = PurgeAccountActivity.this;
@@ -161,7 +161,7 @@ public class PurgeAccountActivity extends AbstractActivity {
         @Override
         protected void onPreExecute() {
             super.onPreExecute();
-            d = ProgressDialog.show(context, null, getString(R.string.purge_account_in_progress), true);
+            d = BusyDialog.show(context, null, getString(R.string.purge_account_in_progress));
         }
 
         @Override

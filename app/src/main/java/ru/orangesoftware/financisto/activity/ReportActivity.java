@@ -10,12 +10,13 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.utils.BackgroundTask;
+
 import android.app.ListActivity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.text.format.DateUtils;
 import android.view.View;
@@ -268,7 +269,7 @@ public class ReportActivity extends ListActivity implements RefreshSupportedActi
         }
     }
 
-    private class ReportAsyncTask extends AsyncTask<Void, Void, ReportData> {
+    private class ReportAsyncTask extends BackgroundTask<Void, Void, ReportData> {
 
         private final Report report;
         private final IncomeExpense incomeExpense;
@@ -302,7 +303,7 @@ public class ReportActivity extends ListActivity implements RefreshSupportedActi
 
     }
 
-    private class PieChartGeneratorTask extends AsyncTask<Void, Void, Intent> {
+    private class PieChartGeneratorTask extends BackgroundTask<Void, Void, Intent> {
 
         @Override
         protected void onPreExecute() {

@@ -13,7 +13,7 @@ package ru.orangesoftware.financisto.activity;
 
 import android.app.AlertDialog;
 import android.app.ListActivity;
-import android.app.ProgressDialog;
+import ru.orangesoftware.financisto.dialog.BusyDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -104,7 +104,7 @@ public class MenuListActivity extends ListActivity {
                     .setTitle(R.string.restore_database_online_dropbox)
                     .setPositiveButton(R.string.restore, (dialog, which) -> {
                         if (selectedDropboxFile[0] != null) {
-                            ProgressDialog d = ProgressDialog.show(MenuListActivity.this, null, getString(R.string.restore_database_inprogress_dropbox), true);
+                            BusyDialog d = BusyDialog.show(MenuListActivity.this, null, getString(R.string.restore_database_inprogress_dropbox));
                             new DropboxRestoreTask(MenuListActivity.this, d, selectedDropboxFile[0]).execute();
                         }
                     })
@@ -119,13 +119,13 @@ public class MenuListActivity extends ListActivity {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void doDropboxBackup(StartDropboxBackup e) {
-        ProgressDialog d = ProgressDialog.show(this, null, this.getString(R.string.backup_database_dropbox_inprogress), true);
+        BusyDialog d = BusyDialog.show(this, null, this.getString(R.string.backup_database_dropbox_inprogress));
         new DropboxBackupTask(this, d).execute();
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void doDropboxRestore(StartDropboxRestore e) {
-        ProgressDialog d = ProgressDialog.show(this, null, this.getString(R.string.dropbox_loading_files), true);
+        BusyDialog d = BusyDialog.show(this, null, this.getString(R.string.dropbox_loading_files));
         new DropboxListFilesTask(this, d).execute();
     }
 
