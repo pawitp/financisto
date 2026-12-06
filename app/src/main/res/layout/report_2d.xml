@@ -4,12 +4,12 @@
       Abdsandryk - initial API and implementation
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="fill_parent"
-    android:layout_height="fill_parent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
     android:orientation="vertical">
 
     <LinearLayout
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="#000"
         android:paddingTop="2dp">
@@ -22,7 +22,7 @@
         <TextView
             android:id="@+id/report_filter_name"
             android:layout_width="0dp"
-            android:layout_height="fill_parent"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
             android:text="@string/no_filter"
@@ -43,7 +43,7 @@
 
     <TextView
         android:id="@+id/report_period"
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="#222"
         android:clickable="true"
@@ -55,7 +55,7 @@
 
     <ru.orangesoftware.financisto.view.Report2DChartView
         android:id="@+id/report_2d_chart"
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:background="#111111"
@@ -63,14 +63,14 @@
 
     <TextView
         android:id="@+id/report_empty"
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:gravity="center"
         android:text="@string/no_data_to_report" />
 
     <TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="#222">
 

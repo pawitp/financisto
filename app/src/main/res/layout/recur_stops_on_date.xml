@@ -10,11 +10,11 @@
       Denis Solonenko - initial API and implementation
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-	android:layout_height="wrap_content" android:layout_width="fill_parent">
+	android:layout_height="wrap_content" android:layout_width="match_parent">
 	<TextView android:layout_width="wrap_content"
 		android:layout_height="wrap_content" android:paddingRight="2dp" android:text="@string/recur_repeat_stops_on"></TextView>
 	
 	
 	
-<Button android:layout_height="wrap_content" android:layout_width="fill_parent" android:id="@+id/bStopsOnDate"></Button>
+<Button android:layout_height="wrap_content" android:layout_width="match_parent" android:id="@+id/bStopsOnDate"></Button>
 </LinearLayout>

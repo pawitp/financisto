@@ -9,7 +9,7 @@
       Denis Solonenko - initial API and implementation
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="fill_parent"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?android:attr/listChoiceBackgroundIndicator"
     android:clickable="false"
@@ -21,14 +21,14 @@
     <TextView
         android:id="@+id/label"
         style="@style/ContactListSeparatorTextViewStyle"
-        android:layout_width="fill_parent"
-        android:layout_height="fill_parent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:duplicateParentState="true"
         android:text="Title"/>
 
     <LinearLayout
         android:id="@+id/layout"
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:clickable="false"
         android:duplicateParentState="true"

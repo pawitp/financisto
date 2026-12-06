@@ -143,7 +143,7 @@ public class AccountActivity extends AbstractActivity {
         setVisibility(paymentDayNode, View.GONE);
 
         currencyCursor = db.getAllCurrencies("name");
-        startManagingCursor(currencyCursor);
+        manageCursor(currencyCursor);
         currencyAdapter = TransactionUtils.createCurrencyAdapter(this, currencyCursor);
 
         x.addEditNode(layout, R.string.title, accountTitle);
@@ -290,7 +290,7 @@ public class AccountActivity extends AbstractActivity {
                 Intent intent = new Intent(AccountActivity.this, CurrencyActivity.class);
                 startForResult(intent, NEW_CURRENCY_REQUEST);
             } else {
-                currencyCursor.requery();
+                currencyCursor = replaceCursor(currencyAdapter, db.getAllCurrencies("name"));
                 selectCurrency(currencyId);
             }
         }).show();
@@ -408,7 +408,7 @@ public class AccountActivity extends AbstractActivity {
         if (resultCode == RESULT_OK) {
             switch (requestCode) {
                 case NEW_CURRENCY_REQUEST:
-                    currencyCursor.requery();
+                    currencyCursor = replaceCursor(currencyAdapter, db.getAllCurrencies("name"));
                     long currencyId = data.getLongExtra(CurrencyActivity.CURRENCY_ID_EXTRA, -1);
                     if (currencyId != -1) {
                         selectCurrency(currencyId);

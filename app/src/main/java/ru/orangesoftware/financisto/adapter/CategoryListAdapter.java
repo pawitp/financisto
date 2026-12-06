@@ -28,7 +28,7 @@ public class CategoryListAdapter extends ResourceCursorAdapter {
 	private Map<Long, String> attributes;
 	
 	public CategoryListAdapter(DatabaseAdapter db, Context context, int layout, Cursor c) {
-		super(context, layout, c);
+		super(context, layout, c, 0);
 		this.db = db;
 	}		
 

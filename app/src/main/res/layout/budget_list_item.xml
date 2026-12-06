@@ -25,7 +25,7 @@
 
     <LinearLayout
         android:id="@+id/layout"
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignLeft="@id/top"
         android:layout_below="@id/top">
@@ -44,7 +44,7 @@
         <TextView
             android:id="@+id/right_center"
             android:layout_width="wrap_content"
-            android:layout_height="fill_parent"
+            android:layout_height="match_parent"
             android:gravity="bottom"
             android:paddingLeft="5dp"
             android:singleLine="true"
@@ -54,7 +54,7 @@
 
     <LinearLayout
         android:id="@+id/layout1"
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignLeft="@id/layout"
         android:layout_below="@id/layout"
@@ -101,7 +101,7 @@
     <ProgressBar
         android:id="@+id/progress"
         style="@style/ProgressBarBudget"
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="12dp"
         android:layout_alignLeft="@id/layout1"
         android:layout_alignParentRight="true"

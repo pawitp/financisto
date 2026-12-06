@@ -6,17 +6,17 @@
   ~ http://www.gnu.org/licenses/old-licenses/gpl-2.0.html
   -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-	android:layout_height="fill_parent" android:layout_width="fill_parent"
+	android:layout_height="match_parent" android:layout_width="match_parent"
 	android:orientation="vertical">
-	<ListView android:id="@android:id/list" android:layout_width="fill_parent"
+	<ListView android:id="@android:id/list" android:layout_width="match_parent"
 		android:layout_weight="1" android:layout_height="wrap_content"
         android:choiceMode="singleChoice">
 	</ListView>
-	<TextView android:id="@id/android:empty" android:layout_width="fill_parent"
+	<TextView android:id="@id/android:empty" android:layout_width="match_parent"
 		android:layout_height="wrap_content" android:layout_weight="1"
 		android:gravity="center" android:text="@string/no_categories" />
 	<LinearLayout android:layout_height="wrap_content"
-		android:layout_width="fill_parent" android:background="#FFF"
+		android:layout_width="match_parent" android:background="#FFF"
 		android:paddingTop="2dp">
         <Button android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

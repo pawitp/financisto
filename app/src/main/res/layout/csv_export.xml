@@ -9,20 +9,20 @@
       Denis Solonenko - initial API and implementation
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_width="fill_parent" android:layout_height="fill_parent"
+              android:layout_width="match_parent" android:layout_height="match_parent"
               android:orientation="vertical" android:padding="3dp">
-    <ScrollView android:layout_width="fill_parent" android:layout_height="0dp" android:layout_weight="1">
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <LinearLayout
-                android:layout_width="fill_parent" android:layout_height="0dp"
+                android:layout_width="match_parent" android:layout_height="0dp"
                 android:orientation="vertical">
             <TextView android:layout_height="wrap_content"
-                      android:layout_width="fill_parent" android:layout_marginLeft="3dp"
+                      android:layout_width="match_parent" android:layout_marginLeft="3dp"
                       android:text="@string/period"/>
             <Button android:layout_height="wrap_content" android:id="@+id/bPeriod"
-                    android:layout_width="fill_parent"/>
+                    android:layout_width="match_parent"/>
             <include layout="@layout/list_divider"/>
             <TableLayout android:layout_height="wrap_content"
-                         android:layout_width="fill_parent"
+                         android:layout_width="match_parent"
                          android:stretchColumns="*">
                 <TableRow>
                     <TextView android:layout_marginLeft="3dp"

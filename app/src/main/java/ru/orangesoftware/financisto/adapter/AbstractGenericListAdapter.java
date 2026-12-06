@@ -21,7 +21,7 @@ import android.widget.ResourceCursorAdapter;
 public abstract class AbstractGenericListAdapter extends ResourceCursorAdapter {
 
 	public AbstractGenericListAdapter(DatabaseAdapter db, Context context, Cursor c) {
-		super(context, R.layout.generic_list_item, c);
+		super(context, R.layout.generic_list_item, c, 0);
 	}
 
 	@Override

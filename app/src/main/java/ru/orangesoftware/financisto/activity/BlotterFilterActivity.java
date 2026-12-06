@@ -210,7 +210,7 @@ public class BlotterFilterActivity extends FilterAbstractActivity {
 					return;
 				}
 				Cursor cursor = db.getAllAccounts();
-				startManagingCursor(cursor);
+				manageCursor(cursor);
 				ListAdapter adapter = TransactionUtils.createAccountAdapter(this, cursor);
 				Criteria c = filter.get(FROM_ACCOUNT_ID);
 				long selectedId = c != null ? c.getLongValue1() : -1;
@@ -224,7 +224,7 @@ public class BlotterFilterActivity extends FilterAbstractActivity {
 				break;
 			case R.id.currency: {
 				Cursor cursor = db.getAllCurrencies("name");
-				startManagingCursor(cursor);
+				manageCursor(cursor);
 				ListAdapter adapter = TransactionUtils.createCurrencyAdapter(this, cursor);
 				Criteria c = filter.get(BlotterFilter.FROM_ACCOUNT_CURRENCY_ID);
 				long selectedId = c != null ? c.getLongValue1() : -1;

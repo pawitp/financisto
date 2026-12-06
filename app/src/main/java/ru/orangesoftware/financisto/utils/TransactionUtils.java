@@ -25,17 +25,17 @@ public class TransactionUtils {
 
 	public static ListAdapter createAccountAdapter(Context context, Cursor accountCursor) {
 		return new SimpleCursorAdapter(context, android.R.layout.simple_spinner_dropdown_item, accountCursor, 
-				new String[]{"e_"+AccountColumns.TITLE}, new int[]{android.R.id.text1});		
+				new String[]{"e_"+AccountColumns.TITLE}, new int[]{android.R.id.text1}, 0);		
 	}
 
     public static ListAdapter createAccountMultiChoiceAdapter(Context context, Cursor accountCursor) {
         return new SimpleCursorAdapter(context, android.R.layout.simple_list_item_multiple_choice, accountCursor,
-                new String[]{"e_"+AccountColumns.TITLE}, new int[]{android.R.id.text1});
+                new String[]{"e_"+AccountColumns.TITLE}, new int[]{android.R.id.text1}, 0);
     }
 
 	public static SimpleCursorAdapter createCurrencyAdapter(Context context, Cursor currencyCursor) {
 		return new SimpleCursorAdapter(context, android.R.layout.simple_spinner_dropdown_item, currencyCursor, 
-				new String[]{"e_name"}, new int[]{android.R.id.text1});		
+				new String[]{"e_name"}, new int[]{android.R.id.text1}, 0);		
 	}
 
 	public static ListAdapter createCategoryAdapter(DatabaseAdapter db, Context context, Cursor categoryCursor) {
@@ -101,7 +101,7 @@ public class TransactionUtils {
         }
         
         FilterSimpleCursorAdapter(Context context, final T db, Class<E> entityClass, String filterColumn) {
-            super(context, android.R.layout.simple_dropdown_item_1line, null, new String[]{filterColumn}, new int[]{android.R.id.text1});
+            super(context, android.R.layout.simple_dropdown_item_1line, null, new String[]{filterColumn}, new int[]{android.R.id.text1}, 0);
             this.db = db;
             this.filterColumn = filterColumn;
             this.entityClass = entityClass;

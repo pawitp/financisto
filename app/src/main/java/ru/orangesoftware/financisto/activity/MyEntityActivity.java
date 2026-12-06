@@ -27,7 +27,7 @@ public abstract class MyEntityActivity<T extends MyEntity> extends BaseActivity 
     protected MyEntityActivity(Class<T> clazz) {
         try {
             this.clazz = clazz;
-            this.entity = clazz.newInstance();
+            this.entity = clazz.getDeclaredConstructor().newInstance();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

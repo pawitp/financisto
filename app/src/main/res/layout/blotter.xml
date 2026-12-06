@@ -9,13 +9,13 @@
       Denis Solonenko - initial API and implementation
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="fill_parent"
-    android:layout_height="fill_parent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
     android:orientation="vertical">
 
     <ListView
         android:id="@android:id/list"
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:cacheColorHint="@android:color/transparent"
@@ -23,7 +23,7 @@
 
     <TextView
         android:id="@id/android:empty"
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:gravity="center"
@@ -31,7 +31,7 @@
 
     <FrameLayout
         android:id="@+id/search_text_frame"
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="5dp"
         android:padding="5dp"
@@ -39,7 +39,7 @@
 
         <EditText
             android:id="@+id/search_text"
-            android:layout_width="fill_parent"
+            android:layout_width="match_parent"
             android:layout_height="50dp"
             android:maxLines="1"
             android:inputType="text" />
@@ -56,7 +56,7 @@
 
     <TextView
         android:id="@+id/integrity_error"
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="#FF0000"
         android:gravity="center"

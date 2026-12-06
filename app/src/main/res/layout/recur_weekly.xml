@@ -10,9 +10,9 @@
       Denis Solonenko - initial API and implementation
 -->
 <TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
-	android:layout_height="wrap_content" android:layout_width="fill_parent">
+	android:layout_height="wrap_content" android:layout_width="match_parent">
 	<TableRow android:layout_height="wrap_content"
-		android:layout_width="fill_parent">
+		android:layout_width="match_parent">
 		<CheckBox android:layout_width="wrap_content"
 			android:layout_height="wrap_content" android:text="@string/day_mon"
 			android:id="@+id/dayMon" android:tag="MON" android:layout_weight="1"></CheckBox>
@@ -26,7 +26,7 @@
 			android:layout_weight="1"></CheckBox>
 	</TableRow>
 	<TableRow android:layout_height="wrap_content"
-		android:layout_width="fill_parent">
+		android:layout_width="match_parent">
 		<CheckBox android:layout_width="wrap_content"
 			android:layout_height="wrap_content" android:layout_weight="1"
 			android:id="@+id/dayThr" android:tag="THR" android:text="@string/day_thr"></CheckBox>
@@ -38,7 +38,7 @@
 			android:id="@+id/daySat" android:tag="SAT" android:text="@string/day_sat"></CheckBox>
 	</TableRow>
 	<TableRow android:layout_height="wrap_content"
-		android:layout_width="fill_parent">
+		android:layout_width="match_parent">
 		<CheckBox android:layout_width="wrap_content"
 			android:layout_height="wrap_content" android:layout_weight="1"
 			android:tag="SUN" android:text="@string/day_sun" android:id="@+id/daySun"></CheckBox>

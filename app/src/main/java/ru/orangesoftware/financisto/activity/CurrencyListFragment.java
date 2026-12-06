@@ -103,14 +103,14 @@ public class CurrencyListFragment extends AbstractListFragment {
     protected void onResult(int requestCode, int resultCode, Intent data) {
         super.onResult(requestCode, resultCode, data);
         if (resultCode == RESULT_OK) {
-            cursor.requery();
+            recreateCursor();
         }
     }
 
     @Override
     protected void deleteItem(View v, int position, long id) {
         if (db.deleteCurrency(id) == 1) {
-            cursor.requery();
+            recreateCursor();
         } else {
             new AlertDialog.Builder(requireContext())
                     .setTitle(R.string.delete)

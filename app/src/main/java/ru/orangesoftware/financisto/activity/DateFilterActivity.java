@@ -68,9 +68,9 @@ public class DateFilterActivity extends BaseActivity {
         createPeriodsSpinner();
 
 		buttonPeriodFrom = findViewById(R.id.bPeriodFrom);
-		buttonPeriodFrom.setOnClickListener(v -> showDialog(1));
+		buttonPeriodFrom.setOnClickListener(v -> showPeriodDialog(1));
 		buttonPeriodTo = findViewById(R.id.bPeriodTo);
-		buttonPeriodTo.setOnClickListener(v -> showDialog(2));
+		buttonPeriodTo.setOnClickListener(v -> showPeriodDialog(2));
 		
 		Button bOk = findViewById(R.id.bOK);
 		bOk.setOnClickListener(v -> {
@@ -158,8 +158,7 @@ public class DateFilterActivity extends BaseActivity {
         return 0;
     }
 
-    @Override
-	protected Dialog onCreateDialog(final int id) {
+	private void showPeriodDialog(final int id) {
 		final Dialog d = new Dialog(this);
 		d.setCancelable(true);
 		d.setTitle(id == 1 ? R.string.period_from : R.string.period_to);
@@ -171,12 +170,8 @@ public class DateFilterActivity extends BaseActivity {
         });
 		Button bCancel = d.findViewById(R.id.bCancel);
 		bCancel.setOnClickListener(v -> d.cancel());
-		return d;
-	}
-	
-	@Override
-	protected void onPrepareDialog(int id, Dialog dialog) {
-		prepareDialog(dialog, id == 1 ? cFrom : cTo);
+		prepareDialog(d, id == 1 ? cFrom : cTo);
+		d.show();
 	}
 
 	private void prepareDialog(Dialog dialog, Calendar c) {

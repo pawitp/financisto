@@ -9,7 +9,7 @@
       Denis Solonenko - initial API and implementation
 -->
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="fill_parent"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:paddingBottom="2dp"
     android:paddingLeft="12dp"
@@ -54,7 +54,7 @@
 
     <LinearLayout
         android:id="@+id/layout"
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignLeft="@id/top"
         android:layout_below="@id/top">
@@ -73,7 +73,7 @@
             android:id="@+id/right_center"
             style="@style/TextAppearance.TransactionAmount"
             android:layout_width="wrap_content"
-            android:layout_height="fill_parent"
+            android:layout_height="match_parent"
             android:gravity="bottom"
             android:paddingLeft="5dp"
             android:maxLines="1"
@@ -82,7 +82,7 @@
 
     <LinearLayout
         android:id="@+id/layout1"
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignLeft="@id/layout"
         android:layout_below="@id/layout">
@@ -109,7 +109,7 @@
     <ProgressBar
         android:id="@+id/progress"
         style="@style/ProgressBarBudget"
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="12dp"
         android:layout_alignLeft="@id/layout1"
         android:layout_alignParentRight="true"

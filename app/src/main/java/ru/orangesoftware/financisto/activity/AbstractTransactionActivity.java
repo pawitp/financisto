@@ -137,7 +137,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         } else {
             accountCursor = db.getAccountsForTransaction(transaction);
         }
-        startManagingCursor(accountCursor);
+        manageCursor(accountCursor);
         accountAdapter = TransactionUtils.createAccountAdapter(this, accountCursor);
 
         dateTime = Calendar.getInstance();

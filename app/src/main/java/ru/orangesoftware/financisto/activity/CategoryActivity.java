@@ -75,9 +75,9 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
         }
 
         attributeCursor = db.getAllAttributes();
-        startManagingCursor(attributeCursor);
+        manageCursor(attributeCursor);
         attributeAdapter = new SimpleCursorAdapter(this, android.R.layout.simple_spinner_dropdown_item,
-                attributeCursor, new String[]{AttributeColumns.TITLE}, new int[]{android.R.id.text1});
+                attributeCursor, new String[]{AttributeColumns.TITLE}, new int[]{android.R.id.text1}, 0);
 
         parentCatSelector = initParentCategorySelector();
 
@@ -284,7 +284,7 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
                     long attributeId = data.getLongExtra(AttributeColumns.ID, -1);
                     if (attributeId != -1) {
                         Attribute a = db.getAttribute(attributeId);
-                        attributeCursor.requery();
+                        attributeCursor = replaceCursor(attributeAdapter, db.getAllAttributes());
                         updateAttribute(attributesLayout, a);
                         updateAttribute(parentAttributesLayout, a);
                     }

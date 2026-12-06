@@ -42,6 +42,7 @@ public class CategorySelector<A extends AbstractActivity> {
     private SimpleCursorAdapter autoCompleteAdapter;
     private Cursor categoryCursor;
     private ListAdapter categoryAdapter;
+    private boolean fetchAll;
     private LinearLayout attributesLayout;
 
     private long selectedCategoryId = NO_CATEGORY_ID;
@@ -127,17 +128,19 @@ public class CategorySelector<A extends AbstractActivity> {
 
     public void fetchCategories(boolean fetchAll) {
         if (!multiSelect) {
-            if (fetchAll) {
-                categoryCursor = db.getAllCategories();
-            } else {
-                if (excludingSubTreeId > 0) {
-                    categoryCursor = db.getCategoriesWithoutSubtree(excludingSubTreeId, true);
-                } else {
-                    categoryCursor = db.getCategories(true);
-                }
-            }
-            activity.startManagingCursor(categoryCursor);
+            this.fetchAll = fetchAll;
+            categoryCursor = activity.manageCursor(queryCategories());
             categoryAdapter = TransactionUtils.createCategoryAdapter(db, activity, categoryCursor);
+        }
+    }
+
+    private Cursor queryCategories() {
+        if (fetchAll) {
+            return db.getAllCategories();
+        } else if (excludingSubTreeId > 0) {
+            return db.getCategoriesWithoutSubtree(excludingSubTreeId, true);
+        } else {
+            return db.getCategories(true);
         }
     }
 
@@ -380,7 +383,9 @@ public class CategorySelector<A extends AbstractActivity> {
         if (resultCode == Activity.RESULT_OK) {
             switch (requestCode) {
                 case R.id.category_add: {
-                    categoryCursor.requery();
+                    if (categoryAdapter != null) {
+                        categoryCursor = activity.replaceCursor(categoryAdapter, queryCategories());
+                    }
                     long categoryId = data.getLongExtra(DatabaseHelper.CategoryColumns._id.name(), -1);
                     if (categoryId != -1) {
                         selectCategory(categoryId);

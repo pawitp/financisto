@@ -10,7 +10,7 @@
       Denis Solonenko - initial API and implementation
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-	android:id="@+id/top_layout" android:layout_width="fill_parent"
+	android:id="@+id/top_layout" android:layout_width="match_parent"
 	android:layout_height="wrap_content" android:paddingRight="?android:attr/scrollbarSize"
 	android:background="?android:attr/listChoiceBackgroundIndicator"
 	android:orientation="horizontal" android:gravity="center_vertical"
@@ -31,6 +31,6 @@
 			android:maxLines="2" android:duplicateParentState="true" />
 	</RelativeLayout>
 	<CheckBox android:id="@+id/checkbox" android:layout_width="wrap_content"
-		android:layout_height="fill_parent" android:focusable="false"
+		android:layout_height="match_parent" android:focusable="false"
 		android:clickable="false" />
 </LinearLayout>

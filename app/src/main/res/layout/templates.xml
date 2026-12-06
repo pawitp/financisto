@@ -8,19 +8,19 @@
 		Contributors: Denis Solonenko - initial API and implementation
 	-->
 <LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
-	a:layout_height="fill_parent" a:layout_width="fill_parent"
+	a:layout_height="match_parent" a:layout_width="match_parent"
 	a:orientation="vertical">
 	<EditText a:layout_width="match_parent" a:layout_height="wrap_content" a:id="@+id/searchFilter" a:hint="Type template..."/> <!-- todo.mb move to res -->
 	
-	<ListView a:id="@android:id/list" a:layout_width="fill_parent"
+	<ListView a:id="@android:id/list" a:layout_width="match_parent"
 		a:layout_weight="1" a:layout_height="wrap_content">
 	</ListView>
-	<TextView a:id="@id/android:empty" a:layout_width="fill_parent"
+	<TextView a:id="@id/android:empty" a:layout_width="match_parent"
 		a:layout_weight="1" a:gravity="center" a:text="@string/no_transactions"
 		a:layout_height="?android:attr/listPreferredItemHeight" />
 
 	<LinearLayout a:layout_height="wrap_content"
-		a:layout_width="fill_parent" style="@style/ButtonBar">
+		a:layout_width="match_parent" style="@style/ButtonBar">
 		<Button a:layout_height="wrap_content" a:id="@+id/bEditTemplates"
 			a:layout_width="wrap_content" a:layout_weight="1"
 			a:text="@string/edit"></Button>

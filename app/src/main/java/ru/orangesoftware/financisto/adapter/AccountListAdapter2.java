@@ -39,7 +39,7 @@ public class AccountListAdapter2 extends ResourceCursorAdapter {
     private boolean isShowAccountLastTransactionDate;
 
     public AccountListAdapter2(Context context, Cursor c) {
-        super(context, R.layout.account_list_item, c);
+        super(context, R.layout.account_list_item, c, 0);
         this.u = new Utils(context);
         this.df = DateUtils.getShortDateFormat(context);
         this.isShowAccountLastTransactionDate = MyPreferences.isShowAccountLastTransactionDate(context);

@@ -41,7 +41,7 @@ public class SplitTransferActivity extends AbstractSplitActivity {
     @Override
     protected void fetchData() {
         accountCursor = db.getAllActiveAccounts();
-        startManagingCursor(accountCursor);
+        manageCursor(accountCursor);
         accountAdapter = TransactionUtils.createAccountAdapter(this, accountCursor);
     }
 

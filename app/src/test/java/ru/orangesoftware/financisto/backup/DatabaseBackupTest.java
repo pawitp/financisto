@@ -41,6 +41,7 @@ import ru.orangesoftware.financisto.test.TransactionBuilder;
 import ru.orangesoftware.financisto.utils.Utils;
 
 import static org.hamcrest.core.StringContains.containsString;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.*;
 
 @Config(shadows = BackupDocumentsProvider.ResolverShadow.class)
@@ -139,7 +140,7 @@ public class DatabaseBackupTest extends AbstractImportExportTest {
         try (BufferedReader br = createFileReader(fileName, useGzip)) {
             PackageInfo pi = Utils.getPackageInfo(getContext());
             assertEquals("PACKAGE:" + pi.packageName, br.readLine());
-            assertEquals("VERSION_CODE:" + pi.versionCode, br.readLine());
+            assertEquals("VERSION_CODE:" + pi.getLongVersionCode(), br.readLine());
             assertEquals("VERSION_NAME:" + pi.versionName, br.readLine());
             assertEquals("DATABASE_VERSION:" + db.db().getVersion(), br.readLine());
             assertEquals("#START", br.readLine());

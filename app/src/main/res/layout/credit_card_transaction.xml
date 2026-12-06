@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
   xmlns:android="http://schemas.android.com/apk/res/android"
-  android:layout_width="fill_parent"
+  android:layout_width="match_parent"
   android:layout_height="wrap_content" android:paddingRight="5dp">
   
   <TextView android:id="@+id/list_date"
@@ -10,7 +10,7 @@
   android:padding="3px" />
   
   <TextView android:id="@+id/list_note"
-  android:layout_width="fill_parent"
+  android:layout_width="match_parent"
   android:layout_height="wrap_content"
   android:gravity="left" 
   android:layout_weight="1"

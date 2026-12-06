@@ -9,8 +9,8 @@
       Denis Solonenko - initial API and implementation
 -->
 <LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
-    a:layout_width="fill_parent"
-    a:layout_height="fill_parent"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent"
     a:orientation="vertical">
 
     <EditText
@@ -21,13 +21,13 @@
 
     <ListView
         a:id="@android:id/list"
-        a:layout_width="fill_parent"
+        a:layout_width="match_parent"
         a:layout_height="wrap_content"
         a:layout_weight="1" />
 
     <TextView
         a:id="@id/android:empty"
-        a:layout_width="fill_parent"
+        a:layout_width="match_parent"
         a:layout_height="wrap_content"
         a:layout_weight="1"
         a:gravity="center"
