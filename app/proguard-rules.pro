@@ -1,19 +1,46 @@
-# Add project specific ProGuard rules here.
-# By default, the flags in this file are appended to flags specified
-# in H:\Work\_env\android-sdk-windows/tools/proguard/proguard-android.txt
-# You can edit the include path and order by changing the proguardFiles
-# directive in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# R8 rules for the release build, on top of proguard-android-optimize.txt
+# and the rules that the libraries ship.
 
-# Add any project specific keep options here:
+# --- The ORM in ru.orangesoftware.orb maps entities by reflection ---------
+# EntityManager reads the public fields of each @Entity (inherited ones too)
+# and uses a field's name as its column name when it has no @Column, and the
+# class's simple name as the table name when it has no @Table. Queries also
+# name fields as strings. So entity classes, their no-argument constructors
+# and every public field of the model classes keep their names.
+-keepattributes RuntimeVisibleAnnotations,AnnotationDefault
+-keep @interface javax.persistence.** { *; }
+-keep @javax.persistence.Entity class * {
+    public <init>();
+    public <fields>;
+}
+-keepclassmembers class ru.orangesoftware.financisto.model.** {
+    public <init>();
+    public <fields>;
+}
+# MyEntityActivity and MyEntityManager create entities with
+# getDeclaredConstructor().newInstance().
+-keepclassmembers class * extends ru.orangesoftware.financisto.model.MyEntity {
+    <init>();
+}
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# --- Enums whose names are stored in the database and in preferences ------
+# (account types, transaction statuses, periods, ...)
+-keepclassmembers enum ru.orangesoftware.financisto.** {
+    <fields>;
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
 
--keep class com.woxthebox.draglistview.** { *; }
+# --- Serializable objects passed in intents and saved state ---------------
+-keepclassmembers class ru.orangesoftware.** implements java.io.Serializable {
+    static final long serialVersionUID;
+    private static final java.io.ObjectStreamField[] serialPersistentFields;
+    private void writeObject(java.io.ObjectOutputStream);
+    private void readObject(java.io.ObjectInputStream);
+    java.lang.Object writeReplace();
+    java.lang.Object readResolve();
+}
+
+# Keep file and line numbers in crash reports; rename the source file.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
