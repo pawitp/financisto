@@ -218,6 +218,7 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
     protected void onClick(final View v, final int id) {
         if (id == R.id.category || id == R.id.category_show_filter || id == R.id.category_close_filter || id == R.id.category_show_list) {
             parentCatSelector.onClick(R.id.category);
+            // Attributes >>
         } else if (id == R.id.new_attribute) {
             x.select(this, R.id.new_attribute, R.string.attribute, attributeCursor, attributeAdapter,
                     AttributeColumns.ID, -1);

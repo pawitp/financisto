@@ -11,8 +11,8 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.text.NumberFormat;
 import java.util.Arrays;
-import java.util.Locale;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.graph.PieChartView;
@@ -87,20 +87,18 @@ public class PieChartActivity extends BaseActivity {
 
         LinearLayout legend = binding.legend;
         LayoutInflater inflater = getLayoutInflater();
-        StringBuilder description = new StringBuilder();
         for (int k = 0; k < order.length; k++) {
             int i = order[k];
             if (k == named) {
                 String share = formatPercent(other, total);
                 addLegendRow(inflater, legend, otherColor, getString(R.string.other), share, getColor(R.color.ui_text_secondary), false);
-                description.append(getString(R.string.other)).append(' ').append(share).append(". ");
             }
             String share = formatShare(amounts[i], total);
             int shareColor = getColor(amounts[i] > 0 ? R.color.positive_amount : R.color.negative_amount);
             addLegendRow(inflater, legend, k < named ? colors[k] : 0, names[i], share, shareColor, k >= named);
-            description.append(names[i]).append(' ').append(share).append(". ");
         }
-        chart.setContentDescription(description);
+        // the legend below reads out every slice, so screen readers skip the drawing
+        chart.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         binding.empty.setVisibility(amounts.length == 0 ? View.VISIBLE : View.GONE);
         chart.setVisibility(amounts.length == 0 ? View.GONE : View.VISIBLE);
     }
@@ -124,6 +122,8 @@ public class PieChartActivity extends BaseActivity {
         row.name.setText(name);
         row.share.setText(share);
         row.share.setTextColor(shareColor);
+        // one focus stop per row for screen readers, reading the name then the share
+        row.getRoot().setScreenReaderFocusable(true);
         legend.addView(row.getRoot());
     }
 
@@ -138,8 +138,10 @@ public class PieChartActivity extends BaseActivity {
     }
 
     static String formatPercent(long amount, double total) {
-        double percent = total > 0 ? 100.0 * Math.abs(amount) / total : 0;
-        return percent < 1 && percent > 0 ? "<1%" : String.format(Locale.getDefault(), "%.0f%%", percent);
+        NumberFormat format = NumberFormat.getPercentInstance();
+        format.setMaximumFractionDigits(0);
+        double share = total > 0 ? Math.abs(amount) / total : 0;
+        return share > 0 && share < 0.01 ? "<" + format.format(0.01) : format.format(share);
     }
 
     static String formatShare(long amount, double total) {

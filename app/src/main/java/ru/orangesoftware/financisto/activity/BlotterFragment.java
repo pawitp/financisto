@@ -233,11 +233,32 @@ public class BlotterFragment extends AbstractListFragment {
         transactionActions = new ActionSheet(requireContext());
         transactionActions.add(R.drawable.ic_action_info, R.string.info);
         transactionActions.add(R.drawable.ic_action_edit, R.string.edit);
-        transactionActions.add(R.drawable.ic_action_trash, R.string.delete);
         transactionActions.add(R.drawable.ic_action_copy, R.string.duplicate);
         transactionActions.add(R.drawable.ic_action_tick, R.string.unreconcile);
         transactionActions.add(R.drawable.ic_action_double_tick, R.string.reconcile);
+        transactionActions.addDestructive(R.drawable.ic_action_trash, R.string.delete);
         transactionActions.setOnActionClickListener(transactionActionListener);
+    }
+
+    /** The sheet title for a blotter row: its payee, note or category, then its amount. */
+    static CharSequence transactionTitle(View row) {
+        String name = textOf(row, R.id.center);
+        if (name.isEmpty()) {
+            name = textOf(row, R.id.top);
+        }
+        String amount = textOf(row, R.id.right_center);
+        if (name.isEmpty()) {
+            return amount.isEmpty() ? null : amount;
+        }
+        return amount.isEmpty() ? name : name + " \u00b7 " + amount;
+    }
+
+    private static String textOf(View row, int id) {
+        View v = row.findViewById(id);
+        if (v instanceof TextView && v.getVisibility() == View.VISIBLE) {
+            return ((TextView) v).getText().toString().trim();
+        }
+        return "";
     }
 
     private final ActionSheet.OnActionClickListener transactionActionListener = new ActionSheet.OnActionClickListener() {
@@ -250,16 +271,16 @@ public class BlotterFragment extends AbstractListFragment {
                     editTransaction(selectedId);
                     break;
                 case 2:
-                    deleteTransaction(selectedId);
-                    break;
-                case 3:
                     duplicateTransaction(selectedId, 1);
                     break;
-                case 4:
+                case 3:
                     unreconcileTransaction(selectedId);
                     break;
-                case 5:
+                case 4:
                     reconcileTransaction(selectedId);
+                    break;
+                case 5:
+                    deleteTransaction(selectedId);
                     break;
             }
         }
@@ -272,8 +293,6 @@ public class BlotterFragment extends AbstractListFragment {
         addButtonActions.add(R.drawable.ic_action_transfer, R.string.transfer);
         if (addTemplateToAddButton()) {
             addButtonActions.add(R.drawable.ic_action_template, R.string.template);
-        } else {
-            addButtonActions.setNumColumns(2);
         }
         addButtonActions.setOnActionClickListener(addButtonActionListener);
     }
@@ -484,6 +503,7 @@ public class BlotterFragment extends AbstractListFragment {
     protected void onItemClick(View v, int position, long id) {
         if (isQuickMenuEnabledForTransaction(requireContext())) {
             selectedId = id;
+            transactionActions.setTitle(transactionTitle(v));
             transactionActions.show();
         } else {
             showTransactionInfo(id);

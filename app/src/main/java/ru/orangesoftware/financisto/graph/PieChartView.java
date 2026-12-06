@@ -12,6 +12,9 @@ import android.view.View;
  */
 public class PieChartView extends View {
 
+    /** Degrees; a slice below this would hide under the gap lines. */
+    static final float MIN_SWEEP = 3f;
+
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint gapPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF oval = new RectF();
@@ -74,30 +77,59 @@ public class PieChartView extends View {
         for (float v : values) {
             if (v != 0) slices++;
         }
+        float[] sweeps = sweeps(values, total, MIN_SWEEP);
         float start = -90f;
         for (int i = 0; i < values.length; i++) {
-            float sweep = 360f * Math.abs(values[i]) / total;
-            if (sweep <= 0) {
+            if (sweeps[i] <= 0) {
                 continue;
             }
             paint.setColor(colors[i % colors.length]);
-            canvas.drawArc(oval, start, sweep, false, paint);
-            start += sweep;
+            canvas.drawArc(oval, start, sweeps[i], false, paint);
+            start += sweeps[i];
         }
         if (slices > 1) {
             // a constant-width gap at each boundary, from the inner to the outer edge
             float inner = r - stroke / 2f, outer = r + stroke / 2f;
             start = -90f;
-            for (float v : values) {
-                if (v == 0) {
+            for (float sweep : sweeps) {
+                if (sweep <= 0) {
                     continue;
                 }
                 double a = Math.toRadians(start);
                 float cos = (float) Math.cos(a), sin = (float) Math.sin(a);
                 canvas.drawLine(cx + inner * cos, cy + inner * sin, cx + outer * cos, cy + outer * sin, gapPaint);
-                start += 360f * Math.abs(v) / total;
+                start += sweep;
             }
         }
+    }
+
+    /**
+     * The angle of each slice. Every non-zero slice gets at least {@code min} degrees, so a tiny share
+     * stays visible beside the gap lines; the larger slices shrink in proportion to make room.
+     */
+    static float[] sweeps(float[] values, float total, float min) {
+        float[] sweeps = new float[values.length];
+        int small = 0;
+        float large = 0;
+        for (int i = 0; i < values.length; i++) {
+            float sweep = 360f * Math.abs(values[i]) / total;
+            sweeps[i] = sweep;
+            if (sweep > 0 && sweep < min) {
+                small++;
+            } else {
+                large += sweep;
+            }
+        }
+        if (small == 0 || large <= 0) {
+            return sweeps;
+        }
+        float scale = (360f - small * min) / large;
+        for (int i = 0; i < sweeps.length; i++) {
+            if (sweeps[i] > 0) {
+                sweeps[i] = sweeps[i] < min ? min : sweeps[i] * scale;
+            }
+        }
+        return sweeps;
     }
 
 }

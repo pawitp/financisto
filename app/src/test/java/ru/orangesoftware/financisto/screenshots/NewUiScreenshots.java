@@ -73,27 +73,27 @@ public class NewUiScreenshots {
                 .add(R.drawable.ic_action_add, R.string.transaction)
                 .add(R.drawable.ic_action_transfer, R.string.transfer)
                 .add(R.drawable.ic_action_tick, R.string.balance)
-                .add(R.drawable.ic_action_flash, R.string.delete_old_transactions)
                 .add(R.drawable.ic_action_lock_closed, R.string.close_account)
-                .add(R.drawable.ic_action_trash, R.string.delete_account));
-        sheet(host, theme + "_sheet_transaction", new ActionSheet(host)
+                .addDestructive(R.drawable.ic_action_flash, R.string.delete_old_transactions)
+                .addDestructive(R.drawable.ic_action_trash, R.string.delete_account));
+        sheet(host, theme + "_sheet_transaction", new ActionSheet(host).setTitle("Groceries \u00b7 \u221245.20 \u20ac")
                 .add(R.drawable.ic_action_info, R.string.info)
                 .add(R.drawable.ic_action_edit, R.string.edit)
-                .add(R.drawable.ic_action_trash, R.string.delete)
                 .add(R.drawable.ic_action_copy, R.string.duplicate)
                 .add(R.drawable.ic_action_tick, R.string.unreconcile)
-                .add(R.drawable.ic_action_double_tick, R.string.reconcile));
+                .add(R.drawable.ic_action_double_tick, R.string.reconcile)
+                .addDestructive(R.drawable.ic_action_trash, R.string.delete));
         sheet(host, theme + "_sheet_add", new ActionSheet(host)
                 .add(R.drawable.ic_action_add, R.string.transaction)
                 .add(R.drawable.ic_action_transfer, R.string.transfer)
                 .add(R.drawable.ic_action_template, R.string.template));
-        sheet(host, theme + "_sheet_unsplit", new ActionSheet(host)
+        sheet(host, theme + "_sheet_unsplit", new ActionSheet(host).setTitle(
+                        host.getString(R.string.unsplit_amount) + ": \u221212.50 \u20ac")
                 .add(R.drawable.ic_action_add, R.string.transaction)
                 .add(R.drawable.ic_action_transfer, R.string.transfer)
-                .add(R.drawable.ic_action_tick, R.string.unsplit_adjust_amount)
-                .add(R.drawable.ic_action_tick, R.string.unsplit_adjust_evenly)
-                .add(R.drawable.ic_action_tick, R.string.unsplit_adjust_last));
-
+                .add(R.drawable.ic_action_money, R.string.unsplit_adjust_amount)
+                .add(R.drawable.ic_action_list, R.string.unsplit_adjust_evenly)
+                .add(R.drawable.ic_action_arrow_left_bottom, R.string.unsplit_adjust_last));
         Activity pie = Robolectric.buildActivity(PieChartActivity.class, PieChartActivity.intent(
                 ApplicationProvider.getApplicationContext(),
                 new String[]{"Salary", "Groceries", "Rent", "Transport", "Restaurants", "Utilities", "Interest", "Gifts"},

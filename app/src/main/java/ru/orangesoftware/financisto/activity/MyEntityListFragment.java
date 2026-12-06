@@ -125,6 +125,10 @@ public abstract class MyEntityListFragment<T extends MyEntity> extends AbstractL
 
     @Override
     public void recreateCursor() {
+        if (binding == null) {
+            // the delayed search filter can fire after the view is gone
+            return;
+        }
         loadEntities();
         @SuppressWarnings("unchecked")
         EntityListAdapter<T> a = (EntityListAdapter<T>) adapter;

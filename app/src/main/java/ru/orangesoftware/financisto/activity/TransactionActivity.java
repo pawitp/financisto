@@ -87,9 +87,9 @@ public class TransactionActivity extends AbstractTransactionActivity {
         unsplitActions = new ActionSheet(this);
         unsplitActions.add(R.drawable.ic_action_add, R.string.transaction);
         unsplitActions.add(R.drawable.ic_action_transfer, R.string.transfer);
-        unsplitActions.add(R.drawable.ic_action_tick, R.string.unsplit_adjust_amount);
-        unsplitActions.add(R.drawable.ic_action_tick, R.string.unsplit_adjust_evenly);
-        unsplitActions.add(R.drawable.ic_action_tick, R.string.unsplit_adjust_last);
+        unsplitActions.add(R.drawable.ic_action_money, R.string.unsplit_adjust_amount);
+        unsplitActions.add(R.drawable.ic_action_list, R.string.unsplit_adjust_evenly);
+        unsplitActions.add(R.drawable.ic_action_arrow_left_bottom, R.string.unsplit_adjust_last);
         unsplitActions.setOnActionClickListener(unsplitActionListener);
     }
 
@@ -379,6 +379,9 @@ public class TransactionActivity extends AbstractTransactionActivity {
     protected void onClick(View v, int id) {
         super.onClick(v, id);
         if (id == R.id.unsplit_action) {
+            CharSequence unsplit = unsplitAmountText != null ? unsplitAmountText.getText() : null;
+            unsplitActions.setTitle(unsplit != null && unsplit.length() > 0
+                    ? getString(R.string.unsplit_amount) + ": " + unsplit : getString(R.string.unsplit_amount));
             unsplitActions.show();
         } else if (id == R.id.add_split) {
             createSplit(false);
