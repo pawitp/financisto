@@ -16,6 +16,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.Locale;
@@ -43,6 +44,11 @@ public class DateUtils {
 
 	public static LocalDateTime toLocalDateTime(long millis) {
 		return Instant.ofEpochMilli(millis).atZone(zone()).toLocalDateTime();
+	}
+
+	/** Keeps the instant's offset, unlike a LocalDateTime when the clocks go back. */
+	public static ZonedDateTime toZonedDateTime(long millis) {
+		return Instant.ofEpochMilli(millis).atZone(zone());
 	}
 
 	public static long toMillis(LocalDateTime dateTime) {

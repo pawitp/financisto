@@ -23,7 +23,7 @@ import ru.orangesoftware.financisto.view.AttributeView;
 import ru.orangesoftware.financisto.widget.RateLayoutView;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -50,7 +50,8 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     protected Cursor accountCursor;
     protected ListAdapter accountAdapter;
 
-    protected LocalDateTime dateTime;
+    /** Zoned, so an unchanged time keeps its offset when the clocks go back. */
+    protected ZonedDateTime dateTime;
     protected ImageButton status;
     protected Button dateText;
     protected Button timeText;
@@ -140,7 +141,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         manageCursor(accountCursor);
         accountAdapter = TransactionUtils.createAccountAdapter(this, accountCursor);
 
-        dateTime = LocalDateTime.now();
+        dateTime = ZonedDateTime.now(DateUtils.zone());
 
         status = findViewById(R.id.status);
         status.setOnClickListener(v -> {
@@ -395,7 +396,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
 
     protected void setDateTime(long date) {
-        dateTime = DateUtils.toLocalDateTime(date);
+        dateTime = DateUtils.toZonedDateTime(date);
         dateText.setText(df.format(dateTime));
         timeText.setText(tf.format(dateTime));
     }
@@ -430,7 +431,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     protected void updateTransactionFromUI(Transaction transaction) {
         transaction.categoryId = categorySelector.getSelectedCategoryId();
         transaction.projectId = projectSelector.getSelectedEntityId();
-        transaction.dateTime = DateUtils.toMillis(dateTime);
+        transaction.dateTime = dateTime.toInstant().toEpochMilli();
         if (isShowPayee) {
             transaction.payeeId = payeeSelector.getSelectedEntityId();
         }

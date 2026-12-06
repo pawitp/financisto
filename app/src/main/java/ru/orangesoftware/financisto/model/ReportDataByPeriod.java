@@ -201,7 +201,7 @@ public class ReportDataByPeriod {
 
 	/**
 	 * Build a where clause based on the following format:
-	 * <filteredColumn>=? and (datetime>=? and datetime<=?) and (from_account_id=? or from_account_id=? ...)
+	 * <filteredColumn>=? and (datetime>=? and datetime<?) and (from_account_id=? or from_account_id=? ...)
 	 * 
 	 * @param filterColumn The report filter (account, category, location or project)
 	 * @param accounts List of account ids for which the reference currency is the report reference currency.
@@ -222,7 +222,7 @@ public class ReportDataByPeriod {
 		accountsWhere.append(")");
 		
 		// period
-		accountsWhere.append(" and ("+TransactionColumns.datetime +">=? and "+TransactionColumns.datetime +"<=?)");
+		accountsWhere.append(" and ("+TransactionColumns.datetime +">=? and "+TransactionColumns.datetime +"<?)");
 		
 		// list of accounts for which the reference currency is the report reference currency
 		if(accounts.length>0)
@@ -240,7 +240,7 @@ public class ReportDataByPeriod {
 	
 	/**
 	 * Build the parameters of the where clause based on the following format:
-	 * <filteredColumn>=? and (datetime>=? and datetime<=?) and (from_account_id=? or from_account_id=? ...)
+	 * <filteredColumn>=? and (datetime>=? and datetime<?) and (from_account_id=? or from_account_id=? ...)
 	 * 
 	 * @param startDate The first month of the report period
 	 * @param periodLength The number of months of the report period
@@ -258,7 +258,7 @@ public class ReportDataByPeriod {
 		// The first month of the period in time millis
 		pars[i] = String.valueOf(DateUtils.startOfDay(startDate.atDay(1)));
 		
-		// The last month of the period in time millis
+		// The first instant after the period (exclusive) in time millis
 		i++;
 		pars[i] = String.valueOf(DateUtils.startOfDay(startDate.plusMonths(periodLength).atDay(1)));
 		

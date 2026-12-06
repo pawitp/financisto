@@ -58,9 +58,10 @@ public abstract class ItemListAdapter<VH extends RecyclerView.ViewHolder> extend
     public final VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         VH holder = createHolder(parent, viewType);
         View view = holder.itemView;
-        if (view.getBackground() == null) {
-            // pressed feedback, which ListView drew with its selector
-            view.setBackgroundResource(itemBackground);
+        if (view.getForeground() == null) {
+            // pressed feedback, which ListView drew with its selector; in the foreground so
+            // it shows over backgrounds that binding sets, such as a selected row's
+            view.setForeground(context.getDrawable(itemBackground));
         }
         view.setOnClickListener(v -> {
             int position = holder.getBindingAdapterPosition();

@@ -29,7 +29,7 @@ import android.widget.SpinnerAdapter;
 import com.wdullaer.materialdatetimepicker.date.DatePickerDialog;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 
 import ru.orangesoftware.financisto.R;
@@ -61,8 +61,8 @@ public class RecurActivity extends BaseActivity {
     private LinearLayout layoutRecur;
     private Button bStartDate;
 
-    private LocalDateTime startDate = LocalDateTime.now();
-    private LocalDateTime stopsOnDate = LocalDateTime.now().plusYears(1);
+    private ZonedDateTime startDate = ZonedDateTime.now(DateUtils.zone());
+    private ZonedDateTime stopsOnDate = ZonedDateTime.now(DateUtils.zone()).plusYears(1);
 
     private DateTimeFormatter df;
 
@@ -140,7 +140,7 @@ public class RecurActivity extends BaseActivity {
             RecurInterval interval = getRecurInterval(sInterval.getSelectedItem());
             RecurPeriod period = periods[sPeriod.getSelectedItemPosition()];
             Recur r = RecurUtils.createRecur(interval);
-            r.startDate = DateUtils.toMillis(startDate);
+            r.startDate = startDate.toInstant().toEpochMilli();
             r.period = period;
             if (updateInterval(r) && updatePeriod(r)) {
                 Intent data = new Intent();
@@ -227,7 +227,7 @@ public class RecurActivity extends BaseActivity {
                 v.setVisibility(View.INVISIBLE);
                 if (i == RecurPeriod.STOPS_ON_DATE) {
                     Button b = v.findViewById(R.id.bStopsOnDate);
-                    editStopsOnDate(v, DateUtils.toMillis(stopsOnDate));
+                    editStopsOnDate(v, stopsOnDate.toInstant().toEpochMilli());
                     b.setOnClickListener(view -> {
                         DatePickerDialog dialog = DatePickerDialog.newInstance(
                                 (view1, year, monthOfYear, dayOfMonth) ->
@@ -348,12 +348,12 @@ public class RecurActivity extends BaseActivity {
     }
 
     private void editStartDate(long date) {
-        startDate = DateUtils.toLocalDateTime(date);
+        startDate = DateUtils.toZonedDateTime(date);
         bStartDate.setText(df.format(startDate));
     }
 
     private void editStopsOnDate(View v, long date) {
-        stopsOnDate = DateUtils.toLocalDateTime(date);
+        stopsOnDate = DateUtils.toZonedDateTime(date);
         Button b = v.findViewById(R.id.bStopsOnDate);
         b.setText(df.format(stopsOnDate));
     }
@@ -369,7 +369,7 @@ public class RecurActivity extends BaseActivity {
     }
 
     private boolean updateStopsOnDate(View v, Recur r) {
-        r.periodParam = DateUtils.toMillis(stopsOnDate);
+        r.periodParam = stopsOnDate.toInstant().toEpochMilli();
         return true;
     }
 

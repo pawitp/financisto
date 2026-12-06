@@ -10,6 +10,11 @@ package ru.orangesoftware.financisto.utils;
 
 import org.junit.Test;
 
+import java.time.Instant;
+import java.time.ZonedDateTime;
+import java.util.TimeZone;
+
+import ru.orangesoftware.financisto.datetime.DateUtils;
 import ru.orangesoftware.financisto.datetime.Period;
 import ru.orangesoftware.financisto.datetime.PeriodType;
 import ru.orangesoftware.financisto.test.DateTime;
@@ -66,6 +71,21 @@ public class DateUtilsTest {
         Period period = periodType.calculatePeriod(refTime);
         assertEquals("", start.atMidnight().asLong(), period.start);
         assertEquals("", end.atDayEnd().asLong(), period.end);
+    }
+
+    @Test
+    public void should_keep_the_offset_of_a_time_in_the_repeated_hour() {
+        TimeZone original = TimeZone.getDefault();
+        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"));
+        try {
+            // the second 1:30 AM on the night the clocks go back
+            long millis = Instant.parse("2026-11-01T06:30:00Z").toEpochMilli();
+            ZonedDateTime dateTime = DateUtils.toZonedDateTime(millis);
+            assertEquals(millis, dateTime.toInstant().toEpochMilli());
+            assertEquals(Instant.parse("2026-11-01T06:45:00Z"), dateTime.withMinute(45).toInstant());
+        } finally {
+            TimeZone.setDefault(original);
+        }
     }
 
 }
