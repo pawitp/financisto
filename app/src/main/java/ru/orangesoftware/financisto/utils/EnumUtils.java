@@ -10,6 +10,7 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.utils;
 
+import ru.orangesoftware.financisto.R;
 import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.Context;
@@ -32,7 +33,7 @@ public abstract class EnumUtils {
 	
 	public static ArrayAdapter<String> createDropDownAdapter(Context context, LocalizableEnum[] values) {
 		String[] items = getLocalizedValues(context, values);
-		return new ArrayAdapter<>(context, android.R.layout.simple_spinner_dropdown_item, items);
+		return new ArrayAdapter<>(context, R.layout.select_dialog_singlechoice_item, items);
 	}
 	
 	public static <T extends EntityEnum> EntityEnumAdapter<T> createEntityEnumAdapter(Context context, T[] values) {

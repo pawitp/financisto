@@ -51,7 +51,7 @@ public class BudgetActivity extends AbstractActivity {
         setContentView(R.layout.budget);
 
         accountOptions = createAccountsList();
-        accountAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, accountOptions);
+        accountAdapter = new ArrayAdapter<>(this, R.layout.select_dialog_singlechoice_item, accountOptions);
 
         categorySelector = new CategorySelector<>(this, db, x);
         categorySelector.setEmptyResId(R.string.no_categories);

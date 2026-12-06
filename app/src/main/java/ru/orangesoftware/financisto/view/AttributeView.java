@@ -138,7 +138,7 @@ class ListAttributeView extends AttributeView {
 
     @Override
     public void onClick(final View view) {
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(context, android.R.layout.select_dialog_singlechoice, items);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(context, R.layout.select_dialog_singlechoice_item, items);
         new MaterialAlertDialogBuilder(context)
                 .setSingleChoiceItems(adapter, selectedIndex, (dialog, which) -> {
                     dialog.dismiss();

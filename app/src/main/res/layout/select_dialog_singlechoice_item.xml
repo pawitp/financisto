@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A row of a single-choice picker dialog: Material 3's radio at the start, then the text.
+     Same id as android.R.layout.simple_spinner_dropdown_item, so adapters bind to it unchanged. -->
+<CheckedTextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@android:id/text1"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="48dp"
+    android:gravity="start|center_vertical"
+    android:textAlignment="viewStart"
+    android:paddingStart="20dp"
+    android:paddingEnd="24dp"
+    android:drawablePadding="20dp"
+    android:ellipsize="end"
+    android:maxLines="1"
+    android:textAppearance="?attr/textAppearanceBodyLarge"
+    android:textColor="@color/ui_text"
+    app:drawableStartCompat="?android:attr/listChoiceIndicatorSingle" />

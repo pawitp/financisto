@@ -242,7 +242,7 @@ public class BlotterFilterActivity extends FilterAbstractActivity {
 				clear(BlotterFilter.NOTE, note);
 				break;
 			case R.id.sort_order: {
-				ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, sortBlotterEntries);
+				ArrayAdapter<String> adapter = new ArrayAdapter<>(this, R.layout.select_dialog_singlechoice_item, sortBlotterEntries);
 				int selectedId = BlotterFilter.SORT_OLDER_TO_NEWER.equals(filter.getSortOrder()) ? 1 : 0;
 				x.selectPosition(this, R.id.sort_order, R.string.sort_order, adapter, selectedId);
 			} break;

@@ -75,7 +75,7 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
 
         attributeCursor = db.getAllAttributes();
         manageCursor(attributeCursor);
-        attributeAdapter = new SimpleCursorAdapter(this, android.R.layout.simple_spinner_dropdown_item,
+        attributeAdapter = new SimpleCursorAdapter(this, R.layout.select_dialog_singlechoice_item,
                 attributeCursor, new String[]{AttributeColumns.TITLE}, new int[]{android.R.id.text1}, 0);
 
         parentCatSelector = initParentCategorySelector();
