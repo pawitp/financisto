@@ -25,6 +25,7 @@
             android:summary="@string/startup_screen_summary"
             android:title="@string/startup_screen" />
         <PreferenceScreen
+            android:key="accounts_list_screen"
             android:summary="@string/accounts_list_screen_summary"
             android:title="@string/accounts_list_screen">
             <CheckBoxPreference
@@ -51,6 +52,7 @@
                 android:title="@string/hide_closed_accounts" />
         </PreferenceScreen>
         <PreferenceScreen
+            android:key="blotter_screen"
             android:summary="@string/blotter_screen_summary"
             android:title="@string/blotter_screen">
             <CheckBoxPreference
@@ -70,6 +72,7 @@
                 android:title="@string/show_running_balance" />
         </PreferenceScreen>
         <PreferenceScreen
+            android:key="transaction_screen"
             android:summary="@string/transaction_screen_summary"
             android:title="@string/transaction_screen">
             <PreferenceCategory android:title="@string/category_selector">

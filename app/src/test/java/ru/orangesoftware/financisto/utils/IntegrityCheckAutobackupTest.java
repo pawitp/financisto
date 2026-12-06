@@ -9,7 +9,7 @@
 package ru.orangesoftware.financisto.utils;
 
 import android.content.SharedPreferences;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 
 import org.junit.Test;
 

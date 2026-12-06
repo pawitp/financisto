@@ -6,11 +6,19 @@ package ru.orangesoftware.financisto.activity;
  * are made available under the terms of the GNU Public License v2.0
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/old-licenses/gpl-2.0.html
- * 
+ *
  * Contributors:
- *     Abdsandryk Souza 
+ *     Abdsandryk Souza
  *     Rodrigo Sousa
  *******************************************************************************/
+
+import android.app.AlertDialog;
+import android.content.Context;
+import android.os.Bundle;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceFragmentCompat;
 
 import java.util.Collection;
 
@@ -18,29 +26,9 @@ import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.model.Currency;
 import ru.orangesoftware.financisto.utils.CurrencyCache;
 import ru.orangesoftware.financisto.utils.MyPreferences;
+import ru.orangesoftware.financisto.utils.PreferenceUtils;
 
-import android.app.AlertDialog;
-import android.app.Dialog;
-import android.content.Context;
-import android.content.DialogInterface;
-import android.os.Bundle;
-import android.preference.EditTextPreference;
-import android.preference.Preference;
-import android.preference.PreferenceActivity;
-
-public class ReportPreferencesActivity extends PreferenceActivity {
-
-	/**
-	 * The list of currencies.
-	 */
-	private String[] currencies;
-	
-	private String currency;
-		
-	/**
-	 * The index of the selected currency
-	 */
-	private int selectedCurrenceIndex;
+public class ReportPreferencesActivity extends AppCompatActivity {
 
 	@Override
 	protected void attachBaseContext(Context base) {
@@ -49,70 +37,56 @@ public class ReportPreferencesActivity extends PreferenceActivity {
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
-		super.onCreate(savedInstanceState);   
-		addPreferencesFromResource(R.xml.report_preferences);	
-		
-		getCurrenciesList();		
-		final EditTextPreference pReportReferenceCurrency = (EditTextPreference)getPreferenceScreen().findPreference("report_reference_currency");
-		pReportReferenceCurrency.setOnPreferenceClickListener( 
-				new Preference.OnPreferenceClickListener() {
-					@Override
-					public boolean onPreferenceClick(Preference arg0) {
-						return showChoiceList(pReportReferenceCurrency);
-					}
-				}				
-		);		
+		super.onCreate(savedInstanceState);
+		if (savedInstanceState == null) {
+			getSupportFragmentManager().beginTransaction()
+					.replace(android.R.id.content, new ReportPreferencesFragment())
+					.commit();
+		}
 	}
 
-	/**
-	 * Get the list of currencies.
-	 */
-	private void getCurrenciesList() {
-		String selectedCurrenceTitle = MyPreferences.getReferenceCurrencyTitle(this);
-		Collection<Currency> currenciesList = CurrencyCache.getAllCurrencies();
-		
-		int count = currenciesList.size();
+	public static class ReportPreferencesFragment extends PreferenceFragmentCompat {
 
-		selectedCurrenceIndex = -1;		
-		currencies = new String[count];
-        int i=0;
-        for (Currency c : currenciesList) {
-            if (c.title.equals(selectedCurrenceTitle)) {
-                selectedCurrenceIndex = i;
-            }
-            currencies[i] = c.title;
-            i++;
-        }
-	}
+		private static final String KEY_REFERENCE_CURRENCY = "report_reference_currency";
 
-
-	/**
-	 * Popup currencies options.
-	 * @param pReportReferenceCurrency
-	 * @return
-	 */
-	private boolean showChoiceList(final EditTextPreference pReportReferenceCurrency) {
-		new AlertDialog.Builder(ReportPreferencesActivity.this)
-		.setTitle(R.string.report_reference_currency)
-		.setPositiveButton(R.string.ok, new DialogInterface.OnClickListener(){
-			// get user preferred currency 
-			@Override
-			public void onClick(DialogInterface dialog, int which) {
-				pReportReferenceCurrency.setText(currency);
+		@Override
+		public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
+			setPreferencesFromResource(R.xml.report_preferences, rootKey);
+			PreferenceUtils.removeIconSpace(getPreferenceScreen());
+			Preference pReportReferenceCurrency = findPreference(KEY_REFERENCE_CURRENCY);
+			if (pReportReferenceCurrency != null) {
+				pReportReferenceCurrency.setOnPreferenceClickListener(this::showChoiceList);
 			}
-		})
-		.setSingleChoiceItems(currencies, selectedCurrenceIndex, new DialogInterface.OnClickListener(){
-			@Override
-			public void onClick(DialogInterface dialog, int which) {
-				selectedCurrenceIndex = which;
-				currency = currencies[which];
+		}
+
+		/**
+		 * Popup currencies options.
+		 */
+		private boolean showChoiceList(Preference preference) {
+			String selectedCurrencyTitle = MyPreferences.getReferenceCurrencyTitle(requireContext());
+			Collection<Currency> currenciesList = CurrencyCache.getAllCurrencies();
+			String[] currencies = new String[currenciesList.size()];
+			int selectedIndex = -1;
+			int i = 0;
+			for (Currency c : currenciesList) {
+				if (c.title.equals(selectedCurrencyTitle)) {
+					selectedIndex = i;
+				}
+				currencies[i++] = c.title;
 			}
-		})
-		.show();
-		
-		Dialog dialog = pReportReferenceCurrency.getDialog();
-		if(dialog!=null)
-			dialog.cancel();
-		return true;
+			int[] selected = {selectedIndex};
+			new AlertDialog.Builder(requireContext())
+					.setTitle(R.string.report_reference_currency)
+					.setSingleChoiceItems(currencies, selectedIndex, (dialog, which) -> selected[0] = which)
+					.setPositiveButton(R.string.ok, (dialog, which) -> {
+						if (selected[0] >= 0 && preference.callChangeListener(currencies[selected[0]])) {
+							preference.getSharedPreferences().edit()
+									.putString(KEY_REFERENCE_CURRENCY, currencies[selected[0]])
+									.apply();
+						}
+					})
+					.show();
+			return true;
+		}
 	}
 }

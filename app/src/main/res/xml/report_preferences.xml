@@ -10,7 +10,7 @@
 -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 	<PreferenceCategory android:title="@string/all_reports_preferences">
-		<EditTextPreference android:key="report_reference_currency"
+		<Preference android:key="report_reference_currency"
             android:title="@string/report_reference_currency" android:summary="@string/report_reference_currency_summary"/>
         <ListPreference android:key="report_reference_period"
             android:title="@string/report_reference_period" android:summary="@string/report_reference_period_summary"

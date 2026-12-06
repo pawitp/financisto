@@ -1,6 +1,6 @@
 package ru.orangesoftware.financisto.report;
 
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 
 import org.junit.Test;
 

@@ -10,24 +10,28 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import android.app.Activity;
 import android.content.Context;
-import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.preference.Preference;
-import android.preference.Preference.OnPreferenceChangeListener;
-import android.preference.PreferenceActivity;
-import android.preference.PreferenceScreen;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.PreferenceScreen;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.export.dropbox.Dropbox;
 import ru.orangesoftware.financisto.rates.ExchangeRateProviderFactory;
 import ru.orangesoftware.financisto.utils.MyPreferences;
+import ru.orangesoftware.financisto.utils.PreferenceUtils;
 import ru.orangesoftware.financisto.utils.SafStorageHelper;
 
-public class PreferencesActivity extends PreferenceActivity {
-
-    Preference pOpenExchangeRatesAppId;
+public class PreferencesActivity extends AppCompatActivity
+        implements PreferenceFragmentCompat.OnPreferenceStartScreenCallback {
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -37,113 +41,124 @@ public class PreferencesActivity extends PreferenceActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        addPreferencesFromResource(R.xml.preferences);
-
-        PreferenceScreen preferenceScreen = getPreferenceScreen();
-        Preference pLocale = preferenceScreen.findPreference("ui_language");
-        pLocale.setOnPreferenceChangeListener((preference, newValue) -> {
-            String locale = (String) newValue;
-            MyPreferences.switchLocale(PreferencesActivity.this, locale);
-            return true;
-        });
-        Preference pDatabaseBackupFolder = preferenceScreen.findPreference("database_backup_folder");
-        pDatabaseBackupFolder.setOnPreferenceClickListener(arg0 -> {
-            selectDatabaseBackupFolder();
-            return true;
-        });
-        Preference pAuthDropbox = preferenceScreen.findPreference("dropbox_authorize");
-        pAuthDropbox.setOnPreferenceClickListener(arg0 -> {
-            authDropbox();
-            return true;
-        });
-        Preference pDeauthDropbox = preferenceScreen.findPreference("dropbox_unlink");
-        pDeauthDropbox.setOnPreferenceClickListener(arg0 -> {
-            deAuthDropbox();
-            return true;
-        });
-        Preference pExchangeProvider = preferenceScreen.findPreference("exchange_rate_provider");
-        pOpenExchangeRatesAppId = preferenceScreen.findPreference("openexchangerates_app_id");
-        pExchangeProvider.setOnPreferenceChangeListener(new OnPreferenceChangeListener() {
-            @Override
-            public boolean onPreferenceChange(Preference preference, Object newValue) {
-                pOpenExchangeRatesAppId.setEnabled(isOpenExchangeRatesProvider((String) newValue));
-                return true;
-            }
-
-            private boolean isOpenExchangeRatesProvider(String provider) {
-                return ExchangeRateProviderFactory.openexchangerates.name().equals(provider);
-            }
-        });
-        linkToDropbox();
-        setCurrentDatabaseBackupFolder();
-        enableOpenExchangeApp();
-    }
-
-    private void linkToDropbox() {
-        boolean dropboxAuthorized = MyPreferences.isDropboxAuthorized(this);
-        PreferenceScreen preferenceScreen = getPreferenceScreen();
-        preferenceScreen.findPreference("dropbox_unlink").setEnabled(dropboxAuthorized);
-        preferenceScreen.findPreference("dropbox_upload_backup").setEnabled(dropboxAuthorized);
-        preferenceScreen.findPreference("dropbox_upload_autobackup").setEnabled(dropboxAuthorized);
-    }
-
-    private void selectDatabaseBackupFolder() {
-        SafStorageHelper.openDirectoryPicker(this);
-    }
-
-    private void enableOpenExchangeApp() {
-        pOpenExchangeRatesAppId.setEnabled(MyPreferences.isOpenExchangeRatesProviderSelected(this));
-    }
-
-    private String getDatabaseBackupFolder() {
-        if (SafStorageHelper.hasDirectoryAccess(this)) {
-            return SafStorageHelper.getDirectoryDisplayName(this);
-        } else {
-            return getString(R.string.no_folder_selected);
+        if (savedInstanceState == null) {
+            getSupportFragmentManager().beginTransaction()
+                    .replace(android.R.id.content, SettingsFragment.newInstance(null))
+                    .commit();
         }
     }
 
-    private void setCurrentDatabaseBackupFolder() {
-        Preference pDatabaseBackupFolder = getPreferenceScreen().findPreference("database_backup_folder");
-        String summary = getString(R.string.database_backup_folder_summary, getDatabaseBackupFolder());
-        pDatabaseBackupFolder.setSummary(summary);
+    @Override
+    public boolean onPreferenceStartScreen(@NonNull PreferenceFragmentCompat caller, @NonNull PreferenceScreen pref) {
+        getSupportFragmentManager().beginTransaction()
+                .replace(android.R.id.content, SettingsFragment.newInstance(pref.getKey()))
+                .addToBackStack(pref.getKey())
+                .commit();
+        return true;
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (resultCode == RESULT_OK) {
-            switch (requestCode) {
-                case SafStorageHelper.REQUEST_CODE_OPEN_DIRECTORY:
-                    if (data != null) {
-                        Uri uri = data.getData();
+    public static class SettingsFragment extends PreferenceFragmentCompat {
+
+        private final ActivityResultLauncher<android.content.Intent> pickBackupFolder =
+                registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                        Uri uri = result.getData().getData();
                         if (uri != null) {
-                            SafStorageHelper.persistUriPermissions(this, uri);
-                            MyPreferences.setDatabaseBackupFolderUri(this, uri.toString());
+                            Context context = requireContext();
+                            SafStorageHelper.persistUriPermissions(context, uri);
+                            MyPreferences.setDatabaseBackupFolderUri(context, uri.toString());
                             setCurrentDatabaseBackupFolder();
                         }
                     }
-                    break;
+                });
+
+        private Dropbox dropbox;
+        private boolean isRoot;
+
+        static SettingsFragment newInstance(String rootKey) {
+            SettingsFragment f = new SettingsFragment();
+            Bundle args = new Bundle();
+            args.putString(ARG_PREFERENCE_ROOT, rootKey);
+            f.setArguments(args);
+            return f;
+        }
+
+        @Override
+        public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
+            setPreferencesFromResource(R.xml.preferences, rootKey);
+            PreferenceUtils.removeIconSpace(getPreferenceScreen());
+            isRoot = rootKey == null;
+            if (isRoot) {
+                setupRootPreferences();
             }
         }
-    }
 
-    Dropbox dropbox = new Dropbox(this);
+        private void setupRootPreferences() {
+            dropbox = new Dropbox(requireActivity());
+            requirePreference("ui_language").setOnPreferenceChangeListener((preference, newValue) -> {
+                MyPreferences.switchLocale(requireContext(), (String) newValue);
+                return true;
+            });
+            requirePreference("database_backup_folder").setOnPreferenceClickListener(p -> {
+                pickBackupFolder.launch(SafStorageHelper.createDirectoryPickerIntent());
+                return true;
+            });
+            requirePreference("dropbox_authorize").setOnPreferenceClickListener(p -> {
+                dropbox.startAuth();
+                return true;
+            });
+            requirePreference("dropbox_unlink").setOnPreferenceClickListener(p -> {
+                dropbox.deAuth();
+                linkToDropbox();
+                return true;
+            });
+            Preference pOpenExchangeRatesAppId = requirePreference("openexchangerates_app_id");
+            requirePreference("exchange_rate_provider").setOnPreferenceChangeListener((preference, newValue) -> {
+                pOpenExchangeRatesAppId.setEnabled(
+                        ExchangeRateProviderFactory.openexchangerates.name().equals(newValue));
+                return true;
+            });
+            pOpenExchangeRatesAppId.setEnabled(MyPreferences.isOpenExchangeRatesProviderSelected(requireContext()));
+            linkToDropbox();
+            setCurrentDatabaseBackupFolder();
+        }
 
-    private void authDropbox() {
-        dropbox.startAuth();
-    }
+        @Override
+        public void onResume() {
+            super.onResume();
+            PreferenceScreen screen = getPreferenceScreen();
+            CharSequence title = screen != null ? screen.getTitle() : null;
+            requireActivity().setTitle(title != null ? title : getString(R.string.preferences));
+            if (isRoot) {
+                dropbox.completeAuth();
+                linkToDropbox();
+            }
+        }
 
-    private void deAuthDropbox() {
-        dropbox.deAuth();
-        linkToDropbox();
-    }
+        @NonNull
+        private Preference requirePreference(String key) {
+            Preference p = findPreference(key);
+            if (p == null) {
+                throw new IllegalStateException("Missing preference " + key);
+            }
+            return p;
+        }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        dropbox.completeAuth();
-        linkToDropbox();
+        private void linkToDropbox() {
+            boolean dropboxAuthorized = MyPreferences.isDropboxAuthorized(requireContext());
+            requirePreference("dropbox_unlink").setEnabled(dropboxAuthorized);
+            requirePreference("dropbox_upload_backup").setEnabled(dropboxAuthorized);
+            requirePreference("dropbox_upload_autobackup").setEnabled(dropboxAuthorized);
+        }
+
+        private void setCurrentDatabaseBackupFolder() {
+            Context context = requireContext();
+            String folder = SafStorageHelper.hasDirectoryAccess(context)
+                    ? SafStorageHelper.getDirectoryDisplayName(context)
+                    : getString(R.string.no_folder_selected);
+            requirePreference("database_backup_folder")
+                    .setSummary(getString(R.string.database_backup_folder_summary, folder));
+        }
     }
 
 }

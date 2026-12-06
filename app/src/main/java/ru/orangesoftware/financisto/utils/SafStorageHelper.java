@@ -1,6 +1,5 @@
 package ru.orangesoftware.financisto.utils;
 
-import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.UriPermission;
@@ -20,17 +19,16 @@ import java.util.List;
  */
 public class SafStorageHelper {
 
-    public static final int REQUEST_CODE_OPEN_DIRECTORY = 1001;
-
     /**
-     * Opens the SAF directory picker to let user select a folder
+     * Creates the SAF directory picker intent to let user select a folder.
+     * Launch it with an {@code ActivityResultLauncher}.
      */
-    public static void openDirectoryPicker(Activity activity) {
+    public static Intent createDirectoryPickerIntent() {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION |
                 Intent.FLAG_GRANT_WRITE_URI_PERMISSION |
                 Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-        activity.startActivityForResult(intent, REQUEST_CODE_OPEN_DIRECTORY);
+        return intent;
     }
 
     /**
