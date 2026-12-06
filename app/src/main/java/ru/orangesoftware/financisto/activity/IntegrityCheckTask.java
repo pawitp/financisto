@@ -60,7 +60,7 @@ public class IntegrityCheckTask extends BackgroundTask<IntegrityCheck, Void, Int
     private int colorForLevel(IntegrityCheck.Level level) {
         switch (level) {
             case INFO:
-                return R.color.holo_green_dark;
+                return R.color.integrity_info_background;
             case WARN:
                 return R.color.holo_orange_dark;
             default:

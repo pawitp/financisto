@@ -23,7 +23,8 @@
 		<Button android:layout_weight="1" android:id="@+id/bOK" android:text="@string/ok"
 			android:layout_height="wrap_content" android:layout_width="0dp"/>
 		<ImageButton style="@style/AppIconButton" android:id="@+id/bNoFilter"
-			android:contentDescription="@string/no_filter" android:src="@drawable/actionbar_filter_cancel" />
+			android:contentDescription="@string/no_filter" android:src="@drawable/actionbar_filter_cancel"
+			android:tint="@color/ui_icon" />
 		<Button android:layout_height="wrap_content" android:layout_weight="1"
 			android:id="@+id/bCancel" android:text="@string/cancel" android:layout_width="0dp"/>
 	</LinearLayout>

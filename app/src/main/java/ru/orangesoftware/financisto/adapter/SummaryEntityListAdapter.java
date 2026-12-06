@@ -67,7 +67,7 @@ public class SummaryEntityListAdapter extends BaseAdapter {
         h.label.setText(r.getSummaryId());
         if (r.getIconId() > 0) {
             h.icon.setImageResource(r.getIconId());
-            h.icon.setColorFilter(ContextCompat.getColor(context, R.color.colorPrimary));
+            h.icon.setColorFilter(ContextCompat.getColor(context, R.color.ui_icon));
         }
         return convertView;
     }

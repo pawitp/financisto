@@ -51,6 +51,26 @@ public class CurrencyTest extends AbstractDbTest {
         assertEquals("-$1,000.0", Utils.amountToString(c, -100000));
     }
 
+    @Test public void should_keep_left_symbols_with_their_amounts_in_transfer_balances() {
+        Currency from = new Currency();
+        from.decimals = 2;
+        from.decimalSeparator = "'.'";
+        from.groupSeparator = "','";
+        from.symbol = "$";
+        from.symbolFormat = SymbolFormat.LS;
+        Currency to = new Currency();
+        to.decimals = 2;
+        to.decimalSeparator = "'.'";
+        to.groupSeparator = "','";
+        to.symbol = "€";
+        to.symbolFormat = SymbolFormat.LS;
+        android.widget.TextView view = new android.widget.TextView(context);
+
+        new Utils(context).setTransferBalanceText(view, from, 268000, to, 15450);
+
+        assertEquals("$ 2,680.00" + Utils.TRANSFER_DELIMITER + "€ 154.50", view.getText().toString());
+    }
+
     @Test public void should_reset_default_flag() {
         Currency c1 = CurrencyBuilder.withDb(db).name("USD").title("Dollar").symbol("$").makeDefault().create();
         assertTrue(db.get(Currency.class, c1.id).isDefault);

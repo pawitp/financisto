@@ -122,11 +122,11 @@ public class AccountActivity extends AbstractActivity {
         ImageView icon = accountTypeNode.findViewById(R.id.icon);
         icon.setColorFilter(ContextCompat.getColor(this, R.color.holo_gray_light));
 
-        cardIssuerAdapter = new EntityEnumAdapter<>(this, CardIssuer.values(), false);
+        cardIssuerAdapter = new EntityEnumAdapter<>(this, CardIssuer.values(), false, true);
         cardIssuerNode = x.addListNodeIcon(layout, R.id.card_issuer, R.string.card_issuer, R.string.card_issuer);
         setVisibility(cardIssuerNode, View.GONE);
 
-        electronicPaymentAdapter = new EntityEnumAdapter<>(this, ElectronicPaymentType.values(), false);
+        electronicPaymentAdapter = new EntityEnumAdapter<>(this, ElectronicPaymentType.values(), false, true);
         electronicPaymentNode = x.addListNodeIcon(layout, R.id.electronic_payment_type, R.string.electronic_payment_type, R.string.card_issuer);
         setVisibility(electronicPaymentNode, View.GONE);
 
@@ -360,6 +360,7 @@ public class AccountActivity extends AbstractActivity {
     private void updateNode(View note, EntityEnum enumItem) {
         ImageView icon = note.findViewById(R.id.icon);
         icon.setImageResource(enumItem.getIconId());
+        EntityEnumAdapter.applyLogoTile(icon);
         TextView label = note.findViewById(R.id.label);
         label.setText(enumItem.getTitleId());
     }

@@ -246,8 +246,9 @@ public class Utils {
 
     public void setTransferBalanceText(TextView textView, Currency fromCurrency, long fromBalance, Currency toCurrency, long toBalance) {
         sb.setLength(0);
-        Utils.amountToString(sb, fromCurrency, fromBalance, false).append(TRANSFER_DELIMITER);
-        Utils.amountToString(sb, toCurrency, toBalance, false);
+        Utils.amountToString(sb, fromCurrency, fromBalance, false);
+        StringBuilder to = Utils.amountToString(new StringBuilder(), toCurrency, toBalance, false);
+        sb.append(TRANSFER_DELIMITER).append(to);
         textView.setText(sb.toString());
     }
 

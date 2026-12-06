@@ -9,7 +9,7 @@ import ru.orangesoftware.financisto.filter.WhereFilter;
 class FilterState {
 
     static void updateFilterColor(Context context, WhereFilter filter, ImageButton button) {
-        int color = filter.isEmpty() ? context.getColor(R.color.bottom_bar_tint) : context.getColor(R.color.holo_blue_dark);
+        int color = filter.isEmpty() ? context.getColor(R.color.ui_icon) : context.getColor(R.color.ui_accent);
         button.setColorFilter(color);
     }
 

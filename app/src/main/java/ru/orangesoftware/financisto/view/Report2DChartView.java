@@ -73,7 +73,7 @@ public class Report2DChartView extends View {
     private int selectedPointPosColor = Color.GREEN;
     private int selectedPointNegColor = Color.RED;
     private int gridColor = 0xFF222222;
-    public static final int meanColor = 0xFF206DED;
+    public static final int meanColor = 0xFF70A7FF;
 
     // flag to indicate if the view was initialized
     private boolean initialized = false;
