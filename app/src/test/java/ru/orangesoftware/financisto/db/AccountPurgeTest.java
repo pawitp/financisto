@@ -155,6 +155,19 @@ public class AccountPurgeTest extends AbstractDbTest {
         assertAccounts();
     }
 
+    @Test
+    public void should_keep_the_balance_when_purging_transactions_at_the_same_time() {
+        Account a3 = AccountBuilder.createDefault(db);
+        TransactionBuilder.withDb(db).dateTime(date(2012, 6, 1)).account(a3).amount(100).create();
+        TransactionBuilder.withDb(db).dateTime(date(2012, 6, 1)).account(a3).amount(50).create();
+        assertAccountRunningBalance(a3, 150, 100);
+
+        db.purgeAccountAtDate(a3, date(2012, 6, 1).asLong());
+
+        assertArchiveTransaction(a3, date(2012, 6, 1).atDayEnd(), 150);
+        assertAccountBlotter(a3, 150);
+    }
+
     private void assertAccountBlotter(Account account, long... expectedAmounts) {
         WhereFilter filter = WhereFilter.empty();
         filter.eq(BlotterFilter.FROM_ACCOUNT_ID, String.valueOf(account.id));

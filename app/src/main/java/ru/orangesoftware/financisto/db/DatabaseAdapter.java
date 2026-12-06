@@ -1677,7 +1677,7 @@ public class DatabaseAdapter extends MyEntityManager {
 
     public long findNearestOlderTransactionId(Account account, long date) {
         return DatabaseUtils.rawFetchId(this,
-                "select _id from v_blotter where from_account_id=? and datetime<=? order by datetime desc limit 1",
+                "select _id from v_blotter where from_account_id=? and datetime<=? order by datetime desc, _id desc limit 1",
                 new String[]{String.valueOf(account.id), String.valueOf(DateUtils.atDayEnd(date))});
     }
 
