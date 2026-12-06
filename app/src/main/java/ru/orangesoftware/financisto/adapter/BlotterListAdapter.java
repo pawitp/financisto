@@ -19,8 +19,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
-import android.widget.ResourceCursorAdapter;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
@@ -36,7 +38,7 @@ import static ru.orangesoftware.financisto.utils.TransactionTitleUtils.generateT
 import ru.orangesoftware.financisto.utils.StringUtil;
 import ru.orangesoftware.financisto.utils.Utils;
 
-public class BlotterListAdapter extends ResourceCursorAdapter {
+public class BlotterListAdapter extends CursorItemAdapter<BlotterListAdapter.BlotterViewHolder> {
 
 
     protected final StringBuilder sb = new StringBuilder();
@@ -52,16 +54,15 @@ public class BlotterListAdapter extends ResourceCursorAdapter {
 
     private boolean showRunningBalance;
 
+    private final int layoutId;
+
     public BlotterListAdapter(Context context, DatabaseAdapter db, Cursor c) {
-        this(context, db, R.layout.blotter_list_item, c, false);
+        this(context, db, R.layout.blotter_list_item, c);
     }
 
     public BlotterListAdapter(Context context, DatabaseAdapter db, int layoutId, Cursor c) {
-        this(context, db, layoutId, c, false);
-    }
-
-    public BlotterListAdapter(Context context, DatabaseAdapter db, int layoutId, Cursor c, boolean autoRequery) {
-        super(context, layoutId, c, autoRequery);
+        super(context, c);
+        this.layoutId = layoutId;
         this.icBlotterIncome = context.getDrawable(R.drawable.ic_action_arrow_left_bottom);
         this.icBlotterExpense = context.getDrawable(R.drawable.ic_action_arrow_right_top);
         this.icBlotterTransfer = context.getDrawable(R.drawable.ic_action_arrow_top_down);
@@ -89,21 +90,13 @@ public class BlotterListAdapter extends ResourceCursorAdapter {
     }
 
     @Override
-    public View newView(Context context, Cursor cursor, ViewGroup parent) {
-        View view = super.newView(context, cursor, parent);
-        createHolder(view);
-        return view;
-    }
-
-    private void createHolder(View view) {
-        BlotterViewHolder h = new BlotterViewHolder(view);
-        view.setTag(h);
+    protected BlotterViewHolder createHolder(@NonNull ViewGroup parent, int viewType) {
+        return new BlotterViewHolder(inflater.inflate(layoutId, parent, false));
     }
 
     @Override
-    public void bindView(View view, Context context, Cursor cursor) {
-        final BlotterViewHolder v = (BlotterViewHolder) view.getTag();
-        bindView(v, context, cursor);
+    protected void bind(BlotterViewHolder holder, Cursor cursor) {
+        bindView(holder, context, cursor);
     }
 
     protected void bindView(final BlotterViewHolder v, Context context, Cursor cursor) {
@@ -233,7 +226,7 @@ public class BlotterListAdapter extends ResourceCursorAdapter {
         v.indicator.setBackgroundColor(colors[status.ordinal()]);
     }
 
-    public static class BlotterViewHolder {
+    public static class BlotterViewHolder extends RecyclerView.ViewHolder {
 
         public final RelativeLayout layout;
         public final TextView indicator;
@@ -245,6 +238,7 @@ public class BlotterListAdapter extends ResourceCursorAdapter {
         public final ImageView iconView;
 
         public BlotterViewHolder(View view) {
+            super(view);
             layout = (RelativeLayout) view.findViewById(R.id.layout);
             indicator = (TextView) view.findViewById(R.id.indicator);
             topView = (TextView) view.findViewById(R.id.top);

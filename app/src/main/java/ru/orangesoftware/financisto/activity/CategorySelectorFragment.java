@@ -7,10 +7,11 @@ import android.database.Cursor;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
 import android.widget.Button;
-import android.widget.ListAdapter;
+import androidx.annotation.NonNull;
+
 import ru.orangesoftware.financisto.R;
+import ru.orangesoftware.financisto.adapter.ItemListAdapter;
 import ru.orangesoftware.financisto.adapter.BlotterListAdapter;
 import ru.orangesoftware.financisto.model.Category;
 import ru.orangesoftware.financisto.model.CategoryTree;
@@ -94,7 +95,7 @@ public class CategorySelectorFragment extends AbstractListFragment {
     }
 
     @Override
-    protected ListAdapter createAdapter(Cursor cursor) {
+    protected ItemListAdapter<?> createAdapter(Cursor cursor) {
         bBack.setEnabled(navigator.canGoBack());
         return new CategoryAdapter(navigator.categories);
     }
@@ -130,16 +131,17 @@ public class CategorySelectorFragment extends AbstractListFragment {
         return false;
     }
 
-    private class CategoryAdapter extends BaseAdapter {
+    private class CategoryAdapter extends ItemListAdapter<BlotterListAdapter.BlotterViewHolder> {
 
         private final CategoryTree<Category> categories;
 
         private CategoryAdapter(CategoryTree<Category> categories) {
+            super(requireContext());
             this.categories = categories;
         }
 
         @Override
-        public int getCount() {
+        public int getItemCount() {
             return categories.size();
         }
 
@@ -154,15 +156,12 @@ public class CategorySelectorFragment extends AbstractListFragment {
         }
 
         @Override
-        public View getView(int position, View convertView, ViewGroup parent) {
-            BlotterListAdapter.BlotterViewHolder v;
-            if (convertView == null) {
-                convertView = inflater.inflate(R.layout.blotter_list_item, parent, false);
-                v = new BlotterListAdapter.BlotterViewHolder(convertView);
-                convertView.setTag(v);
-            } else {
-                v = (BlotterListAdapter.BlotterViewHolder)convertView.getTag();
-            }
+        protected BlotterListAdapter.BlotterViewHolder createHolder(@NonNull ViewGroup parent, int viewType) {
+            return new BlotterListAdapter.BlotterViewHolder(inflater.inflate(R.layout.blotter_list_item, parent, false));
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull BlotterListAdapter.BlotterViewHolder v, int position) {
             Category c = getItem(position);
             if (c.id == CategoryTreeNavigator.INCOME_CATEGORY_ID) {
                 v.centerView.setText(getString(R.string.income));                
@@ -187,7 +186,6 @@ public class CategorySelectorFragment extends AbstractListFragment {
             } else {
                 v.layout.setBackgroundResource(0);
             }
-            return convertView;
         }
 
     }

@@ -10,10 +10,11 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.adapter.ItemListAdapter;
+
 import android.database.Cursor;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ListAdapter;
 import ru.orangesoftware.financisto.adapter.TransactionsListAdapter;
 import ru.orangesoftware.financisto.blotter.BlotterTotalCalculationTask;
 import ru.orangesoftware.financisto.blotter.TotalCalculationTask;
@@ -32,7 +33,7 @@ public class SplitsBlotterFragment extends BlotterFragment {
 	}
 
 	@Override
-	protected ListAdapter createAdapter(Cursor cursor) {
+	protected ItemListAdapter<?> createAdapter(Cursor cursor) {
 		return new TransactionsListAdapter(requireContext(), db, cursor);
 	}
 

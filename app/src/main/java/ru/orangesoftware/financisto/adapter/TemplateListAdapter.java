@@ -13,7 +13,6 @@ package ru.orangesoftware.financisto.adapter;
 import ru.orangesoftware.financisto.R;
 import android.content.Context;
 import android.database.Cursor;
-import android.view.View;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 
 public class TemplateListAdapter extends BlotterListAdapter {
@@ -27,9 +26,5 @@ public class TemplateListAdapter extends BlotterListAdapter {
         return false;
     }
 
-    @Override
-	public void bindView(View view, Context context, Cursor cursor) {
-		super.bindView(view, context, cursor);
-	}
 
 }

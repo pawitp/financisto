@@ -18,8 +18,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
-import android.widget.ResourceCursorAdapter;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.model.Account;
@@ -32,29 +34,27 @@ import ru.orangesoftware.financisto.utils.Utils;
 import ru.orangesoftware.orb.EntityManager;
 
 
-public class AccountListAdapter2 extends ResourceCursorAdapter {
+public class AccountListAdapter2 extends CursorItemAdapter<AccountListAdapter2.AccountListItemHolder> {
 
     private final Utils u;
     private DateTimeFormatter df;
     private boolean isShowAccountLastTransactionDate;
 
     public AccountListAdapter2(Context context, Cursor c) {
-        super(context, R.layout.account_list_item, c, 0);
+        super(context, c);
         this.u = new Utils(context);
         this.df = DateUtils.getShortDateFormat(context);
         this.isShowAccountLastTransactionDate = MyPreferences.isShowAccountLastTransactionDate(context);
     }
 
     @Override
-    public View newView(Context context, Cursor cursor, ViewGroup parent) {
-        View view = super.newView(context, cursor, parent);
-        return AccountListItemHolder.create(view);
+    protected AccountListItemHolder createHolder(@NonNull ViewGroup parent, int viewType) {
+        return new AccountListItemHolder(inflater.inflate(R.layout.account_list_item, parent, false));
     }
 
     @Override
-    public void bindView(View view, Context context, Cursor cursor) {
+    protected void bind(AccountListItemHolder v, Cursor cursor) {
         Account a = EntityManager.loadFromCursor(cursor, Account.class);
-        AccountListItemHolder v = (AccountListItemHolder) view.getTag();
 
         v.centerView.setText(a.title);
 
@@ -112,7 +112,7 @@ public class AccountListAdapter2 extends ResourceCursorAdapter {
         }
     }
 
-    private static class AccountListItemHolder {
+    static class AccountListItemHolder extends RecyclerView.ViewHolder {
         ImageView iconView;
         ImageView iconOverView;
         TextView topView;
@@ -122,20 +122,18 @@ public class AccountListAdapter2 extends ResourceCursorAdapter {
         TextView rightView;
         ProgressBar progressBar;
 
-        public static View create(View view) {
-            AccountListItemHolder v = new AccountListItemHolder();
-            v.iconView = view.findViewById(R.id.icon);
-            v.iconOverView = view.findViewById(R.id.active_icon);
-            v.topView = view.findViewById(R.id.top);
-            v.centerView = view.findViewById(R.id.center);
-            v.bottomView = view.findViewById(R.id.bottom);
-            v.rightCenterView = view.findViewById(R.id.right_center);
-            v.rightView = view.findViewById(R.id.right);
-            v.rightView.setVisibility(View.GONE);
-            v.progressBar = view.findViewById(R.id.progress);
-            v.progressBar.setVisibility(View.GONE);
-            view.setTag(v);
-            return view;
+        AccountListItemHolder(View view) {
+            super(view);
+            iconView = view.findViewById(R.id.icon);
+            iconOverView = view.findViewById(R.id.active_icon);
+            topView = view.findViewById(R.id.top);
+            centerView = view.findViewById(R.id.center);
+            bottomView = view.findViewById(R.id.bottom);
+            rightCenterView = view.findViewById(R.id.right_center);
+            rightView = view.findViewById(R.id.right);
+            rightView.setVisibility(View.GONE);
+            progressBar = view.findViewById(R.id.progress);
+            progressBar.setVisibility(View.GONE);
         }
 
     }

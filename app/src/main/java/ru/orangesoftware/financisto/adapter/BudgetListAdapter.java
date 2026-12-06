@@ -20,24 +20,22 @@ import ru.orangesoftware.financisto.utils.RecurUtils.Recur;
 import ru.orangesoftware.financisto.utils.RecurUtils.RecurInterval;
 import android.content.Context;
 import android.text.format.DateUtils;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-public class BudgetListAdapter extends BaseAdapter {
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
 
-	private final Context context;
-	private final LayoutInflater inflater;
+public class BudgetListAdapter extends ItemListAdapter<BudgetListAdapter.Holder> {
+
 	private final Utils u;
 
     private List<Budget> budgets;
 	
 	public BudgetListAdapter(Context context, List<Budget> budgets) {
-		this.context = context;
-		this.inflater = (LayoutInflater)context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+		super(context);
 		this.budgets = budgets;
 		this.u = new Utils(context);
 	}
@@ -48,7 +46,7 @@ public class BudgetListAdapter extends BaseAdapter {
 	}
 
 	@Override
-	public int getCount() {
+	public int getItemCount() {
 		return budgets.size();
 	}
 
@@ -65,14 +63,12 @@ public class BudgetListAdapter extends BaseAdapter {
 	private final StringBuilder sb = new StringBuilder();
 
 	@Override
-	public View getView(int position, View convertView, ViewGroup parent) {
-		Holder v;
-		if (convertView == null) {
-			convertView = inflater.inflate(R.layout.budget_list_item, parent, false);
-			v = Holder.create(convertView);
-		} else {
-			v = (Holder)convertView.getTag();
-		}
+	protected Holder createHolder(@NonNull ViewGroup parent, int viewType) {
+		return new Holder(inflater.inflate(R.layout.budget_list_item, parent, false));
+	}
+
+	@Override
+	public void onBindViewHolder(@NonNull Holder v, int position) {
 		Budget b = getItem(position);
 		v.bottomView.setText("*/*");
 		v.centerView.setText(b.title);
@@ -127,10 +123,9 @@ public class BudgetListAdapter extends BaseAdapter {
 			v.progressBar.setProgress(0);						
 		}
 		v.progressBar.setVisibility(View.VISIBLE);
-		return convertView;
 	}
 
-    private static class Holder {
+    static class Holder extends RecyclerView.ViewHolder {
 
 		public TextView topView;
 		public TextView centerView;
@@ -140,17 +135,15 @@ public class BudgetListAdapter extends BaseAdapter {
 		public TextView rightCenterView;
 		public ProgressBar progressBar;
 		
-		public static Holder create(View view) {
-			Holder v = new Holder();
-			v.topView = (TextView)view.findViewById(R.id.top);
-			v.centerView = (TextView)view.findViewById(R.id.center);		
-			v.bottomView = (TextView)view.findViewById(R.id.bottom);
-			v.rightView1 = (TextView)view.findViewById(R.id.right1);
-			v.rightView2 = (TextView)view.findViewById(R.id.right2);
-			v.rightCenterView = (TextView)view.findViewById(R.id.right_center);
-			v.progressBar = (ProgressBar)view.findViewById(R.id.progress);
-			view.setTag(v);
-			return v;
+		Holder(View view) {
+			super(view);
+			topView = (TextView)view.findViewById(R.id.top);
+			centerView = (TextView)view.findViewById(R.id.center);		
+			bottomView = (TextView)view.findViewById(R.id.bottom);
+			rightView1 = (TextView)view.findViewById(R.id.right1);
+			rightView2 = (TextView)view.findViewById(R.id.right2);
+			rightCenterView = (TextView)view.findViewById(R.id.right_center);
+			progressBar = (ProgressBar)view.findViewById(R.id.progress);
 		}
 		
 	}

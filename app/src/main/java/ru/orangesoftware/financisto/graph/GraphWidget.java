@@ -27,25 +27,33 @@ public class GraphWidget extends View {
 	private final int positiveLineColor = Color.argb(255, 124, 198, 35);
 	private final int negativeLineColor = Color.argb(255, 239, 156, 0);	
 	
-	private final GraphUnit unit;
+	private GraphUnit unit;
 
-	private final long maxAmount;
-	private final long maxAmountWidth;
+	private long maxAmount;
+	private long maxAmountWidth;
 
-	public GraphWidget(Context context, GraphUnit unit, long maxAmount, long maxAmountWidth) {
+	public GraphWidget(Context context) {
 		super(context);		
 		Resources r = context.getResources();
 		positiveColor = r.getColor(R.color.positive_amount, null);
 		negativeColor = r.getColor(R.color.negative_amount, null);
 		zeroColor = r.getColor(R.color.zero_amount, null);
 		zeroLineColor = zeroColor;		
+	}
+
+	public void setUnit(GraphUnit unit, long maxAmount, long maxAmountWidth) {
 		this.unit = unit;
 		this.maxAmount = maxAmount;
 		this.maxAmountWidth = maxAmountWidth;
+		requestLayout();
+		invalidate();
 	}
 
 	@Override
 	protected void onDraw(Canvas canvas) {
+		if (unit == null) {
+			return;
+		}
 		GraphStyle style = this.unit.style;
 		int x = getPaddingLeft()+style.indent;
 		int y = getPaddingTop();
@@ -70,6 +78,10 @@ public class GraphWidget extends View {
 
 	@Override
 	protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+		if (unit == null) {
+			setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), 0);
+			return;
+		}
 		GraphStyle style = this.unit.style;
 		int specWidth = MeasureSpec.getSize(widthMeasureSpec);
 		int h = 0;

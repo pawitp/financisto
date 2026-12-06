@@ -17,7 +17,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ListView;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 import ru.orangesoftware.financisto.R;
@@ -52,7 +51,7 @@ public class MenuListFragment extends BaseListFragment {
 
     
     @Override
-    protected void onListItemClick(ListView l, View v, int position, long id) {
+    protected void onListItemClick(View v, int position, long id) {
         MenuListItem.values()[position].call(requireActivity(), this);
     }
 

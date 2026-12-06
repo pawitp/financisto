@@ -13,10 +13,10 @@ package ru.orangesoftware.financisto.activity;
 import android.database.Cursor;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ListAdapter;
 import android.widget.TextView;
 
 import ru.orangesoftware.financisto.R;
+import ru.orangesoftware.financisto.adapter.ItemListAdapter;
 import ru.orangesoftware.financisto.adapter.BlotterListAdapter;
 import ru.orangesoftware.financisto.blotter.BlotterFilter;
 import ru.orangesoftware.financisto.filter.WhereFilter;
@@ -58,7 +58,7 @@ public class TemplatesListFragment extends BlotterFragment {
     }
 
     @Override
-    protected ListAdapter createAdapter(Cursor cursor) {
+    protected ItemListAdapter<?> createAdapter(Cursor cursor) {
         return new BlotterListAdapter(requireContext(), db, cursor) {
             @Override
             protected boolean isShowRunningBalance() {

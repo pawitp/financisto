@@ -19,6 +19,7 @@ import android.view.ContextMenu.ContextMenuInfo;
 import android.view.View;
 import android.widget.*;
 import ru.orangesoftware.financisto.R;
+import ru.orangesoftware.financisto.adapter.ItemListAdapter;
 import ru.orangesoftware.financisto.adapter.TemplateListAdapter;
 import ru.orangesoftware.financisto.filter.Criteria;
 import ru.orangesoftware.financisto.widget.SearchFilterTextWatcherListener;
@@ -45,11 +46,6 @@ public class SelectTemplateFragment extends TemplatesListFragment {
     @Override
     protected void internalOnCreate(Bundle savedInstanceState) {
         internalOnCreateTemplates();
-
-        getListView().setOnItemLongClickListener((parent, view, position, id) -> {
-            returnResult(id, true);
-            return true;
-        });
 
         Button b = findViewById(R.id.bEditTemplates);
         b.setOnClickListener(arg0 -> {
@@ -112,7 +108,7 @@ public class SelectTemplateFragment extends TemplatesListFragment {
     }
 
     @Override
-    protected ListAdapter createAdapter(Cursor cursor) {
+    protected ItemListAdapter<?> createAdapter(Cursor cursor) {
         return new TemplateListAdapter(requireContext(), db, cursor);
     }
 

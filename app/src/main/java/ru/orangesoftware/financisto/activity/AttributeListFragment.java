@@ -14,6 +14,7 @@ import java.util.List;
 
 import android.view.View;
 import ru.orangesoftware.financisto.R;
+import ru.orangesoftware.financisto.adapter.ItemListAdapter;
 import ru.orangesoftware.financisto.adapter.AttributeListAdapter;
 import ru.orangesoftware.financisto.db.DatabaseHelper.AttributeColumns;
 import ru.orangesoftware.financisto.utils.MenuItemInfo;
@@ -21,7 +22,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
-import android.widget.ListAdapter;
 
 public class AttributeListFragment extends AbstractListFragment {
 	
@@ -48,7 +48,7 @@ public class AttributeListFragment extends AbstractListFragment {
 	}
 
 	@Override
-	protected ListAdapter createAdapter(Cursor cursor) {
+	protected ItemListAdapter<?> createAdapter(Cursor cursor) {
 		return new AttributeListAdapter(db, requireContext(), cursor);
 	}
 

@@ -18,12 +18,12 @@ import android.text.TextUtils;
 import android.view.View;
 import android.widget.CheckBox;
 import android.widget.EditText;
-import android.widget.ListAdapter;
 import android.widget.TextView;
 
 import java.util.List;
 
 import ru.orangesoftware.financisto.R;
+import ru.orangesoftware.financisto.adapter.ItemListAdapter;
 import ru.orangesoftware.financisto.adapter.EntityListAdapter;
 import ru.orangesoftware.financisto.filter.Criteria;
 import ru.orangesoftware.financisto.model.MyEntity;
@@ -98,8 +98,8 @@ public abstract class MyEntityListFragment<T extends MyEntity> extends AbstractL
     protected abstract Class<? extends MyEntityActivity> getEditActivityClass();
 
     @Override
-    protected ListAdapter createAdapter(Cursor cursor) {
-        return new EntityListAdapter<>(requireContext(), entities);
+    protected ItemListAdapter<?> createAdapter(Cursor cursor) {
+        return new EntityListAdapter<T>(requireContext(), entities);
     }
 
     @Override

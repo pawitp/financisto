@@ -19,17 +19,17 @@ import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.View;
 import android.widget.ImageButton;
-import android.widget.ListAdapter;
-import android.widget.ListView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.RecyclerView;
 import android.widget.PopupMenu;
 
 import java.util.LinkedList;
 import java.util.List;
 
 import ru.orangesoftware.financisto.R;
+import ru.orangesoftware.financisto.adapter.ItemListAdapter;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.utils.MenuItemInfo;
 
@@ -42,7 +42,7 @@ public abstract class AbstractListFragment extends BaseListFragment implements R
 
     protected LayoutInflater inflater;
     protected Cursor cursor;
-    protected ListAdapter adapter;
+    protected ItemListAdapter<?> adapter;
     protected DatabaseAdapter db;
     protected ImageButton bAdd;
 
@@ -67,20 +67,25 @@ public abstract class AbstractListFragment extends BaseListFragment implements R
         cursor = createCursor();
 
         recreateAdapter();
-        getListView().setOnItemLongClickListener((parent, v, position, id) -> {
-            PopupMenu popupMenu = new PopupMenu(requireContext(), v);
-            Menu menu = popupMenu.getMenu();
-            List<MenuItemInfo> menus = createContextMenus(id);
-            int i = 0;
-            for (MenuItemInfo m : menus) {
-                if (m.enabled) {
-                    menu.add(0, m.menuId, i++, m.titleId);
-                }
+    }
+
+    @Override
+    protected boolean onListItemLongClick(View v, int position, long id) {
+        List<MenuItemInfo> menus = createContextMenus(id);
+        if (menus.isEmpty()) {
+            return false;
+        }
+        PopupMenu popupMenu = new PopupMenu(requireContext(), v);
+        Menu menu = popupMenu.getMenu();
+        int i = 0;
+        for (MenuItemInfo m : menus) {
+            if (m.enabled) {
+                menu.add(0, m.menuId, i++, m.titleId);
             }
-            popupMenu.setOnMenuItemClickListener(item -> onPopupItemSelected(item.getItemId(), v, position, id));
-            popupMenu.show();
-            return true;
-        });
+        }
+        popupMenu.setOnMenuItemClickListener(item -> onPopupItemSelected(item.getItemId(), v, position, id));
+        popupMenu.show();
+        return true;
     }
 
     protected void recreateAdapter() {
@@ -90,7 +95,7 @@ public abstract class AbstractListFragment extends BaseListFragment implements R
 
     protected abstract Cursor createCursor();
 
-    protected abstract ListAdapter createAdapter(Cursor cursor);
+    protected abstract ItemListAdapter<?> createAdapter(Cursor cursor);
 
     protected void internalOnCreate(Bundle savedInstanceState) {
         bAdd = findViewById(R.id.bAdd);
@@ -143,7 +148,7 @@ public abstract class AbstractListFragment extends BaseListFragment implements R
     }
 
     @Override
-    protected void onListItemClick(ListView l, View v, int position, long id) {
+    protected void onListItemClick(View v, int position, long id) {
         onItemClick(v, position, id);
     }
 
@@ -165,7 +170,8 @@ public abstract class AbstractListFragment extends BaseListFragment implements R
             return;
         }
         Log.i("AbstractListFragment", "Recreating cursor");
-        Parcelable state = getListView().onSaveInstanceState();
+        RecyclerView.LayoutManager layoutManager = getListView().getLayoutManager();
+        Parcelable state = layoutManager.onSaveInstanceState();
         try {
             closeCursor();
             cursor = createCursor();
@@ -173,7 +179,7 @@ public abstract class AbstractListFragment extends BaseListFragment implements R
                 recreateAdapter();
             }
         } finally {
-            getListView().onRestoreInstanceState(state);
+            layoutManager.onRestoreInstanceState(state);
         }
     }
 

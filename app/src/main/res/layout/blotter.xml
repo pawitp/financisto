@@ -9,17 +9,21 @@
       Denis Solonenko - initial API and implementation
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <ListView
+    <androidx.recyclerview.widget.RecyclerView
         android:id="@android:id/list"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:layout_weight="1"
-        android:cacheColorHint="@android:color/transparent"
-        android:fastScrollEnabled="true" />
+        app:fastScrollEnabled="true"
+        app:fastScrollHorizontalThumbDrawable="@drawable/ui_fast_scroll_thumb"
+        app:fastScrollHorizontalTrackDrawable="@drawable/ui_fast_scroll_track"
+        app:fastScrollVerticalThumbDrawable="@drawable/ui_fast_scroll_thumb"
+        app:fastScrollVerticalTrackDrawable="@drawable/ui_fast_scroll_track" />
 
     <TextView
         android:id="@id/android:empty"

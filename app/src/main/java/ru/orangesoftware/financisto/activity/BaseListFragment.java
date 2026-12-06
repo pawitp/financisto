@@ -6,15 +6,17 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ListAdapter;
-import android.widget.ListView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.RecyclerView;
+
+import ru.orangesoftware.financisto.adapter.ItemListAdapter;
+import ru.orangesoftware.financisto.adapter.ItemLists;
 
 /**
- * Fragment showing a layout that contains a ListView with id {@code @android:id/list} and,
+ * Fragment showing a layout that contains a RecyclerView with id {@code @android:id/list} and,
  * optionally, an empty view with id {@code @android:id/empty}: the fragment counterpart of the
  * deprecated {@code ListActivity}.
  * <p>
@@ -27,8 +29,25 @@ public abstract class BaseListFragment extends Fragment implements ResultStarter
     private final int layoutId;
     private final ResultLauncher resultLauncher = new ResultLauncher(this, this::onResult);
 
-    private ListView listView;
-    private ListAdapter listAdapter;
+    private RecyclerView listView;
+    private View emptyView;
+    private ItemListAdapter<?> listAdapter;
+    private final RecyclerView.AdapterDataObserver emptyViewObserver = new RecyclerView.AdapterDataObserver() {
+        @Override
+        public void onChanged() {
+            updateEmptyView();
+        }
+
+        @Override
+        public void onItemRangeInserted(int positionStart, int itemCount) {
+            updateEmptyView();
+        }
+
+        @Override
+        public void onItemRangeRemoved(int positionStart, int itemCount) {
+            updateEmptyView();
+        }
+    };
     private Intent intent;
 
     protected BaseListFragment(int layoutId) {
@@ -50,19 +69,18 @@ public abstract class BaseListFragment extends Fragment implements ResultStarter
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         listView = view.findViewById(android.R.id.list);
-        View emptyView = view.findViewById(android.R.id.empty);
-        if (emptyView != null) {
-            listView.setEmptyView(emptyView);
-        }
-        listView.setOnItemClickListener((parent, v, position, id) -> onListItemClick(listView, v, position, id));
+        ItemLists.setUp(listView);
+        emptyView = view.findViewById(android.R.id.empty);
         if (listAdapter != null) {
             listView.setAdapter(listAdapter);
         }
+        updateEmptyView();
     }
 
     @Override
     public void onDestroyView() {
         listView = null;
+        emptyView = null;
         super.onDestroyView();
     }
 
@@ -72,22 +90,42 @@ public abstract class BaseListFragment extends Fragment implements ResultStarter
         resultLauncher.save(outState);
     }
 
-    public ListView getListView() {
+    public RecyclerView getListView() {
         return listView;
     }
 
-    public void setListAdapter(ListAdapter adapter) {
+    public void setListAdapter(ItemListAdapter<?> adapter) {
+        if (listAdapter != null) {
+            listAdapter.unregisterAdapterDataObserver(emptyViewObserver);
+        }
         listAdapter = adapter;
+        if (adapter != null) {
+            adapter.setOnItemClickListener(this::onListItemClick);
+            adapter.setOnItemLongClickListener(this::onListItemLongClick);
+            adapter.registerAdapterDataObserver(emptyViewObserver);
+        }
         if (listView != null) {
             listView.setAdapter(adapter);
+            updateEmptyView();
         }
     }
 
-    public ListAdapter getListAdapter() {
+    public ItemListAdapter<?> getListAdapter() {
         return listAdapter;
     }
 
-    protected void onListItemClick(ListView l, View v, int position, long id) {
+    private void updateEmptyView() {
+        if (listView != null) {
+            ItemLists.showEmptyView(listView, emptyView);
+        }
+    }
+
+    protected void onListItemClick(View v, int position, long id) {
+    }
+
+    /** Long press on a row; return true if handled. */
+    protected boolean onListItemLongClick(View v, int position, long id) {
+        return false;
     }
 
     protected <T extends View> T findViewById(int id) {

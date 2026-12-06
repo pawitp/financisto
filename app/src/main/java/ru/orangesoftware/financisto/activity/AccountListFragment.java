@@ -21,7 +21,6 @@ import android.view.LayoutInflater;
 import android.view.MenuInflater;
 import android.view.View;
 import android.widget.ImageButton;
-import android.widget.ListAdapter;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 
@@ -32,6 +31,7 @@ import java.util.concurrent.TimeUnit;
 import greendroid.widget.QuickActionGrid;
 import greendroid.widget.QuickActionWidget;
 import ru.orangesoftware.financisto.R;
+import ru.orangesoftware.financisto.adapter.ItemListAdapter;
 import ru.orangesoftware.financisto.adapter.AccountListAdapter2;
 import ru.orangesoftware.financisto.blotter.BlotterFilter;
 import ru.orangesoftware.financisto.blotter.TotalCalculationTask;
@@ -71,12 +71,14 @@ public class AccountListFragment extends AbstractListFragment {
 
     private void setupUi() {
         findViewById(R.id.integrity_error).setOnClickListener(v -> v.setVisibility(View.GONE));
-        getListView().setOnItemLongClickListener((parent, view, position, id) -> {
-            selectedId = id;
-            prepareAccountActionGrid();
-            accountActionGrid.show(view);
-            return true;
-        });
+    }
+
+    @Override
+    protected boolean onListItemLongClick(View view, int position, long id) {
+        selectedId = id;
+        prepareAccountActionGrid();
+        accountActionGrid.show(view);
+        return true;
     }
 
     protected void prepareAccountActionGrid() {
@@ -185,7 +187,7 @@ public class AccountListFragment extends AbstractListFragment {
     }
 
     @Override
-    protected ListAdapter createAdapter(Cursor cursor) {
+    protected ItemListAdapter<?> createAdapter(Cursor cursor) {
         return new AccountListAdapter2(requireContext(), cursor);
     }
 

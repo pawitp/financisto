@@ -26,7 +26,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ListView;
 
 import java.util.ArrayList;
 
@@ -49,7 +48,7 @@ public class ReportsListFragment extends BaseListFragment {
 	}
 	
 	@Override
-	protected void onListItemClick(ListView l, View v, int position, long id) {
+	protected void onListItemClick(View v, int position, long id) {
 		if (reports[position].isConventionalBarReport()) {
 			// Conventional Bars reports
 			Intent intent = new Intent(requireContext(), ReportActivity.class);

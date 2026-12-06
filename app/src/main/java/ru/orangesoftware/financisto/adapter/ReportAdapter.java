@@ -12,25 +12,25 @@ package ru.orangesoftware.financisto.adapter;
 
 import android.content.Context;
 import android.graphics.Rect;
-import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.List;
+
 import ru.orangesoftware.financisto.graph.Amount;
 import ru.orangesoftware.financisto.graph.GraphUnit;
 import ru.orangesoftware.financisto.graph.GraphWidget;
 
-import java.util.List;
+public class ReportAdapter extends ItemListAdapter<ReportAdapter.Holder> {
 
-public class ReportAdapter extends BaseAdapter {
-		
-	private final Context context; 
 	private final List<GraphUnit> units;
-
 	private long maxAmount = 0;
 	private long maxAmountWidth = 0;
-	
+
 	public ReportAdapter(Context context, List<GraphUnit> units) {
-		this.context = context;
+		super(context);
 		this.units = units;
 		Rect rect = new Rect();
 		for (GraphUnit u : units) {
@@ -40,18 +40,18 @@ public class ReportAdapter extends BaseAdapter {
 				a.amountTextWidth = rect.width();
 				a.amountTextHeight = rect.height();
 				maxAmount = Math.max(maxAmount, Math.abs(a.amount));
-				maxAmountWidth = Math.max(maxAmountWidth, a.amountTextWidth);			
-			}			
+				maxAmountWidth = Math.max(maxAmountWidth, a.amountTextWidth);
+			}
 		}
 	}
 
 	@Override
-	public int getCount() {
+	public int getItemCount() {
 		return units.size();
 	}
 
 	@Override
-	public Object getItem(int position) {
+	public GraphUnit getItem(int position) {
 		return units.get(position);
 	}
 
@@ -61,11 +61,25 @@ public class ReportAdapter extends BaseAdapter {
 	}
 
 	@Override
-	public View getView(int position, View convertView, ViewGroup parent) {
-		GraphUnit unit = units.get(position);
-		GraphWidget w = new GraphWidget(context, unit, maxAmount, maxAmountWidth);
+	protected Holder createHolder(@NonNull ViewGroup parent, int viewType) {
+		GraphWidget w = new GraphWidget(context);
+		w.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 		w.setPadding(5, 10, 5, 5);
-		return w;
+		return new Holder(w);
+	}
+
+	@Override
+	public void onBindViewHolder(@NonNull Holder holder, int position) {
+		holder.widget.setUnit(units.get(position), maxAmount, maxAmountWidth);
+	}
+
+	static class Holder extends RecyclerView.ViewHolder {
+		final GraphWidget widget;
+
+		Holder(GraphWidget widget) {
+			super(widget);
+			this.widget = widget;
+		}
 	}
 
 }

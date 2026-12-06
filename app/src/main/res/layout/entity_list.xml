@@ -18,10 +18,10 @@
         style="@style/SearchField"
         a:hint="Type name..." /> <!-- todo.mb -->
 
-    <ListView
+    <androidx.recyclerview.widget.RecyclerView
         a:id="@android:id/list"
         a:layout_width="match_parent"
-        a:layout_height="wrap_content"
+        a:layout_height="0dp"
         a:layout_weight="1" />
 
     <TextView

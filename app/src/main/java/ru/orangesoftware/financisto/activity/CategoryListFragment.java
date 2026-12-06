@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Map;
 
 import ru.orangesoftware.financisto.R;
+import ru.orangesoftware.financisto.adapter.ItemListAdapter;
 import ru.orangesoftware.financisto.adapter.CategoryListAdapter2;
 import ru.orangesoftware.financisto.model.Category;
 import ru.orangesoftware.financisto.model.CategoryTree;
@@ -83,7 +84,7 @@ public class CategoryListFragment extends AbstractListFragment {
     }
 
     @Override
-    protected ListAdapter createAdapter(Cursor cursor) {
+    protected ItemListAdapter<?> createAdapter(Cursor cursor) {
         CategoryListAdapter2 a = new CategoryListAdapter2(requireContext(), categories);
         a.setAttributes(attributes);
         return a;
@@ -170,11 +171,11 @@ public class CategoryListFragment extends AbstractListFragment {
     }
 
     protected void notifyDataSetChanged() {
-        ((CategoryListAdapter2) adapter).notifyDataSetChanged();
+        ((CategoryListAdapter2) adapter).refresh();
     }
 
     protected void notifyDataSetInvalidated() {
-        ((CategoryListAdapter2) adapter).notifyDataSetInvalidated();
+        ((CategoryListAdapter2) adapter).refresh();
     }
 
     private abstract class PositionAction {

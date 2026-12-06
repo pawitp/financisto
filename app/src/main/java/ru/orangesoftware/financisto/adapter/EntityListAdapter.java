@@ -1,25 +1,25 @@
 package ru.orangesoftware.financisto.adapter;
 
 import android.content.Context;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.model.MyEntity;
 
-public class EntityListAdapter<T extends MyEntity> extends BaseAdapter {
+public class EntityListAdapter<T extends MyEntity> extends ItemListAdapter<EntityListAdapter.Holder> {
 
-    private final Context context;
     private List<T> entities;
 
     public EntityListAdapter(Context context, List<T> entities) {
-        this.context = context;
+        super(context);
         this.entities = entities;
     }
 
@@ -29,7 +29,7 @@ public class EntityListAdapter<T extends MyEntity> extends BaseAdapter {
     }
 
     @Override
-    public int getCount() {
+    public int getItemCount() {
         return entities.size();
     }
 
@@ -44,44 +44,27 @@ public class EntityListAdapter<T extends MyEntity> extends BaseAdapter {
     }
 
     @Override
-    public View getView(int position, View convertView, ViewGroup parent) {
-        View view = EntityEnumViewHolder.create(context, convertView, parent);
-        EntityEnumViewHolder holder = (EntityEnumViewHolder) view.getTag();
+    protected Holder createHolder(@NonNull ViewGroup parent, int viewType) {
+        return new Holder(inflater.inflate(R.layout.entity_list_item, parent, false));
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull Holder holder, int position) {
         MyEntity e = getItem(position);
         holder.title.setText(e.title);
         holder.icon.setImageResource(e.isActive ? R.drawable.entity_active_icon : R.drawable.entity_inactive_icon);
-        return view;
     }
 
-    private static class EntityEnumViewHolder {
+    static class Holder extends RecyclerView.ViewHolder {
 
-        public final ImageView icon;
-        public final TextView title;
+        final ImageView icon;
+        final TextView title;
 
-        private EntityEnumViewHolder(ImageView icon, TextView title) {
-            this.icon = icon;
-            this.title = title;
+        Holder(View view) {
+            super(view);
+            icon = view.findViewById(R.id.icon);
+            title = view.findViewById(R.id.line1);
         }
-
-        public static View create(Context context, View convertView, ViewGroup parent) {
-            if (convertView == null) {
-                LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-                View view = inflater.inflate(R.layout.entity_list_item, parent, false);
-                view.setTag(EntityEnumViewHolder.create(view));
-                return view;
-            } else {
-                return convertView;
-            }
-        }
-
-        private static EntityEnumViewHolder create(View convertView) {
-            ImageView icon = convertView.findViewById(R.id.icon);
-            TextView title = convertView.findViewById(R.id.line1);
-            EntityEnumViewHolder holder = new EntityEnumViewHolder(icon, title);
-            convertView.setTag(holder);
-            return holder;
-        }
-
     }
 
 }

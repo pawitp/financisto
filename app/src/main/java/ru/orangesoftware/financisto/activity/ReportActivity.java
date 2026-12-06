@@ -26,7 +26,6 @@ import android.view.animation.AnimationSet;
 import android.view.animation.LayoutAnimationController;
 import android.view.animation.TranslateAnimation;
 import android.widget.ImageButton;
-import android.widget.ListView;
 import android.widget.TextView;
 
 import org.achartengine.ChartFactory;
@@ -37,6 +36,9 @@ import org.achartengine.renderer.SimpleSeriesRenderer;
 import java.math.BigDecimal;
 
 import ru.orangesoftware.financisto.R;
+import androidx.recyclerview.widget.RecyclerView;
+
+import ru.orangesoftware.financisto.adapter.ItemLists;
 import ru.orangesoftware.financisto.adapter.ReportAdapter;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.db.DatabaseHelper.ReportColumns;
@@ -58,7 +60,7 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
     public static final String FILTER_INCOME_EXPENSE = "FILTER_INCOME_EXPENSE";
     
 	private DatabaseAdapter db;
-	private ListView listView;
+	private RecyclerView listView;
 	private ImageButton bFilter;
     private ImageButton bToggle;
     private Report currentReport;
@@ -74,8 +76,8 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.report);
 		listView = findViewById(android.R.id.list);
-		listView.setEmptyView(findViewById(android.R.id.empty));
-		listView.setOnItemClickListener((parent, view, position, id) -> onListItemClick(id));
+		ItemLists.setUp(listView);
+		ItemLists.showEmptyView(listView, findViewById(android.R.id.empty));
 
         db = new DatabaseAdapter(this);
 		db.open();
@@ -292,7 +294,9 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
             displayTotal(data.total);
             ((TextView) findViewById(android.R.id.empty)).setText(R.string.empty_report);
             ReportAdapter adapter = new ReportAdapter(ReportActivity.this, data.units);
+            adapter.setOnItemClickListener((view, position, id) -> onListItemClick(id));
             listView.setAdapter(adapter);
+            ItemLists.showEmptyView(listView, findViewById(android.R.id.empty));
             applyAnimationToListView();
         }
 

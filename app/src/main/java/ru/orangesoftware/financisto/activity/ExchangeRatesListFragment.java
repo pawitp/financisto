@@ -16,14 +16,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.BaseAdapter;
 import android.widget.ImageButton;
-import android.widget.ListAdapter;
 import android.widget.Spinner;
 import android.widget.SpinnerAdapter;
 
@@ -31,7 +28,10 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
+import androidx.annotation.NonNull;
+
 import ru.orangesoftware.financisto.R;
+import ru.orangesoftware.financisto.adapter.ItemListAdapter;
 import ru.orangesoftware.financisto.adapter.GenericViewHolder;
 import ru.orangesoftware.financisto.model.Currency;
 import ru.orangesoftware.financisto.rates.ExchangeRate;
@@ -162,7 +162,7 @@ public class ExchangeRatesListFragment extends AbstractListFragment {
         Currency toCurrency = (Currency) toCurrencySpinner.getSelectedItem();
         if (fromCurrency != null && toCurrency != null) {
             List<ExchangeRate> rates = db.findRates(fromCurrency, toCurrency);
-            ListAdapter adapter = new ExchangeRateListAdapter(requireContext(), rates);
+            ExchangeRateListAdapter adapter = new ExchangeRateListAdapter(requireContext(), rates);
             setListAdapter(adapter);
         }
     }
@@ -193,7 +193,7 @@ public class ExchangeRatesListFragment extends AbstractListFragment {
     }
 
     @Override
-    protected ListAdapter createAdapter(Cursor cursor) {
+    protected ItemListAdapter<?> createAdapter(Cursor cursor) {
         return null;
     }
 
@@ -306,20 +306,17 @@ public class ExchangeRatesListFragment extends AbstractListFragment {
 
     }
 
-    private class ExchangeRateListAdapter extends BaseAdapter {
+    private class ExchangeRateListAdapter extends ItemListAdapter<GenericViewHolder> {
 
-        private final Context context;
-        private final LayoutInflater inflater;
         private final List<ExchangeRate> rates;
 
         private ExchangeRateListAdapter(Context context, List<ExchangeRate> rates) {
-            this.context = context;
-            this.inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+            super(context);
             this.rates = rates;
         }
 
         @Override
-        public int getCount() {
+        public int getItemCount() {
             return rates.size();
         }
 
@@ -334,18 +331,15 @@ public class ExchangeRatesListFragment extends AbstractListFragment {
         }
 
         @Override
-        public View getView(int position, View convertView, ViewGroup parent) {
-            GenericViewHolder v;
-            if (convertView == null) {
-                convertView = inflater.inflate(R.layout.generic_list_item, parent, false);
-                v = GenericViewHolder.createAndTag(convertView);
-            } else {
-                v = (GenericViewHolder) convertView.getTag();
-            }
+        protected GenericViewHolder createHolder(@NonNull ViewGroup parent, int viewType) {
+            return new GenericViewHolder(inflater.inflate(R.layout.generic_list_item, parent, false));
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull GenericViewHolder v, int position) {
             ExchangeRate rate = getItem(position);
             v.lineView.setText(formatRateDate(context, rate.date));
             v.amountView.setText(nf.format(rate.rate));
-            return convertView;
         }
     }
 

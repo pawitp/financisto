@@ -20,17 +20,17 @@ import ru.orangesoftware.financisto.model.Category;
 import ru.orangesoftware.financisto.model.CategoryTree;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.View.OnClickListener;
-import android.widget.BaseAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-public class CategoryListAdapter2 extends BaseAdapter {
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
 
-	private final LayoutInflater inflater;
+public class CategoryListAdapter2 extends ItemListAdapter<CategoryListAdapter2.Holder> {
+
 	private CategoryTree<Category> categories;
 	private Map<Long, String> attributes;
 
@@ -46,7 +46,7 @@ public class CategoryListAdapter2 extends BaseAdapter {
     private final int levelPadding;
 
 	public CategoryListAdapter2(Context context, CategoryTree<Category> categories) {
-		this.inflater = (LayoutInflater)context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+		super(context);
 		this.categories = categories;
         Resources resources = context.getResources();
         this.expandedDrawable = resources.getDrawable(R.drawable.expander_ic_maximized, null);
@@ -76,7 +76,7 @@ public class CategoryListAdapter2 extends BaseAdapter {
 	}
 
 	@Override
-	public int getCount() {
+	public int getItemCount() {
 		return list.size();
 	}
 
@@ -91,14 +91,12 @@ public class CategoryListAdapter2 extends BaseAdapter {
 	}
 
 	@Override
-	public View getView(final int position, View convertView, ViewGroup parent) {
-		Holder h;
-		if (convertView == null) {
-			convertView = inflater.inflate(R.layout.category_list_item2, parent, false);
-			h = Holder.create(convertView);
-		} else {
-			h = (Holder)convertView.getTag();
-		}
+	protected Holder createHolder(@NonNull ViewGroup parent, int viewType) {
+		return new Holder(inflater.inflate(R.layout.category_list_item2, parent, false));
+	}
+
+	@Override
+	public void onBindViewHolder(@NonNull Holder h, int position) {
         TextView indicator = h.indicator;
 		ImageView span = h.span;
 		TextView title = h.title;
@@ -138,7 +136,6 @@ public class CategoryListAdapter2 extends BaseAdapter {
         } else {
             indicator.setBackgroundColor(otherColor);
         }
-		return convertView;
 	}
 	
 	public void onListItemClick(long id) {
@@ -147,17 +144,17 @@ public class CategoryListAdapter2 extends BaseAdapter {
 		} else {
 			state.add(id);
 		}
-		notifyDataSetChanged();
+		refresh();
 	}
 	
 	public void collapseAllCategories() {
 		state.clear();
-		notifyDataSetChanged();
+		refresh();
 	}
 
 	public void expandAllCategories() {
 		expandAllCategories(categories);
-		notifyDataSetChanged();
+		refresh();
 	}
 	
 	private void expandAllCategories(CategoryTree<Category> categories) {
@@ -170,10 +167,10 @@ public class CategoryListAdapter2 extends BaseAdapter {
 		}		
 	}
 	
-	@Override
-	public void notifyDataSetChanged() {
+	/** Rebuilds the visible rows from the tree and the expanded state. */
+	public void refresh() {
 		recreatePlainList();
-		super.notifyDataSetChanged();		
+		notifyDataSetChanged();
 	}
 
 	public void setCategories(CategoryTree<Category> categories) {
@@ -185,21 +182,19 @@ public class CategoryListAdapter2 extends BaseAdapter {
 		this.attributes = attributes;	
 	}
 
-	private static class Holder {
+	static class Holder extends RecyclerView.ViewHolder {
 		
         public TextView indicator;
 		public ImageView span;
 		public TextView title;
 		public TextView label;
 
-		public static Holder create(View convertView) {
-			Holder h = new Holder();
-            h.indicator = (TextView)convertView.findViewById(R.id.indicator);
-			h.span = (ImageView)convertView.findViewById(R.id.span);
-			h.title = (TextView)convertView.findViewById(R.id.line1);
-			h.label = (TextView)convertView.findViewById(R.id.label);
-			convertView.setTag(h);
-			return h;
+		Holder(View convertView) {
+			super(convertView);
+            indicator = (TextView)convertView.findViewById(R.id.indicator);
+			span = (ImageView)convertView.findViewById(R.id.span);
+			title = (TextView)convertView.findViewById(R.id.line1);
+			label = (TextView)convertView.findViewById(R.id.label);
 		}
 		
 	}

@@ -10,33 +10,31 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.adapter;
 
-import ru.orangesoftware.financisto.R;
-import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import android.content.Context;
 import android.database.Cursor;
-import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ResourceCursorAdapter;
 
-public abstract class AbstractGenericListAdapter extends ResourceCursorAdapter {
+import androidx.annotation.NonNull;
+
+import ru.orangesoftware.financisto.R;
+import ru.orangesoftware.financisto.db.DatabaseAdapter;
+
+public abstract class AbstractGenericListAdapter extends CursorItemAdapter<GenericViewHolder> {
 
 	public AbstractGenericListAdapter(DatabaseAdapter db, Context context, Cursor c) {
-		super(context, R.layout.generic_list_item, c, 0);
+		super(context, c);
 	}
 
 	@Override
-	public View newView(Context context, Cursor cursor, ViewGroup parent) {
-		View view = super.newView(context, cursor, parent);
-		GenericViewHolder.createAndTag(view);
-		return view;
+	protected GenericViewHolder createHolder(@NonNull ViewGroup parent, int viewType) {
+		return new GenericViewHolder(inflater.inflate(R.layout.generic_list_item, parent, false));
 	}
-	
+
 	@Override
-	public void bindView(View view, Context context, Cursor cursor) {
-		GenericViewHolder views = (GenericViewHolder)view.getTag();
-		bindView(views, context, cursor);
+	protected void bind(GenericViewHolder holder, Cursor cursor) {
+		bindView(holder, context, cursor);
 	}
 
 	protected abstract void bindView(GenericViewHolder v, Context context, Cursor cursor);
-	
+
 }

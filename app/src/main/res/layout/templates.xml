@@ -12,9 +12,9 @@
 	a:minWidth="300dp" a:orientation="vertical">
 	<EditText style="@style/SearchField" a:id="@+id/searchFilter" a:hint="Type template..."/> <!-- todo.mb move to res -->
 	
-	<ListView a:id="@android:id/list" a:layout_width="match_parent"
-		a:layout_weight="1" a:layout_height="wrap_content">
-	</ListView>
+	<androidx.recyclerview.widget.RecyclerView a:id="@android:id/list" a:layout_width="match_parent"
+		a:layout_weight="1" a:layout_height="0dp">
+	</androidx.recyclerview.widget.RecyclerView>
 	<TextView a:id="@id/android:empty" a:layout_width="match_parent"
 		a:layout_weight="1" a:gravity="center" a:text="@string/no_transactions"
 		a:layout_height="?android:attr/listPreferredItemHeight" />

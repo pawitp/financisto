@@ -10,26 +10,30 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.adapter;
 
-import ru.orangesoftware.financisto.R;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-public class GenericViewHolder {
-	public TextView lineView;
-	public TextView labelView;
-	public TextView numberView;
-	public TextView amountView;
-	public ImageView iconView;
-	
-	public static GenericViewHolder createAndTag(View view) {
-		GenericViewHolder views = new GenericViewHolder();
-		views.lineView = (TextView)view.findViewById(R.id.line1);
-		views.labelView = (TextView)view.findViewById(R.id.label);
-		views.numberView = (TextView)view.findViewById(R.id.number);
-		views.amountView = (TextView)view.findViewById(R.id.date);
-		views.iconView = (ImageView) view.findViewById(R.id.icon);
-		view.setTag(views);
-		return views;
+import androidx.recyclerview.widget.RecyclerView;
+
+import ru.orangesoftware.financisto.R;
+
+/** Views of generic_list_item. */
+public class GenericViewHolder extends RecyclerView.ViewHolder {
+
+	public final TextView lineView;
+	public final TextView labelView;
+	public final TextView numberView;
+	public final TextView amountView;
+	public final ImageView iconView;
+
+	public GenericViewHolder(View view) {
+		super(view);
+		lineView = view.findViewById(R.id.line1);
+		labelView = view.findViewById(R.id.label);
+		numberView = view.findViewById(R.id.number);
+		amountView = view.findViewById(R.id.date);
+		iconView = view.findViewById(R.id.icon);
 	}
+
 }
