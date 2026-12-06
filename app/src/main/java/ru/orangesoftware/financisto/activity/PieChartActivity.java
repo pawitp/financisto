@@ -4,7 +4,6 @@ import ru.orangesoftware.financisto.databinding.PieChartBinding;
 import ru.orangesoftware.financisto.databinding.PieChartLegendItemBinding;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -12,6 +11,7 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.Arrays;
 import java.util.Locale;
 
 import ru.orangesoftware.financisto.R;
@@ -22,6 +22,9 @@ import ru.orangesoftware.financisto.graph.PieChartView;
  * as a share of all income and expense together.
  */
 public class PieChartActivity extends BaseActivity {
+
+    /** Five validated slice colors; see colors.xml. */
+    private static final int MAX_SLICES = 5;
 
     private PieChartBinding binding;
 
@@ -46,52 +49,101 @@ public class PieChartActivity extends BaseActivity {
             amounts = new long[0];
         }
 
-        int[] colors = generateColors(amounts.length);
-        float[] values = new float[amounts.length];
         double total = 0;
-        for (int i = 0; i < amounts.length; i++) {
-            values[i] = Math.abs(amounts[i]);
-            total += values[i];
+        for (long amount : amounts) {
+            total += Math.abs(amount);
+        }
+        // largest first; past MAX_SLICES the smallest fold into one gray "Other" slice
+        Integer[] order = new Integer[amounts.length];
+        for (int i = 0; i < order.length; i++) {
+            order[i] = i;
+        }
+        final long[] a = amounts;
+        Arrays.sort(order, (x, y) -> Long.compare(Math.abs(a[y]), Math.abs(a[x])));
+        int named = namedSlices(amounts.length);
+        boolean hasOther = named < amounts.length;
+        int[] palette = palette();
+        int otherColor = getColor(R.color.chart_other);
+
+        float[] values = new float[named + (hasOther ? 1 : 0)];
+        int[] colors = new int[values.length];
+        long other = 0;
+        for (int k = 0; k < order.length; k++) {
+            long amount = Math.abs(amounts[order[k]]);
+            if (k < named) {
+                values[k] = amount;
+                colors[k] = palette[k];
+            } else {
+                other += amount;
+            }
+        }
+        if (hasOther) {
+            values[named] = other;
+            colors[named] = otherColor;
         }
         PieChartView chart = binding.chart;
+        chart.setGapColor(getColor(R.color.ui_background));
         chart.setData(values, colors);
 
         LinearLayout legend = binding.legend;
         LayoutInflater inflater = getLayoutInflater();
         StringBuilder description = new StringBuilder();
-        for (int i = 0; i < amounts.length; i++) {
-            PieChartLegendItemBinding row = PieChartLegendItemBinding.inflate(inflater, legend, false);
-            GradientDrawable swatch = new GradientDrawable();
-            swatch.setShape(GradientDrawable.OVAL);
-            swatch.setColor(colors[i]);
-            row.swatch.setBackground(swatch);
-            row.name.setText(names[i]);
-            TextView share = row.share;
-            String percent = formatShare(amounts[i], total);
-            share.setText(percent);
-            share.setTextColor(getColor(amounts[i] > 0 ? R.color.positive_amount : R.color.negative_amount));
-            legend.addView(row.getRoot());
-            description.append(names[i]).append(' ').append(percent).append(". ");
+        for (int k = 0; k < order.length; k++) {
+            int i = order[k];
+            if (k == named) {
+                String share = formatPercent(other, total);
+                addLegendRow(inflater, legend, otherColor, getString(R.string.other), share, getColor(R.color.ui_text_secondary), false);
+                description.append(getString(R.string.other)).append(' ').append(share).append(". ");
+            }
+            String share = formatShare(amounts[i], total);
+            int shareColor = getColor(amounts[i] > 0 ? R.color.positive_amount : R.color.negative_amount);
+            addLegendRow(inflater, legend, k < named ? colors[k] : 0, names[i], share, shareColor, k >= named);
+            description.append(names[i]).append(' ').append(share).append(". ");
         }
         chart.setContentDescription(description);
         binding.empty.setVisibility(amounts.length == 0 ? View.VISIBLE : View.GONE);
         chart.setVisibility(amounts.length == 0 ? View.GONE : View.VISIBLE);
     }
 
-    static String formatShare(long amount, double total) {
-        double percent = total > 0 ? 100.0 * Math.abs(amount) / total : 0;
-        String sign = amount > 0 ? "+" : "−";
-        return percent < 1 && percent > 0
-                ? sign + "<1%"
-                : sign + String.format(Locale.getDefault(), "%.0f%%", percent);
+    private void addLegendRow(LayoutInflater inflater, LinearLayout legend, int color, String name, String share,
+                              int shareColor, boolean inOther) {
+        PieChartLegendItemBinding row = PieChartLegendItemBinding.inflate(inflater, legend, false);
+        if (color != 0) {
+            GradientDrawable swatch = new GradientDrawable();
+            swatch.setShape(GradientDrawable.OVAL);
+            swatch.setColor(color);
+            row.swatch.setBackground(swatch);
+        } else {
+            // entries inside "Other" sit under its row, without a slice color of their own
+            row.swatch.setVisibility(View.INVISIBLE);
+        }
+        if (inOther) {
+            row.getRoot().setPaddingRelative(row.getRoot().getPaddingStart() * 2, 0, row.getRoot().getPaddingEnd(), 0);
+            row.name.setTextColor(getColor(R.color.ui_text_secondary));
+        }
+        row.name.setText(name);
+        row.share.setText(share);
+        row.share.setTextColor(shareColor);
+        legend.addView(row.getRoot());
     }
 
-    static int[] generateColors(int n) {
-        int[] colors = new int[n];
-        for (int i = 0; i < n; i++) {
-            colors[i] = Color.HSVToColor(new float[]{360f * i / n, .65f, .85f});
-        }
-        return colors;
+    /** All slices get a color when there are at most five; otherwise the four largest do. */
+    static int namedSlices(int count) {
+        return count <= MAX_SLICES ? count : MAX_SLICES - 1;
+    }
+
+    private int[] palette() {
+        return new int[]{getColor(R.color.chart_series_1), getColor(R.color.chart_series_2), getColor(R.color.chart_series_3),
+                getColor(R.color.chart_series_4), getColor(R.color.chart_series_5)};
+    }
+
+    static String formatPercent(long amount, double total) {
+        double percent = total > 0 ? 100.0 * Math.abs(amount) / total : 0;
+        return percent < 1 && percent > 0 ? "<1%" : String.format(Locale.getDefault(), "%.0f%%", percent);
+    }
+
+    static String formatShare(long amount, double total) {
+        return (amount > 0 ? "+" : "\u2212") + formatPercent(amount, total);
     }
 
 }

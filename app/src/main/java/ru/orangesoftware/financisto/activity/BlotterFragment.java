@@ -268,10 +268,10 @@ public class BlotterFragment extends AbstractListFragment {
 
     private void prepareAddButtonActions() {
         addButtonActions = new ActionSheet(requireContext());
-        addButtonActions.add(R.drawable.actionbar_add_big, R.string.transaction);
+        addButtonActions.add(R.drawable.ic_action_add, R.string.transaction);
         addButtonActions.add(R.drawable.ic_action_transfer, R.string.transfer);
         if (addTemplateToAddButton()) {
-            addButtonActions.add(R.drawable.actionbar_tiles_large, R.string.template);
+            addButtonActions.add(R.drawable.ic_action_template, R.string.template);
         } else {
             addButtonActions.setNumColumns(2);
         }

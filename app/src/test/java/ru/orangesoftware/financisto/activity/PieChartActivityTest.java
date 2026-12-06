@@ -25,10 +25,28 @@ public class PieChartActivityTest {
                         new String[]{"Salary", "Food", "Rent"}, new long[]{3000, -1000, -2000})).setup().get();
         LinearLayout legend = activity.findViewById(R.id.legend);
         assertEquals(3, legend.getChildCount());
-        assertEquals("Food", ((TextView) legend.getChildAt(1).findViewById(R.id.name)).getText().toString());
-        assertEquals("−17%", ((TextView) legend.getChildAt(1).findViewById(R.id.share)).getText().toString());
+        // largest share first
+        assertEquals("Rent", ((TextView) legend.getChildAt(1).findViewById(R.id.name)).getText().toString());
+        assertEquals("−33%", ((TextView) legend.getChildAt(1).findViewById(R.id.share)).getText().toString());
+        assertEquals("Food", ((TextView) legend.getChildAt(2).findViewById(R.id.name)).getText().toString());
         assertEquals(View.VISIBLE, activity.findViewById(R.id.chart).getVisibility());
         assertEquals(View.GONE, activity.findViewById(android.R.id.empty).getVisibility());
+    }
+
+    @Test
+    public void folds_the_smallest_shares_into_other_past_five_slices() {
+        PieChartActivity activity = Robolectric.buildActivity(PieChartActivity.class,
+                PieChartActivity.intent(ApplicationProvider.getApplicationContext(),
+                        new String[]{"A", "B", "C", "D", "E", "F"}, new long[]{-600, -500, -400, -300, -150, -50})).setup().get();
+        LinearLayout legend = activity.findViewById(R.id.legend);
+        // four colored rows, the "Other" row, then the two entries inside it
+        assertEquals(7, legend.getChildCount());
+        assertEquals(activity.getString(R.string.other), ((TextView) legend.getChildAt(4).findViewById(R.id.name)).getText().toString());
+        assertEquals("10%", ((TextView) legend.getChildAt(4).findViewById(R.id.share)).getText().toString());
+        assertEquals("E", ((TextView) legend.getChildAt(5).findViewById(R.id.name)).getText().toString());
+        assertEquals(View.INVISIBLE, legend.getChildAt(5).findViewById(R.id.swatch).getVisibility());
+        assertEquals(4, PieChartActivity.namedSlices(6));
+        assertEquals(5, PieChartActivity.namedSlices(5));
     }
 
     @Test

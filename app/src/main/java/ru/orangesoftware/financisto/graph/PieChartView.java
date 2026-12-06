@@ -12,9 +12,8 @@ import android.view.View;
  */
 public class PieChartView extends View {
 
-    private static final float GAP_DEGREES = 1.5f;
-
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint gapPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF oval = new RectF();
     private float[] values = new float[0];
     private int[] colors = new int[0];
@@ -28,6 +27,13 @@ public class PieChartView extends View {
         super(context, attrs);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.BUTT);
+        gapPaint.setStrokeWidth(2 * getResources().getDisplayMetrics().density);
+    }
+
+    /** Slices are separated by a 2dp line in this color, normally the surface behind the chart. */
+    public void setGapColor(int color) {
+        gapPaint.setColor(color);
+        invalidate();
     }
 
     public void setData(float[] values, int[] colors) {
@@ -68,7 +74,6 @@ public class PieChartView extends View {
         for (float v : values) {
             if (v != 0) slices++;
         }
-        float gap = slices > 1 ? GAP_DEGREES : 0;
         float start = -90f;
         for (int i = 0; i < values.length; i++) {
             float sweep = 360f * Math.abs(values[i]) / total;
@@ -76,10 +81,22 @@ public class PieChartView extends View {
                 continue;
             }
             paint.setColor(colors[i % colors.length]);
-            // keep tiny slices visible instead of letting the gap swallow them
-            float drawn = Math.max(sweep - gap, Math.min(sweep, 0.5f));
-            canvas.drawArc(oval, start + (sweep - drawn) / 2f, drawn, false, paint);
+            canvas.drawArc(oval, start, sweep, false, paint);
             start += sweep;
+        }
+        if (slices > 1) {
+            // a constant-width gap at each boundary, from the inner to the outer edge
+            float inner = r - stroke / 2f, outer = r + stroke / 2f;
+            start = -90f;
+            for (float v : values) {
+                if (v == 0) {
+                    continue;
+                }
+                double a = Math.toRadians(start);
+                float cos = (float) Math.cos(a), sin = (float) Math.sin(a);
+                canvas.drawLine(cx + inner * cos, cy + inner * sin, cx + outer * cos, cy + outer * sin, gapPaint);
+                start += 360f * Math.abs(v) / total;
+            }
         }
     }
 

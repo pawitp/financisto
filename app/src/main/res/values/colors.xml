@@ -40,4 +40,12 @@
     <color name="integrity_error_background">#B3261E</color>
     <color name="ic_launcher_background">#FFF3E0</color>
     <color name="chart_mean">#1565C0</color>
+    <!-- pie chart slices: a validated categorical order (blue, orange, aqua, yellow, magenta);
+         green and red are left out because they mean income and expense -->
+    <color name="chart_series_1">#257DE0</color>
+    <color name="chart_series_2">#F47230</color>
+    <color name="chart_series_3">#00B894</color>
+    <color name="chart_series_4">#F2A600</color>
+    <color name="chart_series_5">#EE7FAC</color>
+    <color name="chart_other">#8A8A8A</color>
 </resources>
