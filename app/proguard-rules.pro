@@ -6,16 +6,19 @@
 # and uses a field's name as its column name when it has no @Column, and the
 # class's simple name as the table name when it has no @Table. Queries also
 # name fields as strings. So entity classes, their no-argument constructors
-# and every public field of the model classes keep their names.
+# and the fields of the model classes keep their names.
+# Keep every field, not only the public ones: R8 may otherwise make a private
+# field public and drop its annotations, and the ORM then maps it as a column
+# (a private @Transient DecimalFormat in Currency crashed the app at start).
 -keepattributes RuntimeVisibleAnnotations,AnnotationDefault
 -keep @interface javax.persistence.** { *; }
 -keep @javax.persistence.Entity class * {
     public <init>();
-    public <fields>;
+    <fields>;
 }
 -keepclassmembers class ru.orangesoftware.financisto.model.** {
     public <init>();
-    public <fields>;
+    <fields>;
 }
 # MyEntityActivity and MyEntityManager create entities with
 # getDeclaredConstructor().newInstance().
