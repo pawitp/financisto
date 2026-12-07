@@ -26,7 +26,9 @@ final class ArrowPopupBackground extends Drawable {
     private final float radius, arrowHalfWidth, arrowHeight;
     private final Path path = new Path();
     private boolean arrowOnTop = true;
+    private boolean arrowShown = true;
     private float arrowX;
+    private float arrowTipX = Float.NaN;
 
     ArrowPopupBackground(int fillColor, int strokeColor, float strokeWidth, float radius,
                          float arrowWidth, float arrowHeight) {
@@ -46,6 +48,24 @@ final class ArrowPopupBackground extends Drawable {
 
     boolean isArrowOnTop() {
         return arrowOnTop;
+    }
+
+    boolean isArrowShown() {
+        return arrowShown;
+    }
+
+    /** Where the tip of the arrow is drawn, from the left of the bounds, or NaN without an arrow. */
+    float getArrowTipX() {
+        return arrowTipX;
+    }
+
+    /** Hides the arrow, e.g. when the popup has to cover the view it would point at. */
+    void setArrowShown(boolean shown) {
+        if (shown != arrowShown) {
+            arrowShown = shown;
+            updatePath();
+            invalidateSelf();
+        }
     }
 
     /** Puts the tip of the arrow {@code x} from the left edge, e.g. at the middle of the anchor. */
@@ -93,7 +113,12 @@ final class ArrowPopupBackground extends Drawable {
         float top = b.top + inset + arrowHeight;
         float bottom = b.bottom - inset - arrowHeight;
         path.reset();
+        arrowTipX = Float.NaN;
         if (right <= left || bottom <= top) {
+            return;
+        }
+        if (!arrowShown) {
+            path.addRoundRect(left, top, right, bottom, radius, radius, Path.Direction.CW);
             return;
         }
         // the arrow keeps off the curve of the corners, but the corner beside it shrinks (down to a
@@ -112,6 +137,7 @@ final class ArrowPopupBackground extends Drawable {
         float br = arrowOnTop ? radius : nearRight, bl = arrowOnTop ? radius : nearLeft;
         path.addRoundRect(left, top, right, bottom, new float[]{tl, tl, tr, tr, br, br, bl, bl},
                 Path.Direction.CW);
+        arrowTipX = x - b.left;
         float base = arrowOnTop ? top : bottom;
         float tip = arrowOnTop ? b.top + inset : b.bottom - inset;
         Path arrow = new Path();

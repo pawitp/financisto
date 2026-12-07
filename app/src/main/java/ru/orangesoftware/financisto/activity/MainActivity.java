@@ -68,40 +68,78 @@ public class MainActivity extends BaseActivity {
         int currentIndex = Math.max(0, java.util.Arrays.asList(TAB_TAGS).indexOf(currentTag));
         pager.setCurrentItem(currentIndex, false);
 
-        pager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
-            // pages that have been on screen; a swipe creates the next page before it is selected
-            private final java.util.Set<Integer> shownPages = new java.util.HashSet<>(java.util.List.of(currentIndex));
-            private boolean refreshPending;
-
+        pager.registerOnPageChangeCallback(new PageRefresher(new PageRefresher.Pages() {
             @Override
-            public void onPageSelected(int position) {
-                // a tab that was already open may be out of date: refresh it once it is selected.
-                // A page shown for the first time has just loaded, so it is left alone.
-                boolean shownBefore = !shownPages.add(position);
+            public boolean hasView(int position) {
                 Fragment page = getSupportFragmentManager().findFragmentByTag(pageTag(position));
-                refreshPending = shownBefore && page != null && page.getView() != null;
-                if (!refreshPending) {
-                    return;
-                }
-                if (pager.getScrollState() == ViewPager2.SCROLL_STATE_IDLE) {
-                    refreshSelectedTab();
-                }
+                return page != null && page.getView() != null;
             }
 
             @Override
-            public void onPageScrollStateChanged(int state) {
-                // after a swipe, wait until the page has settled so the queries don't stutter it
-                if (state == ViewPager2.SCROLL_STATE_IDLE && refreshPending) {
-                    refreshSelectedTab();
-                }
+            public int count() {
+                return TAB_TAGS.length;
             }
 
-            private void refreshSelectedTab() {
-                refreshPending = false;
+            @Override
+            public void refreshCurrent() {
                 Log.d("Financisto", "About to update tab " + TAB_TAGS[pager.getCurrentItem()]);
                 refreshCurrentTab();
             }
-        });
+        }));
+    }
+
+    /**
+     * Refreshes a tab when it is selected, as it may be out of date, unless the selection itself
+     * created the page, which has then just loaded. Which pages existed is taken when the swipe or
+     * tap starts: a swipe creates the next page before it is selected, while a page created by an
+     * earlier, abandoned swipe still needs the refresh. The refresh waits until the page has
+     * settled, so the queries don't stutter the swipe.
+     */
+    static final class PageRefresher extends ViewPager2.OnPageChangeCallback {
+
+        interface Pages {
+            boolean hasView(int position);
+
+            int count();
+
+            void refreshCurrent();
+        }
+
+        private final Pages pages;
+        private final java.util.Set<Integer> existingAtStart = new java.util.HashSet<>();
+        private int scrollState = ViewPager2.SCROLL_STATE_IDLE;
+        private boolean refreshPending;
+
+        PageRefresher(Pages pages) {
+            this.pages = pages;
+        }
+
+        @Override
+        public void onPageScrollStateChanged(int state) {
+            if (scrollState == ViewPager2.SCROLL_STATE_IDLE && state != ViewPager2.SCROLL_STATE_IDLE) {
+                existingAtStart.clear();
+                for (int i = 0; i < pages.count(); i++) {
+                    if (pages.hasView(i)) {
+                        existingAtStart.add(i);
+                    }
+                }
+            }
+            scrollState = state;
+            if (state == ViewPager2.SCROLL_STATE_IDLE && refreshPending) {
+                refreshPending = false;
+                pages.refreshCurrent();
+            }
+        }
+
+        @Override
+        public void onPageSelected(int position) {
+            boolean idle = scrollState == ViewPager2.SCROLL_STATE_IDLE;
+            refreshPending = idle ? pages.hasView(position) : existingAtStart.contains(position);
+            if (refreshPending && idle) {
+                refreshPending = false;
+                pages.refreshCurrent();
+            }
+        }
     }
 
     @Override
