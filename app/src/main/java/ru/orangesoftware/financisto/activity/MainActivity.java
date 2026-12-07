@@ -69,14 +69,17 @@ public class MainActivity extends BaseActivity {
         pager.setCurrentItem(currentIndex, false);
 
         pager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            // pages that have been on screen; a swipe creates the next page before it is selected
+            private final java.util.Set<Integer> shownPages = new java.util.HashSet<>(java.util.List.of(currentIndex));
             private boolean refreshPending;
 
             @Override
             public void onPageSelected(int position) {
                 // a tab that was already open may be out of date: refresh it once it is selected.
-                // A page opened for the first time has just loaded, so it is left alone.
-                Fragment page = getSupportFragmentManager().findFragmentByTag("f" + position);
-                refreshPending = page != null && page.getView() != null;
+                // A page shown for the first time has just loaded, so it is left alone.
+                boolean shownBefore = !shownPages.add(position);
+                Fragment page = getSupportFragmentManager().findFragmentByTag(pageTag(position));
+                refreshPending = shownBefore && page != null && page.getView() != null;
                 if (!refreshPending) {
                     return;
                 }
@@ -194,9 +197,13 @@ public class MainActivity extends BaseActivity {
         db.execSQL("update " + table + " set " + field + "=? where _id=?", new Object[]{value, id});
     }
 
+    /** FragmentStateAdapter tags each page's fragment "f" + its item id, which is its position. */
+    private static String pageTag(int position) {
+        return "f" + position;
+    }
+
     public void refreshCurrentTab() {
-        // FragmentStateAdapter tags each page's fragment "f" + its item id, which is its position
-        Fragment current = getSupportFragmentManager().findFragmentByTag("f" + pager.getCurrentItem());
+        Fragment current = getSupportFragmentManager().findFragmentByTag(pageTag(pager.getCurrentItem()));
         if (current instanceof RefreshSupportedActivity && current.getView() != null) {
             RefreshSupportedActivity screen = (RefreshSupportedActivity) current;
             screen.recreateCursor();

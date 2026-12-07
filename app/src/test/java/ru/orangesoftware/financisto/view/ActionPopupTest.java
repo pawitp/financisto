@@ -23,8 +23,8 @@ import ru.orangesoftware.financisto.activity.PickerRowTest;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -50,7 +50,7 @@ public class ActionPopupTest {
         ActionPopup popup = new ActionPopup(activity)
                 .add(R.drawable.ic_action_info, R.string.info)
                 .add(R.drawable.ic_action_edit, R.string.edit)
-                .addDestructive(R.drawable.ic_action_trash, R.string.delete)
+                .add(R.drawable.ic_action_trash, R.string.delete)
                 .add(R.drawable.ic_action_copy, R.string.duplicate)
                 .add(R.drawable.ic_action_tick, R.string.unreconcile)
                 .add(R.drawable.ic_action_double_tick, R.string.reconcile)
@@ -63,11 +63,11 @@ public class ActionPopupTest {
         GridLayout grid = window.getContentView().findViewById(R.id.actions);
         assertEquals(3, grid.getColumnCount());
         assertEquals(6, grid.getChildCount());
-        // Delete stays top right, as in the old popup, in the error color
+        // Delete stays top right, as in the old popup, in the same colour as the other actions
         TextView delete = grid.getChildAt(2).findViewById(R.id.label);
         assertEquals(activity.getString(R.string.delete), delete.getText().toString());
         TextView edit = grid.getChildAt(1).findViewById(R.id.label);
-        assertNotEquals(edit.getCurrentTextColor(), delete.getCurrentTextColor());
+        assertEquals(edit.getCurrentTextColor(), delete.getCurrentTextColor());
         assertEquals(activity.getString(R.string.duplicate),
                 ((TextView) grid.getChildAt(3).findViewById(R.id.label)).getText().toString());
 
@@ -146,6 +146,59 @@ public class ActionPopupTest {
         assertTrue(background.isArrowOnTop());
         background.setState(new int[]{android.R.attr.state_above_anchor});
         assertFalse(background.isArrowOnTop());
+    }
+
+    @Test
+    public void keeps_off_its_row_when_neither_side_has_room_for_the_whole_grid() {
+        FrameLayout root = new FrameLayout(activity);
+        View middle = new View(activity);
+        android.graphics.Rect frame = new android.graphics.Rect();
+        root.addView(middle, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 60));
+        activity.setContentView(root);
+        ShadowLooper.idleMainLooper();
+        middle.getWindowVisibleDisplayFrame(frame);
+        // a row near the middle
+        ((FrameLayout.LayoutParams) middle.getLayoutParams()).topMargin = Math.round(frame.height() * 0.4f);
+        middle.requestLayout();
+        ShadowLooper.idleMainLooper();
+
+        ActionPopup popup = new ActionPopup(activity);
+        for (int i = 0; i < 9; i++) {
+            popup.add(R.drawable.ic_action_info, R.string.info);
+        }
+        popup.show(middle);
+        ShadowLooper.idleMainLooper();
+        PopupWindow window = popup.getPopup();
+        int[] location = new int[2];
+        middle.getLocationOnScreen(location);
+        int spaceBelow = frame.bottom - (location[1] + middle.getHeight());
+        int spaceAbove = location[1] - frame.top;
+        // the grid is taller than either side, so it goes where there is more room, capped to it
+        assertEquals(spaceAbove > spaceBelow, window.isAboveAnchor());
+        int space = window.isAboveAnchor() ? spaceAbove : spaceBelow;
+        assertTrue("height " + window.getHeight() + " fits in " + space, window.getHeight() <= space);
+        GridLayout grid = window.getContentView().findViewById(R.id.actions);
+        assertTrue(window.getHeight() < grid.getMeasuredHeight());
+    }
+
+    @Test
+    public void closes_when_the_window_changes_width_and_forgets_the_closed_popup() {
+        ActionPopup popup = new ActionPopup(activity).add(R.drawable.ic_action_info, R.string.info);
+        popup.show(anchor);
+        ShadowLooper.idleMainLooper();
+        PopupWindow window = popup.getPopup();
+        View root = anchor.getRootView();
+
+        // the keyboard changes the height only: the popup stays
+        root.layout(0, 0, root.getWidth(), root.getHeight() - 100);
+        ShadowLooper.idleMainLooper();
+        assertTrue(window.isShowing());
+
+        // rotation in an activity that handles it itself changes the width
+        root.layout(0, 0, root.getWidth() + 200, root.getHeight());
+        ShadowLooper.idleMainLooper();
+        assertFalse(window.isShowing());
+        assertNull(popup.getPopup());
     }
 
 }

@@ -1,19 +1,15 @@
 package ru.orangesoftware.financisto.view;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.graphics.Rect;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.GridLayout;
-import android.widget.ImageView;
 import android.widget.PopupWindow;
-import android.widget.TextView;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
 
-import com.google.android.material.color.MaterialColors;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,9 +21,8 @@ import ru.orangesoftware.financisto.databinding.ActionPopupItemBinding;
 /**
  * A popup of actions that opens at the view it is for (below it, or above it when there is no room
  * below), as a grid of icons over labels, three to a row, in the order they were added. These are the
- * positions of the old quick-action popup, so the actions stay where people expect them. Destructive
- * actions are shown in the error color where they stand. The listener gets the position in the
- * order the actions were added. An arrow on the popup's edge points at the view, as in the old popup.
+ * positions of the old quick-action popup, so the actions stay where people expect them. The
+ * listener gets the position in the order the actions were added. An arrow on the popup's edge points at the view, as in the old popup.
  */
 public class ActionPopup {
 
@@ -40,15 +35,15 @@ public class ActionPopup {
     private static final int SCREEN_MARGIN_DP = 8;
     private static final int ARROW_WIDTH_DP = 24;
     private static final int ARROW_HEIGHT_DP = 12;
+    /** Less room than this on both sides of the anchor, and the popup may cover it. */
+    private static final int MIN_HEIGHT_DP = 120;
 
     private static final class Action {
         final int iconId, titleId;
-        final boolean destructive;
 
-        Action(int iconId, int titleId, boolean destructive) {
+        Action(int iconId, int titleId) {
             this.iconId = iconId;
             this.titleId = titleId;
-            this.destructive = destructive;
         }
     }
 
@@ -62,13 +57,7 @@ public class ActionPopup {
     }
 
     public ActionPopup add(@DrawableRes int iconId, @StringRes int titleId) {
-        actions.add(new Action(iconId, titleId, false));
-        return this;
-    }
-
-    /** An action that deletes or discards data, shown in the error color. */
-    public ActionPopup addDestructive(@DrawableRes int iconId, @StringRes int titleId) {
-        actions.add(new Action(iconId, titleId, true));
+        actions.add(new Action(iconId, titleId));
         return this;
     }
 
@@ -110,23 +99,38 @@ public class ActionPopup {
         PopupWindow p = new PopupWindow(root, width, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, true);
         popup = p;
         addGrid(p, inflater, content.actions, columns);
+        root.setAccessibilityPaneTitle(context.getString(R.string.actions));
         root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        // at most the visible window, e.g. in landscape at a large font size; the grid then scrolls
-        p.setHeight(Math.min(root.getMeasuredHeight(), frame.height() - 2 * margin));
+        int wanted = root.getMeasuredHeight();
+
+        // below the anchor if it fits there, else on the side with more room, capped to that room so
+        // the popup never covers its row (e.g. in landscape or at a large font size); the grid scrolls
+        int[] location = new int[2];
+        anchor.getLocationOnScreen(location);
+        int spaceBelow = frame.bottom - margin - (location[1] + anchor.getHeight());
+        int spaceAbove = location[1] - (frame.top + margin);
+        boolean below = wanted <= spaceBelow || spaceBelow >= spaceAbove;
+        int space = below ? spaceBelow : spaceAbove;
+        // too little room on either side, e.g. a row as tall as the window: let it overlap the row
+        boolean overlap = space < Math.min(wanted, Math.round(MIN_HEIGHT_DP * density));
+        int height = overlap ? Math.min(wanted, frame.height() - 2 * margin) : Math.min(wanted, space);
+        p.setHeight(height);
         p.setBackgroundDrawable(background);
         p.setElevation(elevation);
         p.setOutsideTouchable(true);
 
         // centered on the anchor, but kept on screen
-        int[] location = new int[2];
-        anchor.getLocationOnScreen(location);
         int x = location[0] + (anchor.getWidth() - width) / 2;
         x = Math.max(frame.left + margin, Math.min(x, frame.right - margin - width));
-        p.showAsDropDown(anchor, x - location[0], 0);
-        // the window opens above the anchor when there is no room below; the arrow follows the side
+        p.showAsDropDown(anchor, x - location[0], below || overlap ? 0 : -(anchor.getHeight() + height));
+        // the arrow takes its side from the window's state_above_anchor, which also follows later
+        // moves, e.g. when the keyboard closes
         background.setArrowX(location[0] + anchor.getWidth() / 2f - x);
-        // close with the screen it belongs to, e.g. on rotation, instead of leaking the window
+
+        // close with the screen it belongs to instead of leaking the window or pointing at the wrong
+        // place: when the row goes away, or when the window changes width, e.g. on rotation in the
+        // activities that handle orientation changes themselves (a height change is the keyboard)
         View.OnAttachStateChangeListener detach = new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(View v) {
@@ -137,21 +141,31 @@ public class ActionPopup {
                 p.dismiss();
             }
         };
+        View window = anchor.getRootView();
+        View.OnLayoutChangeListener resize = (v, l, t, r, bottom, oldL, oldT, oldR, oldBottom) -> {
+            if (r - l != oldR - oldL) {
+                p.dismiss();
+            }
+        };
         anchor.addOnAttachStateChangeListener(detach);
-        p.setOnDismissListener(() -> anchor.removeOnAttachStateChangeListener(detach));
+        window.addOnLayoutChangeListener(resize);
+        p.setOnDismissListener(() -> {
+            anchor.removeOnAttachStateChangeListener(detach);
+            window.removeOnLayoutChangeListener(resize);
+            // don't keep the closed window, and with it the screen's views, until the next show
+            if (popup == p) {
+                popup = null;
+            }
+        });
     }
 
     private void addGrid(PopupWindow p, LayoutInflater inflater, GridLayout grid, int columns) {
-        int errorColor = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorError, 0xFFB3261E);
         grid.setColumnCount(columns);
         for (int i = 0; i < actions.size(); i++) {
             Action action = actions.get(i);
             ActionPopupItemBinding item = ActionPopupItemBinding.inflate(inflater, grid, false);
             item.icon.setImageResource(action.iconId);
             item.label.setText(action.titleId);
-            if (action.destructive) {
-                tint(item.icon, item.label, errorColor);
-            }
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
                     GridLayout.spec(i / columns), GridLayout.spec(i % columns, GridLayout.FILL, 1f));
             lp.width = 0;
@@ -167,12 +181,7 @@ public class ActionPopup {
         }
     }
 
-    private static void tint(ImageView icon, TextView label, int color) {
-        icon.setImageTintList(ColorStateList.valueOf(color));
-        label.setTextColor(color);
-    }
-
-    /** The popup on screen, or null; for tests. */
+    /** The popup on screen, or null once it is closed; for tests. */
     public PopupWindow getPopup() {
         return popup;
     }

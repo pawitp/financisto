@@ -90,13 +90,13 @@ public class NewUiScreenshots {
                 .add(R.drawable.ic_action_add, R.string.transaction)
                 .add(R.drawable.ic_action_transfer, R.string.transfer)
                 .add(R.drawable.ic_action_tick, R.string.balance)
-                .addDestructive(R.drawable.ic_action_flash, R.string.delete_old_transactions)
+                .add(R.drawable.ic_action_flash, R.string.delete_old_transactions)
                 .add(R.drawable.ic_action_lock_closed, R.string.close_account)
-                .addDestructive(R.drawable.ic_action_trash, R.string.delete_account));
+                .add(R.drawable.ic_action_trash, R.string.delete_account));
         popup(host, theme + "_popup_transaction", row, new ActionPopup(host)
                 .add(R.drawable.ic_action_info, R.string.info)
                 .add(R.drawable.ic_action_edit, R.string.edit)
-                .addDestructive(R.drawable.ic_action_trash, R.string.delete)
+                .add(R.drawable.ic_action_trash, R.string.delete)
                 .add(R.drawable.ic_action_copy, R.string.duplicate)
                 .add(R.drawable.ic_action_tick, R.string.unreconcile)
                 .add(R.drawable.ic_action_double_tick, R.string.reconcile));

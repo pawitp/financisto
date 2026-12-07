@@ -96,13 +96,22 @@ final class ArrowPopupBackground extends Drawable {
         if (right <= left || bottom <= top) {
             return;
         }
-        path.addRoundRect(left, top, right, bottom, radius, radius, Path.Direction.CW);
-        // the arrow stays on the straight part of the edge, clear of the corners
-        float min = left + radius + arrowHalfWidth, max = right - radius - arrowHalfWidth;
+        // the arrow keeps off the curve of the corners, but the corner beside it shrinks (down to a
+        // third of the arrow's half width) so it can still reach an anchor near the screen edge
+        float minCorner = Math.min(radius, arrowHalfWidth / 3);
+        float min = left + minCorner + arrowHalfWidth, max = right - minCorner - arrowHalfWidth;
         if (min > max) {
+            path.addRoundRect(left, top, right, bottom, radius, radius, Path.Direction.CW);
             return;
         }
         float x = Math.max(min, Math.min(b.left + arrowX, max));
+        float nearLeft = Math.min(radius, x - arrowHalfWidth - left);
+        float nearRight = Math.min(radius, right - x - arrowHalfWidth);
+        // top-left, top-right, bottom-right, bottom-left
+        float tl = arrowOnTop ? nearLeft : radius, tr = arrowOnTop ? nearRight : radius;
+        float br = arrowOnTop ? radius : nearRight, bl = arrowOnTop ? radius : nearLeft;
+        path.addRoundRect(left, top, right, bottom, new float[]{tl, tl, tr, tr, br, br, bl, bl},
+                Path.Direction.CW);
         float base = arrowOnTop ? top : bottom;
         float tip = arrowOnTop ? b.top + inset : b.bottom - inset;
         Path arrow = new Path();

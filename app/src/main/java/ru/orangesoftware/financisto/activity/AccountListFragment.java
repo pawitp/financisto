@@ -108,13 +108,13 @@ public class AccountListFragment extends AbstractListFragment {
         accountActions.add(R.drawable.ic_action_add, R.string.transaction);
         accountActions.add(R.drawable.ic_action_transfer, R.string.transfer);
         accountActions.add(R.drawable.ic_action_tick, R.string.balance);
-        accountActions.addDestructive(R.drawable.ic_action_flash, R.string.delete_old_transactions);
+        accountActions.add(R.drawable.ic_action_flash, R.string.delete_old_transactions);
         if (a.isActive) {
             accountActions.add(R.drawable.ic_action_lock_closed, R.string.close_account);
         } else {
             accountActions.add(R.drawable.ic_action_lock_open, R.string.reopen_account);
         }
-        accountActions.addDestructive(R.drawable.ic_action_trash, R.string.delete_account);
+        accountActions.add(R.drawable.ic_action_trash, R.string.delete_account);
         accountActions.setOnActionClickListener(accountActionListener);
     }
 

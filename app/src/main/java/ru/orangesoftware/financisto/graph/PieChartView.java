@@ -73,8 +73,11 @@ public class PieChartView extends View {
         int width = MeasureSpec.getSize(widthMeasureSpec);
         int maxHeight = MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED
                 ? Integer.MAX_VALUE : MeasureSpec.getSize(heightMeasureSpec);
-        // square, but no taller than 60% of the screen so the legend stays in view
-        int size = Math.min(width, Math.min(maxHeight, (int) (getResources().getDisplayMetrics().heightPixels * 0.6f)));
+        // square, but no taller than 45% of the screen or 300dp, so the legend starts in view below
+        // the period and the Expenses / Income toggle
+        android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
+        int cap = Math.min((int) (metrics.heightPixels * 0.45f), Math.round(300 * metrics.density));
+        int size = Math.min(width, Math.min(maxHeight, cap));
         setMeasuredDimension(width, size);
     }
 

@@ -233,7 +233,7 @@ public class BlotterFragment extends AbstractListFragment {
         transactionActions = new ActionPopup(requireContext());
         transactionActions.add(R.drawable.ic_action_info, R.string.info);
         transactionActions.add(R.drawable.ic_action_edit, R.string.edit);
-        transactionActions.addDestructive(R.drawable.ic_action_trash, R.string.delete);
+        transactionActions.add(R.drawable.ic_action_trash, R.string.delete);
         transactionActions.add(R.drawable.ic_action_copy, R.string.duplicate);
         transactionActions.add(R.drawable.ic_action_tick, R.string.unreconcile);
         transactionActions.add(R.drawable.ic_action_double_tick, R.string.reconcile);
