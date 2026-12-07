@@ -24,9 +24,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:ellipsize="end"
+        android:breakStrategy="high_quality"
         android:gravity="center_horizontal"
-        android:maxLines="3"
+        android:hyphenationFrequency="full"
         android:textAppearance="?attr/textAppearanceBodyMedium"
         android:textColor="@color/ui_text" />
 
