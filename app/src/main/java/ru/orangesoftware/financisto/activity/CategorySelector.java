@@ -392,10 +392,8 @@ public class CategorySelector<A extends AbstractActivity> {
         return Category.isSplit(selectedCategoryId);
     }
 
-    @Deprecated
     // todo.mb: it seems not much sense in it, better do it in single place - activity.onSelectedId
     public interface CategorySelectorListener {
-        @Deprecated
         void onCategorySelected(Category category, boolean selectLast);
     }
 

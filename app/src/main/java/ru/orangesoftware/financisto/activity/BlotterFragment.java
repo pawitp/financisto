@@ -180,7 +180,7 @@ public class BlotterFragment extends AbstractListFragment {
 
             searchLayout.setVisibility(View.VISIBLE);
             searchText.requestFocusFromTouch();
-            imm.showSoftInput(searchText, InputMethodManager.SHOW_IMPLICIT);
+            imm.showSoftInput(searchText, 0);
 
             searchText.addTextChangedListener(new TextWatcher() {
                 @Override

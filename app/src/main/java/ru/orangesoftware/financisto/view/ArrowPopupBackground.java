@@ -178,6 +178,8 @@ final class ArrowPopupBackground extends Drawable {
         invalidateSelf();
     }
 
+    // deprecated, but still abstract in Drawable
+    @SuppressWarnings("deprecation")
     @Override
     public int getOpacity() {
         return PixelFormat.TRANSLUCENT;
