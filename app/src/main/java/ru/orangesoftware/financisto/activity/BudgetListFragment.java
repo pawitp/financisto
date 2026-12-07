@@ -52,6 +52,9 @@ import ru.orangesoftware.financisto.utils.RecurUtils.RecurInterval;
 import ru.orangesoftware.financisto.utils.Utils;
 
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.List;
+import java.util.HashMap;
 
 public class BudgetListFragment extends AbstractListFragment {
 
@@ -67,6 +70,11 @@ public class BudgetListFragment extends AbstractListFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (totalCalculationTask != null) {
+            totalCalculationTask.stop();
+            totalCalculationTask.cancel(true);
+            totalCalculationTask = null;
+        }
         binding = null;
     }
 
@@ -164,13 +172,37 @@ public class BudgetListFragment extends AbstractListFragment {
 
     @Override
     protected void requery() {
-        budgets = db.getAllBudgets(filter);
-        updateAdapter();
+        if (binding == null) {
+            return;
+        }
+        ArrayList<Budget> loaded = db.getAllBudgets(filter);
+        keepCalculatedAmounts(loaded);
+        budgets = loaded;
+        ((BudgetListAdapter) adapter).setBudgets(budgets);
         calculateTotals();
     }
 
-    private void updateAdapter() {
-        ((BudgetListAdapter) adapter).setBudgets(budgets);
+    /**
+     * Gives the budgets that are still listed their last calculated amounts until the new ones
+     * are in, rather than showing them as calculating for a moment. Budgets that are gone leave
+     * the list at once.
+     */
+    private void keepCalculatedAmounts(List<Budget> loaded) {
+        Map<Long, Budget> shown = new HashMap<>();
+        for (Budget b : budgets) {
+            if (b.updated) {
+                shown.put(b.id, b);
+            }
+        }
+        for (Budget b : loaded) {
+            Budget old = shown.get(b.id);
+            if (old != null) {
+                b.spent = old.spent;
+                b.categoriesText = old.categoriesText;
+                b.projectsText = old.projectsText;
+                b.updated = true;
+            }
+        }
     }
 
     private BudgetTotalsCalculationTask totalCalculationTask;
@@ -193,7 +225,10 @@ public class BudgetListFragment extends AbstractListFragment {
 
     @Override
     protected void deleteItem(View v, int position, final long id) {
-        final Budget b = db.load(Budget.class, id);
+        final Budget b = db.get(Budget.class, id);
+        if (b == null) {
+            return;
+        }
         if (b.parentBudgetId > 0) {
             new MaterialAlertDialogBuilder(requireContext())
                     .setMessage(R.string.delete_budget_recurring_select)
@@ -222,7 +257,10 @@ public class BudgetListFragment extends AbstractListFragment {
 
     @Override
     public void editItem(View v, int position, long id) {
-        Budget b = db.load(Budget.class, id);
+        Budget b = db.get(Budget.class, id);
+        if (b == null) {
+            return;
+        }
         Recur recur = b.getRecur();
         if (recur.interval != RecurInterval.NO_RECUR) {
             Toast t = Toast.makeText(requireContext(), R.string.edit_recurring_budget, Toast.LENGTH_LONG);
@@ -235,7 +273,10 @@ public class BudgetListFragment extends AbstractListFragment {
 
     @Override
     protected void viewItem(View v, int position, long id) {
-        Budget b = db.load(Budget.class, id);
+        Budget b = db.get(Budget.class, id);
+        if (b == null) {
+            return;
+        }
         Intent intent = new Intent(requireContext(), BudgetBlotterActivity.class);
         Criteria.eq(BlotterFilter.BUDGET_ID, String.valueOf(id))
                 .toIntent(b.title, intent);

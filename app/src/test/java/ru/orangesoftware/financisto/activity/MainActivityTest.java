@@ -12,9 +12,12 @@ import org.junit.Test;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.AbstractDbTest;
+import ru.orangesoftware.financisto.adapter.BudgetListAdapter;
 import ru.orangesoftware.financisto.model.Account;
+import ru.orangesoftware.financisto.model.Budget;
 import ru.orangesoftware.financisto.test.AccountBuilder;
 import ru.orangesoftware.financisto.test.TransactionBuilder;
+import ru.orangesoftware.financisto.utils.BackgroundTask;
 
 import org.robolectric.Robolectric;
 import org.robolectric.android.controller.ActivityController;
@@ -165,6 +168,73 @@ public class MainActivityTest extends AbstractDbTest {
         assertEquals(0, pager.getCurrentItem());
         assertEquals(ViewPager2.SCROLL_STATE_IDLE, pager.getScrollState());
         assertEquals(0f, largestPartway[0], 0f);
+    }
+
+    @Test
+    public void budgets_keep_their_amounts_on_screen_while_they_are_calculated_again() throws Exception {
+        Account account = AccountBuilder.createDefault(db);
+        Budget food = budget(account, "Food");
+        Budget fuel = budget(account, "Fuel");
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
+        ViewPager2 pager = activity.findViewById(R.id.pager);
+        pager.setCurrentItem(2, false);
+        ShadowLooper.idleMainLooper();
+        BudgetListFragment budgets = (BudgetListFragment) activity.getSupportFragmentManager().findFragmentByTag("f2");
+        BudgetListAdapter adapter = (BudgetListAdapter) budgets.getListView().getAdapter();
+        awaitBackgroundTasks();
+        assertEquals(2, adapter.getItemCount());
+        assertTrue(adapter.getItem(0).updated && adapter.getItem(1).updated);
+
+        db.deleteBudget(fuel.id);
+        food.amount = 2000;
+        db.saveOrUpdate(food);
+        budgets.recreateCursor();
+        // a budget that is gone leaves at once; one that stays shows its new amount and keeps
+        // its last calculated figures rather than going back to "calculating"
+        assertEquals(1, adapter.getItemCount());
+        assertEquals(food.id, adapter.getItem(0).id);
+        assertEquals(2000, adapter.getItem(0).amount);
+        assertTrue(adapter.getItem(0).updated);
+        awaitBackgroundTasks();
+        assertTrue(adapter.getItem(0).updated);
+    }
+
+    private Budget budget(Account account, String title) {
+        Budget budget = new Budget();
+        budget.title = title;
+        budget.currency = account.currency;
+        budget.amount = 1000;
+        budget.categories = "";
+        budget.projects = "";
+        long now = System.currentTimeMillis();
+        budget.startDate = now - 60_000;
+        budget.endDate = now + 60_000;
+        db.saveOrUpdate(budget);
+        return budget;
+    }
+
+    /**
+     * Waits for the background tasks queued so far, which run one at a time, and delivers what
+     * they posted to the main thread.
+     */
+    private static void awaitBackgroundTasks() throws InterruptedException {
+        boolean[] done = {false};
+        new BackgroundTask<Void, Void, Void>() {
+            @Override
+            protected Void doInBackground(Void... params) {
+                return null;
+            }
+
+            @Override
+            protected void onPostExecute(Void result) {
+                done[0] = true;
+            }
+        }.execute();
+        for (int i = 0; i < 500 && !done[0]; i++) {
+            Thread.sleep(10);
+            ShadowLooper.idleMainLooper();
+        }
+        assertTrue("the background tasks finished", done[0]);
     }
 
 }
