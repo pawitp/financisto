@@ -14,8 +14,6 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
 
 import com.google.android.material.color.MaterialColors;
-import com.google.android.material.shape.MaterialShapeDrawable;
-import com.google.android.material.shape.ShapeAppearanceModel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +27,7 @@ import ru.orangesoftware.financisto.databinding.ActionPopupItemBinding;
  * below), as a grid of icons over labels, three to a row, in the order they were added. These are the
  * positions of the old quick-action popup, so the actions stay where people expect them. Destructive
  * actions are shown in the error color where they stand. The listener gets the position in the
- * order the actions were added.
+ * order the actions were added. An arrow on the popup's edge points at the view, as in the old popup.
  */
 public class ActionPopup {
 
@@ -40,6 +38,8 @@ public class ActionPopup {
     private static final int COLUMNS = 3;
     private static final int CELL_WIDTH_DP = 120;
     private static final int SCREEN_MARGIN_DP = 8;
+    private static final int ARROW_WIDTH_DP = 24;
+    private static final int ARROW_HEIGHT_DP = 12;
 
     private static final class Action {
         final int iconId, titleId;
@@ -96,20 +96,24 @@ public class ActionPopup {
         anchor.getWindowVisibleDisplayFrame(frame);
         int width = Math.min(frame.width() - 2 * margin, Math.round(CELL_WIDTH_DP * density) * columns);
 
-        PopupWindow p = new PopupWindow(content.getRoot(), width, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        float elevation = 8 * density;
+        ArrowPopupBackground background = new ArrowPopupBackground(
+                context.getColor(R.color.ui_popup),
+                // the outline keeps the edge visible where the shadow is faint, e.g. light grey on white
+                context.getColor(R.color.ui_popup_stroke), density,
+                16 * density, ARROW_WIDTH_DP * density, ARROW_HEIGHT_DP * density);
+        int arrowHeight = Math.round(background.getArrowHeight());
+        View root = content.getRoot();
+        // room for the arrow on either side: the window can move to the other side of the anchor
+        root.setPadding(0, arrowHeight, 0, arrowHeight);
+
+        PopupWindow p = new PopupWindow(root, width, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, true);
         popup = p;
         addGrid(p, inflater, content.actions, columns);
-        content.getRoot().measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+        root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         // at most the visible window, e.g. in landscape at a large font size; the grid then scrolls
-        p.setHeight(Math.min(content.getRoot().getMeasuredHeight(), frame.height() - 2 * margin));
-
-        float elevation = 8 * density;
-        MaterialShapeDrawable background = new MaterialShapeDrawable(
-                ShapeAppearanceModel.builder().setAllCornerSizes(16 * density).build());
-        background.setFillColor(ColorStateList.valueOf(context.getColor(R.color.ui_popup)));
-        // the outline keeps the edge visible where the shadow is faint, e.g. light grey on white
-        background.setStroke(density, context.getColor(R.color.ui_popup_stroke));
+        p.setHeight(Math.min(root.getMeasuredHeight(), frame.height() - 2 * margin));
         p.setBackgroundDrawable(background);
         p.setElevation(elevation);
         p.setOutsideTouchable(true);
@@ -120,6 +124,8 @@ public class ActionPopup {
         int x = location[0] + (anchor.getWidth() - width) / 2;
         x = Math.max(frame.left + margin, Math.min(x, frame.right - margin - width));
         p.showAsDropDown(anchor, x - location[0], 0);
+        // the window opens above the anchor when there is no room below; the arrow follows the side
+        background.setArrowX(location[0] + anchor.getWidth() / 2f - x);
         // close with the screen it belongs to, e.g. on rotation, instead of leaking the window
         View.OnAttachStateChangeListener detach = new View.OnAttachStateChangeListener() {
             @Override

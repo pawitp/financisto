@@ -106,4 +106,46 @@ public class ActionPopupTest {
         assertTrue(popup.getPopup().isShowing());
     }
 
+    @Test
+    public void points_the_arrow_at_the_anchor_on_the_side_it_opens() {
+        ActionPopup popup = new ActionPopup(activity)
+                .add(R.drawable.ic_action_info, R.string.info)
+                .add(R.drawable.ic_action_edit, R.string.edit);
+        popup.show(anchor);
+        ShadowLooper.idleMainLooper();
+        PopupWindow window = popup.getPopup();
+        ArrowPopupBackground background = (ArrowPopupBackground) window.getBackground();
+        // the anchor is at the top of the screen, so the popup opens below it with the arrow on top
+        assertFalse(window.isAboveAnchor());
+        assertTrue(background.isArrowOnTop());
+    }
+
+    @Test
+    public void opens_above_an_anchor_at_the_bottom_with_the_arrow_pointing_down() {
+        FrameLayout root = new FrameLayout(activity);
+        View bottom = new View(activity);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 150);
+        lp.gravity = android.view.Gravity.BOTTOM;
+        root.addView(bottom, lp);
+        activity.setContentView(root);
+        ShadowLooper.idleMainLooper();
+
+        ActionPopup popup = new ActionPopup(activity)
+                .add(R.drawable.ic_action_info, R.string.info)
+                .add(R.drawable.ic_action_edit, R.string.edit)
+                .add(R.drawable.ic_action_copy, R.string.duplicate);
+        popup.show(bottom);
+        ShadowLooper.idleMainLooper();
+        PopupWindow window = popup.getPopup();
+        ArrowPopupBackground background = (ArrowPopupBackground) window.getBackground();
+        assertTrue(window.isAboveAnchor());
+        assertFalse(background.isArrowOnTop());
+
+        // the window moves below the anchor, e.g. when the keyboard closes: the arrow follows
+        background.setState(new int[0]);
+        assertTrue(background.isArrowOnTop());
+        background.setState(new int[]{android.R.attr.state_above_anchor});
+        assertFalse(background.isArrowOnTop());
+    }
+
 }
