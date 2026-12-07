@@ -114,7 +114,7 @@ public class CategoryListFragment extends AbstractListFragment {
     }
 
     @Override
-    public void recreateCursor() {
+    protected void requery() {
         long t0 = System.currentTimeMillis();
         categories = db.getCategoriesTree(false);
         attributes = db.getAllAttributesMap();

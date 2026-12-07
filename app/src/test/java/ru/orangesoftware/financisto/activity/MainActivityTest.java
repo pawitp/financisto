@@ -12,6 +12,9 @@ import org.junit.Test;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.AbstractDbTest;
+import ru.orangesoftware.financisto.model.Account;
+import ru.orangesoftware.financisto.test.AccountBuilder;
+import ru.orangesoftware.financisto.test.TransactionBuilder;
 
 import org.robolectric.Robolectric;
 import org.robolectric.android.controller.ActivityController;
@@ -99,6 +102,69 @@ public class MainActivityTest extends AbstractDbTest {
         assertTrue(activity.getSupportFragmentManager().findFragmentByTag("f4") instanceof MenuListFragment);
         // refreshing finds the page by its adapter tag
         activity.refreshCurrentTab();
+    }
+
+    @Test
+    public void the_page_on_screen_shows_changes_made_behind_it_when_the_app_comes_back() {
+        ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup();
+        MainActivity activity = controller.get();
+        ViewPager2 pager = activity.findViewById(R.id.pager);
+        pager.setCurrentItem(1, false);
+        ShadowLooper.idleMainLooper();
+        BlotterFragment blotter = (BlotterFragment) activity.getSupportFragmentManager().findFragmentByTag("f1");
+        int before = blotter.getListView().getAdapter().getItemCount();
+
+        // another screen, e.g. editing a transaction, changes the data while the app is behind it
+        controller.pause().stop();
+        Account account = AccountBuilder.createDefault(db);
+        TransactionBuilder.withDb(db).account(account).amount(-100).create();
+        controller.restart().start().resume();
+        ShadowLooper.idleMainLooper();
+
+        assertEquals(before + 1, blotter.getListView().getAdapter().getItemCount());
+    }
+
+    @Test
+    public void a_page_that_slides_in_is_not_cut_short_by_its_tab_while_a_tapped_tab_opens_at_once() {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
+        TabLayout tabs = activity.findViewById(R.id.tabs);
+        ViewPager2 pager = activity.findViewById(R.id.pager);
+        ShadowLooper.idleMainLooper();
+        float[] largestPartway = {0};
+        pager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            @Override
+            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
+                largestPartway[0] = Math.max(largestPartway[0], positionOffset);
+            }
+        });
+
+        // a swipe selects the next page as it settles, like this smooth move, and with it the tab
+        pager.setCurrentItem(1, true);
+        assertEquals(1, tabs.getSelectedTabPosition());
+        assertEquals(ViewPager2.SCROLL_STATE_SETTLING, pager.getScrollState());
+        for (int i = 0; i < 100 && pager.getScrollState() != ViewPager2.SCROLL_STATE_IDLE; i++) {
+            ShadowLooper.idleMainLooper(16, java.util.concurrent.TimeUnit.MILLISECONDS);
+        }
+        assertEquals(1, pager.getCurrentItem());
+        assertTrue("the page slid in rather than jumped", largestPartway[0] > 0.1f);
+
+        // a tapped tab still opens at once, without sliding through the tabs in between
+        largestPartway[0] = 0;
+        tabs.getTabAt(4).select();
+        ShadowLooper.idleMainLooper();
+        assertEquals(4, pager.getCurrentItem());
+        assertEquals(ViewPager2.SCROLL_STATE_IDLE, pager.getScrollState());
+        assertEquals(0f, largestPartway[0], 0f);
+
+        // so does one tapped while a swipe is still settling
+        pager.setCurrentItem(3, true);
+        assertEquals(ViewPager2.SCROLL_STATE_SETTLING, pager.getScrollState());
+        tabs.getTabAt(0).select();
+        largestPartway[0] = 0;
+        ShadowLooper.idleMainLooper();
+        assertEquals(0, pager.getCurrentItem());
+        assertEquals(ViewPager2.SCROLL_STATE_IDLE, pager.getScrollState());
+        assertEquals(0f, largestPartway[0], 0f);
     }
 
 }

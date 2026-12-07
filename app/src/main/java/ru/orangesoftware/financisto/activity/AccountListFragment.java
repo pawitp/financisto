@@ -160,8 +160,8 @@ public class AccountListFragment extends AbstractListFragment {
     }
 
     @Override
-    public void recreateCursor() {
-        super.recreateCursor();
+    protected void requery() {
+        super.requery();
         calculateTotals();
     }
 

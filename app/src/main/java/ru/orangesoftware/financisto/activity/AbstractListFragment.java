@@ -65,8 +65,32 @@ public abstract class AbstractListFragment extends BaseListFragment implements R
         internalOnCreate(savedInstanceState);
 
         cursor = createCursor();
+        stale = false;
 
         recreateAdapter();
+    }
+
+    /**
+     * Whether the list may be out of date because it was hidden behind another screen, which may
+     * have changed the data. The old list activities' managed cursors were queried again whenever
+     * they came back; this does the same when the list is resumed. A result handler that has
+     * already queried the list again, before the resume, makes it current.
+     */
+    private boolean stale;
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        // the main tabs refresh a page that is not on screen when it is selected
+        stale = !(getActivity() instanceof MainActivity) || ((MainActivity) getActivity()).isOnScreen(this);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (stale) {
+            recreateCursor();
+        }
     }
 
     @Override
@@ -165,7 +189,17 @@ public abstract class AbstractListFragment extends BaseListFragment implements R
 
     protected abstract void viewItem(View v, int position, long id);
 
-    public void recreateCursor() {
+    /**
+     * Queries the list again. Subclasses change how in {@link #requery()}, so the list is always
+     * marked current.
+     */
+    @Override
+    public final void recreateCursor() {
+        stale = false;
+        requery();
+    }
+
+    protected void requery() {
         if (getListView() == null) {
             return;
         }

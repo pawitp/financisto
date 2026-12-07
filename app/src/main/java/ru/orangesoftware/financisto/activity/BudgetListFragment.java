@@ -163,7 +163,7 @@ public class BudgetListFragment extends AbstractListFragment {
     }
 
     @Override
-    public void recreateCursor() {
+    protected void requery() {
         budgets = db.getAllBudgets(filter);
         updateAdapter();
         calculateTotals();

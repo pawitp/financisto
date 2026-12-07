@@ -62,11 +62,32 @@ public class MainActivity extends BaseActivity {
         pager = binding.pager;
         pager.setAdapter(new TabsAdapter(this));
         compactTabs = !tabTitlesFit(getResources().getConfiguration());
-        // a tapped tab opens at once, without scrolling through (and loading) the tabs in between
-        new TabLayoutMediator(tabLayout, pager, true, false, (tab, position) -> {
+        new TabLayoutMediator(tabLayout, pager, true, true, (tab, position) -> {
             tab.setTag(TAB_TAGS[position]).setIcon(TAB_ICONS[position]).setContentDescription(TAB_TITLES[position]);
             tab.setText(compactTabs ? null : getString(TAB_TITLES[position]));
         }).attach();
+        // A tapped tab opens at once, without scrolling through (and loading) the tabs in between.
+        // TabLayout calls the newest listener first, so this one, added after the mediator's, moves
+        // the pager before the mediator's smooth move, which then finds it already there. The
+        // mediator can't simply be told not to scroll smoothly: it also selects the tab as a swipe
+        // settles, and a jump to that page would cut the slide short. A tab the pager selected is
+        // already its current item; a tapped one isn't, even while a swipe is still settling.
+        tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                if (tab.getPosition() != pager.getCurrentItem()) {
+                    pager.setCurrentItem(tab.getPosition(), false);
+                }
+            }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) {
+            }
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {
+            }
+        });
 
         String currentTag = savedInstanceState != null
                 ? savedInstanceState.getString(STATE_CURRENT_TAB)
@@ -291,6 +312,11 @@ public class MainActivity extends BaseActivity {
     /** FragmentStateAdapter tags each page's fragment "f" + its item id, which is its position. */
     private static String pageTag(int position) {
         return "f" + position;
+    }
+
+    /** Whether the page is the one the pager shows. */
+    boolean isOnScreen(Fragment page) {
+        return pager != null && getSupportFragmentManager().findFragmentByTag(pageTag(pager.getCurrentItem())) == page;
     }
 
     public void refreshCurrentTab() {
