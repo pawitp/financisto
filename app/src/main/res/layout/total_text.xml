@@ -17,11 +17,12 @@
     <TextView android:id="@+id/total"
               android:layout_height="wrap_content"
               android:layout_width="wrap_content"
-              android:minHeight="44dp"
+              android:minHeight="48dp"
               android:paddingHorizontal="10dp"
               android:paddingVertical="6dp"
               android:gravity="right|center"
               android:textStyle="bold"
               android:clickable="true"
-              android:layout_margin="4dp"/>
+              android:layout_marginHorizontal="4dp"
+              android:layout_marginVertical="2dp"/>
 </merge>

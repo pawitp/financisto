@@ -52,6 +52,8 @@ public class ActionPopup {
     private static final int ICON_CUT_GAP_DP = 4;
     /** How long a popup waits for the keyboard to close if the window doesn't resize for it. */
     static final int KEYBOARD_WAIT_MS = 500;
+    /** How many such waits, at most, while the keyboard still says it is open. */
+    static final int KEYBOARD_WAITS = 2;
 
     private static final class Action {
         final int iconId, titleId;
@@ -67,7 +69,7 @@ public class ActionPopup {
     private OnActionClickListener listener;
     private PopupWindow popup;
     private AfterKeyboard pending;
-    /** The mark on the anchor while the popup is open; for tests. */
+    /** The mark on the anchor while the popup is open or about to open; for tests. */
     @VisibleForTesting
     Drawable highlight;
 
@@ -95,8 +97,15 @@ public class ActionPopup {
             // a second tap while the popup is open, or about to open
             return;
         }
+        // the row is marked from the tap, also while the popup waits for the keyboard, and while
+        // the popup is open, as the arrow alone is easy to miss
+        Drawable mark = new ColorDrawable(MaterialColors.getColor(anchor,
+                androidx.appcompat.R.attr.colorControlHighlight));
+        mark.setBounds(0, 0, anchor.getWidth(), anchor.getHeight());
+        anchor.getOverlay().add(mark);
+        highlight = mark;
         if (!keyboardShown(anchor)) {
-            open(anchor);
+            open(anchor, mark);
             return;
         }
         // the window grows when the keyboard closes, which would move a popup that is already open:
@@ -105,44 +114,81 @@ public class ActionPopup {
         if (imm != null) {
             imm.hideSoftInputFromWindow(anchor.getWindowToken(), 0);
         }
-        pending = new AfterKeyboard(anchor);
+        pending = new AfterKeyboard(anchor, mark);
     }
 
-    /** Opens the popup once the keyboard has closed, or after a short wait if no layout tells. */
-    private final class AfterKeyboard implements Runnable, ViewTreeObserver.OnGlobalLayoutListener {
+    /**
+     * Opens the popup once the keyboard has closed. A window that doesn't resize for the keyboard,
+     * e.g. under a floating one, gets a short wait instead, and a second one if the keyboard is still
+     * closing. The popup doesn't open if the row goes away or the keyboard comes back meanwhile.
+     */
+    private final class AfterKeyboard implements Runnable, ViewTreeObserver.OnGlobalLayoutListener,
+            View.OnAttachStateChangeListener {
         private final View anchor;
+        private final Drawable mark;
+        private final ViewTreeObserver observer;
         private final Rect frameWithKeyboard;
+        private boolean closed;
+        private int waits;
 
-        AfterKeyboard(View anchor) {
+        AfterKeyboard(View anchor, Drawable mark) {
             this.anchor = anchor;
+            this.mark = mark;
             frameWithKeyboard = visibleFrame(anchor);
-            anchor.getViewTreeObserver().addOnGlobalLayoutListener(this);
-            // e.g. a floating keyboard, which doesn't resize the window
+            observer = anchor.getViewTreeObserver();
+            observer.addOnGlobalLayoutListener(this);
+            anchor.addOnAttachStateChangeListener(this);
             anchor.postDelayed(this, KEYBOARD_WAIT_MS);
         }
 
         @Override
         public void onGlobalLayout() {
-            if (!keyboardShown(anchor) && !visibleFrame(anchor).equals(frameWithKeyboard)) {
-                run();
+            boolean shown = keyboardShown(anchor);
+            if (!shown && !visibleFrame(anchor).equals(frameWithKeyboard)) {
+                finish(true);
+            } else if (!shown) {
+                closed = true;
+            } else if (closed) {
+                // open again, e.g. the field was tapped: the popup would close it once more
+                finish(false);
             }
         }
 
         @Override
         public void run() {
+            if (keyboardShown(anchor) && ++waits < KEYBOARD_WAITS) {
+                anchor.postDelayed(this, KEYBOARD_WAIT_MS);
+                return;
+            }
+            finish(true);
+        }
+
+        @Override
+        public void onViewAttachedToWindow(View v) {
+        }
+
+        @Override
+        public void onViewDetachedFromWindow(View v) {
+            finish(false);
+        }
+
+        private void finish(boolean open) {
             if (pending != this) {
                 return;
             }
             pending = null;
-            anchor.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+            (observer.isAlive() ? observer : anchor.getViewTreeObserver()).removeOnGlobalLayoutListener(this);
+            anchor.removeOnAttachStateChangeListener(this);
             anchor.removeCallbacks(this);
-            if (anchor.isAttachedToWindow()) {
-                open(anchor);
+            if (open && anchor.isAttachedToWindow() && anchor.hasWindowFocus()) {
+                open(anchor, mark);
+            } else {
+                anchor.getOverlay().remove(mark);
             }
         }
     }
 
-    private void open(View anchor) {
+    private void open(View anchor, Drawable mark) {
         LayoutInflater inflater = LayoutInflater.from(context);
         ActionPopupBinding content = ActionPopupBinding.inflate(inflater);
         int columns = Math.max(1, Math.min(COLUMNS, actions.size()));
@@ -182,13 +228,6 @@ public class ActionPopup {
         apply(place, layout, root, background);
         p.setHeight(place.height);
         p.showAsDropDown(anchor, place.xOffset, place.yOffset);
-
-        // the row stays marked while its popup is open, as the arrow alone is easy to miss
-        Drawable mark = new ColorDrawable(MaterialColors.getColor(anchor,
-                androidx.appcompat.R.attr.colorControlHighlight));
-        mark.setBounds(0, 0, anchor.getWidth(), anchor.getHeight());
-        anchor.getOverlay().add(mark);
-        highlight = mark;
 
         // close with the screen it belongs to instead of leaking the window or pointing at the wrong
         // place: when the row goes away, or when the window changes width, e.g. on rotation in the
@@ -263,18 +302,16 @@ public class ActionPopup {
 
     /**
      * The popup's full height, the room below the grid (the arrow strip and the card's margin), and
-     * for each grid row its top, its bottom and where to cut it below the icons, and the bottom of
+     * for each grid row its bottom and where to cut it below the icons, and the bottom of
      * the last labels, all from the top of the popup.
      */
     static final class Layout {
         final int wanted, bottomInset, lastLabelBottom;
-        final int[] rowTops, rowBottoms, iconCuts;
+        final int[] rowBottoms, iconCuts;
 
-        Layout(int wanted, int bottomInset, int[] rowTops, int[] rowBottoms, int[] iconCuts,
-               int lastLabelBottom) {
+        Layout(int wanted, int bottomInset, int[] rowBottoms, int[] iconCuts, int lastLabelBottom) {
             this.wanted = wanted;
             this.bottomInset = bottomInset;
-            this.rowTops = rowTops;
             this.rowBottoms = rowBottoms;
             this.iconCuts = iconCuts;
             this.lastLabelBottom = lastLabelBottom;
@@ -292,14 +329,12 @@ public class ActionPopup {
         int wanted = root.getMeasuredHeight();
         root.layout(0, 0, width, wanted);
         int rows = (grid.getChildCount() + columns - 1) / columns;
-        int[] tops = new int[rows], bottoms = new int[rows], icons = new int[rows];
+        int[] bottoms = new int[rows], icons = new int[rows];
         int lastLabel = 0;
         for (int r = 0; r < rows; r++) {
-            tops[r] = Integer.MAX_VALUE;
             for (int i = r * columns; i < Math.min(grid.getChildCount(), (r + 1) * columns); i++) {
                 View cell = grid.getChildAt(i);
                 View icon = cell.findViewById(R.id.icon);
-                tops[r] = Math.min(tops[r], grid.getTop() + cell.getTop());
                 bottoms[r] = Math.max(bottoms[r], grid.getTop() + cell.getBottom());
                 icons[r] = Math.max(icons[r], grid.getTop() + cell.getTop() + icon.getBottom() + gap);
                 if (r == rows - 1) {
@@ -309,7 +344,7 @@ public class ActionPopup {
             }
             icons[r] = Math.min(icons[r], bottoms[r]);
         }
-        return new Layout(wanted, root.getPaddingBottom(), tops, bottoms, icons, lastLabel);
+        return new Layout(wanted, root.getPaddingBottom(), bottoms, icons, lastLabel);
     }
 
     /** Where the popup goes and how tall it is. */
@@ -393,6 +428,10 @@ public class ActionPopup {
             if (r == 0) {
                 // not even the first icons fit: show what there is room for
                 return limit;
+            }
+            if (r == 1) {
+                // the first row fits with its labels: better than its icons alone
+                return bottoms[0] + layout.bottomInset;
             }
             // the icons of this row would be sliced: show those of the row before instead
             return icons[r - 1] + layout.bottomInset;

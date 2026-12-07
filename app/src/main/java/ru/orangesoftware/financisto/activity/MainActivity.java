@@ -12,9 +12,11 @@ package ru.orangesoftware.financisto.activity;
 
 import ru.orangesoftware.financisto.databinding.MainTabsBinding;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.util.Log;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -39,13 +41,14 @@ public class MainActivity extends BaseActivity {
 
     private static final String[] TAB_TAGS = {"accounts", "blotter", "budgets", "reports", "menu"};
     private static final int[] TAB_TITLES = {R.string.accounts, R.string.blotter, R.string.budgets, R.string.reports, R.string.menu};
-    /** Above this font scale the tabs show only their icons. */
-    private static final float LARGE_FONT_SCALE = 1.3f;
+    /** Room a tab title leaves around it, in dp. */
+    private static final int TAB_TITLE_SLACK_DP = 8;
     private static final int[] TAB_ICONS = {R.drawable.ic_tab_accounts, R.drawable.ic_tab_blotter, R.drawable.ic_tab_budgets, R.drawable.ic_tab_reports, R.drawable.ic_tab_menu};
     private static final String STATE_CURRENT_TAB = "currentTab";
 
     private TabLayout tabLayout;
     private ViewPager2 pager;
+    private boolean compactTabs;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,17 +61,26 @@ public class MainActivity extends BaseActivity {
         tabLayout = binding.tabs;
         pager = binding.pager;
         pager.setAdapter(new TabsAdapter(this));
-        // at a large font size the titles don't fit under the icons: they become the tabs' tooltips
-        boolean iconsOnly = getResources().getConfiguration().fontScale > LARGE_FONT_SCALE;
+        compactTabs = !tabTitlesFit(getResources().getConfiguration());
         // a tapped tab opens at once, without scrolling through (and loading) the tabs in between
         new TabLayoutMediator(tabLayout, pager, true, false, (tab, position) -> {
-            tab.setTag(TAB_TAGS[position]).setIcon(TAB_ICONS[position]);
-            if (iconsOnly) {
-                tab.setContentDescription(TAB_TITLES[position]);
-            } else {
-                tab.setText(TAB_TITLES[position]);
-            }
+            tab.setTag(TAB_TAGS[position]).setIcon(TAB_ICONS[position]).setContentDescription(TAB_TITLES[position]);
+            tab.setText(!compactTabs || position == pager.getCurrentItem() ? getString(TAB_TITLES[position]) : null);
         }).attach();
+        tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                updateTabTitles();
+            }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) {
+            }
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {
+            }
+        });
 
         String currentTag = savedInstanceState != null
                 ? savedInstanceState.getString(STATE_CURRENT_TAB)
@@ -127,6 +139,10 @@ public class MainActivity extends BaseActivity {
 
         @Override
         public void onPageScrollStateChanged(int state) {
+            if (state != ViewPager2.SCROLL_STATE_IDLE) {
+                // a swipe or a smooth jump: the pager has opened by now
+                initial = -1;
+            }
             if (scrollState == ViewPager2.SCROLL_STATE_IDLE && state != ViewPager2.SCROLL_STATE_IDLE) {
                 existingAtStart.clear();
                 for (int i = 0; i < pages.count(); i++) {
@@ -156,6 +172,40 @@ public class MainActivity extends BaseActivity {
                 refreshPending = false;
                 pages.refreshCurrent();
             }
+        }
+    }
+
+    /**
+     * Whether every tab title fits on one line in its tab. When they don't, e.g. at a large font
+     * size on a phone held upright, only the open tab shows its title, so the others aren't cut
+     * short; they keep the title as their tooltip and for screen readers.
+     */
+    private boolean tabTitlesFit(Configuration config) {
+        TextView probe = new TextView(this);
+        probe.setTextAppearance(R.style.MainTabText);
+        float widest = 0;
+        for (int title : TAB_TITLES) {
+            widest = Math.max(widest, probe.getPaint().measureText(getString(title)));
+        }
+        float density = getResources().getDisplayMetrics().density;
+        return widest <= (config.screenWidthDp / (float) TAB_TITLES.length - TAB_TITLE_SLACK_DP) * density;
+    }
+
+    private void updateTabTitles() {
+        for (int i = 0; i < tabLayout.getTabCount(); i++) {
+            TabLayout.Tab tab = tabLayout.getTabAt(i);
+            tab.setText(!compactTabs || tab.isSelected() ? getString(TAB_TITLES[i]) : null);
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // rotation doesn't recreate this activity, and gives the tabs a different width
+        boolean compact = !tabTitlesFit(newConfig);
+        if (compact != compactTabs) {
+            compactTabs = compact;
+            updateTabTitles();
         }
     }
 

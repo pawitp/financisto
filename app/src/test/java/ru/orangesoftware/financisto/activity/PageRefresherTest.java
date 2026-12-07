@@ -50,6 +50,15 @@ public class PageRefresherTest {
     }
 
     @Test
+    public void a_swipe_before_the_first_selection_ends_the_skip() {
+        // the pager never reports the page it opens at; the user swipes away and back
+        withView.add(1);
+        swipeTo(1, false);
+        swipeTo(0, false);
+        assertEquals(2, refreshes);
+    }
+
+    @Test
     public void a_tab_tapped_while_a_swipe_settles_is_refreshed_once_it_settles_if_it_existed() {
         withView.add(3);
         refresher.onPageScrollStateChanged(ViewPager2.SCROLL_STATE_DRAGGING);

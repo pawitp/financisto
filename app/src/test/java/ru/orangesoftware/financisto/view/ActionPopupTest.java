@@ -42,7 +42,8 @@ public class ActionPopupTest {
 
     @Before
     public void setUp() {
-        activity = Robolectric.buildActivity(PickerRowTest.ThemedActivity.class).setup().get();
+        // the window has focus, as on a device: a popup only opens in the window in use
+        activity = Robolectric.buildActivity(PickerRowTest.ThemedActivity.class).setup().windowFocusChanged(true).get();
         FrameLayout root = new FrameLayout(activity);
         anchor = new View(activity);
         root.addView(anchor, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 150));
@@ -183,7 +184,7 @@ public class ActionPopupTest {
         // rows 80px apart from y=20, their icons ending (with the gap) 40px into the row, the last
         // labels 12px above the bottom, and 32px below the grid for the arrow strip and the margin
         ActionPopup.Layout layout = new ActionPopup.Layout(292, 32,
-                new int[]{20, 100, 180}, new int[]{100, 180, 260}, new int[]{60, 140, 220}, 248);
+                new int[]{100, 180, 260}, new int[]{60, 140, 220}, 248);
         // fits below
         assertArrayEquals(new int[]{1, 0, 292}, ActionPopup.chooseSide(layout, 300, 100, 1000));
         // more room above: above, capped there; the room ends just after row 2, so the cut moves
@@ -200,12 +201,14 @@ public class ActionPopupTest {
         // no room for row 1 and the icons of row 2 on either side: covers the row, at most the
         // window, which ends in the label of row 3
         assertArrayEquals(new int[]{1, 1, 220 + 32}, ActionPopup.chooseSide(layout, 160, 110, 270));
+        // the window ends in the icons of row 2: row 1 keeps its labels rather than show bare icons
+        assertArrayEquals(new int[]{1, 1, 100 + 32}, ActionPopup.chooseSide(layout, 120, 110, 160));
     }
 
     @Test
     public void shows_what_fits_of_a_first_row_taller_than_the_room() {
         ActionPopup.Layout layout = new ActionPopup.Layout(300, 32,
-                new int[]{20, 140}, new int[]{140, 268}, new int[]{60, 180}, 256);
+                new int[]{140, 268}, new int[]{60, 180}, 256);
         // the window ends in the icons of row 1: there is nothing better to cut at
         assertArrayEquals(new int[]{1, 1, 80}, ActionPopup.chooseSide(layout, 50, 40, 80));
     }
@@ -213,7 +216,7 @@ public class ActionPopupTest {
     @Test
     public void caps_a_single_row_without_looking_for_another() {
         ActionPopup.Layout layout = new ActionPopup.Layout(172, 32,
-                new int[]{20}, new int[]{140}, new int[]{60}, 128);
+                new int[]{140}, new int[]{60}, 128);
         // a single row can't move off its anchor's row by leaving one out: it covers the anchor
         assertArrayEquals(new int[]{1, 1, 60 + 32}, ActionPopup.chooseSide(layout, 120, 100, 150));
         assertArrayEquals(new int[]{1, 0, 172}, ActionPopup.chooseSide(layout, 172, 100, 150));
@@ -353,6 +356,8 @@ public class ActionPopupTest {
         popup.show(middle);
         ShadowLooper.idleMainLooper();
         assertNull(popup.getPopup());
+        // the row is marked at once
+        assertNotNull(popup.highlight.getCallback());
         // a layout while the keyboard is still open waits on
         middle.getViewTreeObserver().dispatchOnGlobalLayout();
         assertNull(popup.getPopup());
@@ -368,6 +373,68 @@ public class ActionPopupTest {
         // the fallback doesn't open it a second time
         ShadowLooper.idleMainLooper(ActionPopup.KEYBOARD_WAIT_MS, TimeUnit.MILLISECONDS);
         assertSame(window, popup.getPopup());
+    }
+
+    @Test
+    public void waits_once_more_for_a_keyboard_still_closing() {
+        ActionPopup popup = new ActionPopup(activity) {
+            @Override
+            boolean keyboardShown(View anchor) {
+                return true;
+            }
+        }.add(R.drawable.ic_action_info, R.string.info);
+        popup.show(anchor);
+        ShadowLooper.idleMainLooper(ActionPopup.KEYBOARD_WAIT_MS, TimeUnit.MILLISECONDS);
+        assertNull(popup.getPopup());
+        // then it opens anyway
+        ShadowLooper.idleMainLooper(ActionPopup.KEYBOARD_WAIT_MS, TimeUnit.MILLISECONDS);
+        assertTrue(popup.getPopup().isShowing());
+    }
+
+    @Test
+    public void does_not_open_if_the_keyboard_comes_back() {
+        boolean[] keyboard = {true};
+        ActionPopup popup = new ActionPopup(activity) {
+            @Override
+            boolean keyboardShown(View anchor) {
+                return keyboard[0];
+            }
+        }.add(R.drawable.ic_action_info, R.string.info);
+        popup.show(anchor);
+        Drawable mark = popup.highlight;
+        keyboard[0] = false;
+        anchor.getViewTreeObserver().dispatchOnGlobalLayout();
+        // the field is tapped again
+        keyboard[0] = true;
+        anchor.getViewTreeObserver().dispatchOnGlobalLayout();
+        ShadowLooper.idleMainLooper(2 * ActionPopup.KEYBOARD_WAIT_MS, TimeUnit.MILLISECONDS);
+        assertNull(popup.getPopup());
+        assertNull(mark.getCallback());
+        // and a later tap works
+        keyboard[0] = false;
+        popup.show(anchor);
+        ShadowLooper.idleMainLooper();
+        assertTrue(popup.getPopup().isShowing());
+    }
+
+    @Test
+    public void does_not_open_for_a_row_gone_while_waiting() {
+        ActionPopup popup = new ActionPopup(activity) {
+            @Override
+            boolean keyboardShown(View anchor) {
+                return true;
+            }
+        }.add(R.drawable.ic_action_info, R.string.info);
+        popup.show(anchor);
+        Drawable mark = popup.highlight;
+        ViewGroup parent = (ViewGroup) anchor.getParent();
+        parent.removeView(anchor);
+        ShadowLooper.idleMainLooper(2 * ActionPopup.KEYBOARD_WAIT_MS, TimeUnit.MILLISECONDS);
+        assertNull(popup.getPopup());
+        assertNull(mark.getCallback());
+        // the window's layouts no longer reach the wait
+        parent.getViewTreeObserver().dispatchOnGlobalLayout();
+        assertNull(popup.getPopup());
     }
 
     @Test
