@@ -45,6 +45,8 @@
         <item name="android:textColorPrimary">@color/ui_text</item>
         <item name="android:textColorSecondary">@color/ui_text_secondary</item>
         <item name="android:textColorHint">@color/ui_text_secondary</item>
+        <!-- a compact title bar: Material 3's is 64dp with a 22sp title, which crowds the forms -->
+        <item name="actionBarSize">48dp</item>
         <item name="actionBarStyle">@style/AppActionBar</item>
         <item name="materialButtonStyle">@style/AppButton</item>
         <item name="buttonStyle">@style/AppButton</item>
@@ -55,6 +57,11 @@
     <style name="AppActionBar" parent="Widget.Material3.ActionBar.Solid">
         <item name="background">@color/ui_chrome</item>
         <item name="elevation">0dp</item>
+        <item name="titleTextStyle">@style/AppActionBarTitle</item>
+    </style>
+
+    <style name="AppActionBarTitle" parent="TextAppearance.Material3.ActionBar.Title">
+        <item name="android:textSize">18sp</item>
     </style>
 
     <style name="AppTheme.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
