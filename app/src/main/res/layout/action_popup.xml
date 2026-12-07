@@ -2,11 +2,12 @@
 <!-- The grid of an ActionPopup; the popup window draws the rounded surface behind it. It scrolls
      when the popup is capped at the window height, e.g. in landscape at a large font size. The
      ScrollView's padding, set in code, holds the arrow strips and the vertical margin, so the
-     scrollbar stays inside the card. The faded edge shows that a cut row goes on. -->
+     scrollbar stays inside the card. A short faded edge shows that a cut row goes on, without
+     making its icons look disabled. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:fadingEdgeLength="24dp"
+    android:fadingEdgeLength="8dp"
     android:requiresFadingEdge="vertical"
     android:scrollbarStyle="insideOverlay">
 

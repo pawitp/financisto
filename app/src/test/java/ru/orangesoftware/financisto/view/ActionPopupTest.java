@@ -16,6 +16,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.shadows.ShadowLooper;
 
 import java.util.ArrayList;
@@ -37,13 +38,15 @@ import static org.junit.Assert.assertTrue;
 @RunWith(RobolectricTestRunner.class)
 public class ActionPopupTest {
 
+    private ActivityController<PickerRowTest.ThemedActivity> controller;
     private AppCompatActivity activity;
     private View anchor;
 
     @Before
     public void setUp() {
         // the window has focus, as on a device: a popup only opens in the window in use
-        activity = Robolectric.buildActivity(PickerRowTest.ThemedActivity.class).setup().windowFocusChanged(true).get();
+        controller = Robolectric.buildActivity(PickerRowTest.ThemedActivity.class).setup().windowFocusChanged(true);
+        activity = controller.get();
         FrameLayout root = new FrameLayout(activity);
         anchor = new View(activity);
         root.addView(anchor, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 150));
@@ -377,6 +380,25 @@ public class ActionPopupTest {
 
     @Test
     public void waits_once_more_for_a_keyboard_still_closing() {
+        boolean[] keyboard = {true};
+        ActionPopup popup = new ActionPopup(activity) {
+            @Override
+            boolean keyboardShown(View anchor) {
+                return keyboard[0];
+            }
+        }.add(R.drawable.ic_action_info, R.string.info);
+        popup.show(anchor);
+        ShadowLooper.idleMainLooper(ActionPopup.KEYBOARD_WAIT_MS, TimeUnit.MILLISECONDS);
+        assertNull(popup.getPopup());
+        // it closes during the second wait, which no layout tells
+        keyboard[0] = false;
+        ShadowLooper.idleMainLooper(ActionPopup.KEYBOARD_WAIT_MS, TimeUnit.MILLISECONDS);
+        assertTrue(popup.getPopup().isShowing());
+    }
+
+    @Test
+    public void does_not_open_over_a_keyboard_still_open_after_the_waits() {
+        // e.g. the field was tapped again before any layout saw the keyboard close
         ActionPopup popup = new ActionPopup(activity) {
             @Override
             boolean keyboardShown(View anchor) {
@@ -384,11 +406,29 @@ public class ActionPopupTest {
             }
         }.add(R.drawable.ic_action_info, R.string.info);
         popup.show(anchor);
+        Drawable mark = popup.highlight;
+        ShadowLooper.idleMainLooper(ActionPopup.KEYBOARD_WAITS * ActionPopup.KEYBOARD_WAIT_MS, TimeUnit.MILLISECONDS);
+        assertNull(popup.getPopup());
+        assertNull(mark.getCallback());
+    }
+
+    @Test
+    public void does_not_open_in_a_window_that_lost_focus_while_waiting() {
+        boolean[] keyboard = {true};
+        ActionPopup popup = new ActionPopup(activity) {
+            @Override
+            boolean keyboardShown(View anchor) {
+                return keyboard[0];
+            }
+        }.add(R.drawable.ic_action_info, R.string.info);
+        popup.show(anchor);
+        Drawable mark = popup.highlight;
+        // e.g. a dialog opened, or the user went home
+        controller.windowFocusChanged(false);
+        keyboard[0] = false;
         ShadowLooper.idleMainLooper(ActionPopup.KEYBOARD_WAIT_MS, TimeUnit.MILLISECONDS);
         assertNull(popup.getPopup());
-        // then it opens anyway
-        ShadowLooper.idleMainLooper(ActionPopup.KEYBOARD_WAIT_MS, TimeUnit.MILLISECONDS);
-        assertTrue(popup.getPopup().isShowing());
+        assertNull(mark.getCallback());
     }
 
     @Test

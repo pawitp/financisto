@@ -65,22 +65,8 @@ public class MainActivity extends BaseActivity {
         // a tapped tab opens at once, without scrolling through (and loading) the tabs in between
         new TabLayoutMediator(tabLayout, pager, true, false, (tab, position) -> {
             tab.setTag(TAB_TAGS[position]).setIcon(TAB_ICONS[position]).setContentDescription(TAB_TITLES[position]);
-            tab.setText(!compactTabs || position == pager.getCurrentItem() ? getString(TAB_TITLES[position]) : null);
+            tab.setText(compactTabs ? null : getString(TAB_TITLES[position]));
         }).attach();
-        tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
-            @Override
-            public void onTabSelected(TabLayout.Tab tab) {
-                updateTabTitles();
-            }
-
-            @Override
-            public void onTabUnselected(TabLayout.Tab tab) {
-            }
-
-            @Override
-            public void onTabReselected(TabLayout.Tab tab) {
-            }
-        });
 
         String currentTag = savedInstanceState != null
                 ? savedInstanceState.getString(STATE_CURRENT_TAB)
@@ -177,8 +163,8 @@ public class MainActivity extends BaseActivity {
 
     /**
      * Whether every tab title fits on one line in its tab. When they don't, e.g. at a large font
-     * size on a phone held upright, only the open tab shows its title, so the others aren't cut
-     * short; they keep the title as their tooltip and for screen readers.
+     * size on a phone held upright, the tabs show only their icons, all at one height, rather than
+     * titles cut short; the title stays as their tooltip and for screen readers.
      */
     private boolean tabTitlesFit(Configuration config) {
         TextView probe = new TextView(this);
@@ -194,7 +180,7 @@ public class MainActivity extends BaseActivity {
     private void updateTabTitles() {
         for (int i = 0; i < tabLayout.getTabCount(); i++) {
             TabLayout.Tab tab = tabLayout.getTabAt(i);
-            tab.setText(!compactTabs || tab.isSelected() ? getString(TAB_TITLES[i]) : null);
+            tab.setText(compactTabs ? null : getString(TAB_TITLES[i]));
         }
     }
 

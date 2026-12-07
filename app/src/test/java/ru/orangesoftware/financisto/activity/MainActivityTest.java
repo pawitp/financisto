@@ -1,5 +1,7 @@
 package ru.orangesoftware.financisto.activity;
 
+import android.content.res.Configuration;
+
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Lifecycle;
 import androidx.viewpager2.widget.ViewPager2;
@@ -12,6 +14,7 @@ import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.AbstractDbTest;
 
 import org.robolectric.Robolectric;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
@@ -36,23 +39,38 @@ public class MainActivityTest extends AbstractDbTest {
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h891dp")
+    @Config(qualifiers = "w393dp-h851dp")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    public void only_the_open_tab_shows_its_title_when_the_titles_do_not_fit() {
-        RuntimeEnvironment.setFontScale(2f);
-        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
-        TabLayout tabs = activity.findViewById(R.id.tabs);
-        int open = tabs.getSelectedTabPosition();
+    public void tabs_show_only_icons_when_the_titles_do_not_fit_and_titles_again_when_turned() {
+        // the largest font size a Pixel 5 offers: "Accounts" no longer fits in a fifth of the width
+        RuntimeEnvironment.setFontScale(1.3f);
+        ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup();
+        TabLayout tabs = controller.get().findViewById(R.id.tabs);
+        assertIconsOnly(tabs, true);
+
+        // the activity handles rotation itself (Robolectric's configurationChange would recreate it)
+        MainActivity activity = controller.get();
+        activity.onConfigurationChanged(turned(activity, 851, 393, Configuration.ORIENTATION_LANDSCAPE));
+        ShadowLooper.idleMainLooper();
+        assertIconsOnly(tabs, false);
+        activity.onConfigurationChanged(turned(activity, 393, 851, Configuration.ORIENTATION_PORTRAIT));
+        ShadowLooper.idleMainLooper();
+        assertIconsOnly(tabs, true);
+    }
+
+    private static Configuration turned(MainActivity activity, int widthDp, int heightDp, int orientation) {
+        Configuration config = new Configuration(activity.getResources().getConfiguration());
+        config.screenWidthDp = widthDp;
+        config.screenHeightDp = heightDp;
+        config.orientation = orientation;
+        return config;
+    }
+
+    private static void assertIconsOnly(TabLayout tabs, boolean iconsOnly) {
         for (int i = 0; i < tabs.getTabCount(); i++) {
-            assertEquals(i == open, tabs.getTabAt(i).getText() != null);
+            assertEquals(iconsOnly, tabs.getTabAt(i).getText() == null);
             assertNotNull(tabs.getTabAt(i).getContentDescription());
         }
-        int other = open == 1 ? 2 : 1;
-        tabs.getTabAt(other).select();
-        ShadowLooper.idleMainLooper();
-        assertNull(tabs.getTabAt(open).getText());
-        assertEquals(activity.getString(other == 1 ? R.string.blotter : R.string.budgets),
-                tabs.getTabAt(other).getText().toString());
     }
 
     @Test

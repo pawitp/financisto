@@ -180,7 +180,9 @@ public class BlotterFragment extends AbstractListFragment {
 
             searchLayout.setVisibility(View.VISIBLE);
             searchText.requestFocusFromTouch();
-            imm.showSoftInput(searchText, 0);
+            // SHOW_IMPLICIT is deprecated in API 37, but before that it keeps the keyboard from opening
+            // full screen in landscape, over the list being searched
+            showImplicitly(imm, searchText);
 
             searchText.addTextChangedListener(new TextWatcher() {
                 @Override
@@ -221,6 +223,11 @@ public class BlotterFragment extends AbstractListFragment {
         calculateTotals();
         prepareTransactionActions();
         prepareAddButtonActions();
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void showImplicitly(InputMethodManager imm, View view) {
+        imm.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT);
     }
 
     private void showTotals() {

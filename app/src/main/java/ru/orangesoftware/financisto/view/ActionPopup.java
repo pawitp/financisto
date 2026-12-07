@@ -120,7 +120,8 @@ public class ActionPopup {
     /**
      * Opens the popup once the keyboard has closed. A window that doesn't resize for the keyboard,
      * e.g. under a floating one, gets a short wait instead, and a second one if the keyboard is still
-     * closing. The popup doesn't open if the row goes away or the keyboard comes back meanwhile.
+     * closing. The popup doesn't open if the row goes away, the window loses focus, or the keyboard
+     * is open again by then.
      */
     private final class AfterKeyboard implements Runnable, ViewTreeObserver.OnGlobalLayoutListener,
             View.OnAttachStateChangeListener {
@@ -156,11 +157,14 @@ public class ActionPopup {
 
         @Override
         public void run() {
-            if (keyboardShown(anchor) && ++waits < KEYBOARD_WAITS) {
+            boolean shown = keyboardShown(anchor);
+            if (shown && ++waits < KEYBOARD_WAITS) {
                 anchor.postDelayed(this, KEYBOARD_WAIT_MS);
                 return;
             }
-            finish(true);
+            // still open, e.g. the field was tapped again before a layout saw the keyboard close:
+            // a popup over the field would take its focus, so the row waits for another tap
+            finish(!shown);
         }
 
         @Override

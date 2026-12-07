@@ -301,10 +301,13 @@ public class Utils {
         totalText.setError(totalText.getText(), dr);
     }
 
+    // SHOW_IMPLICIT is deprecated in API 37, but before that it keeps the keyboard from opening full
+    // screen in landscape, or at all with a hardware keyboard
+    @SuppressWarnings("deprecation")
     public static void openSoftKeyboard(EditText textEdit, Context context) { // https://stackoverflow.com/a/8080621/365675
         textEdit.requestFocusFromTouch();
         InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
-        if (imm != null) imm.showSoftInput(textEdit, 0);
+        if (imm != null) imm.showSoftInput(textEdit, InputMethodManager.SHOW_IMPLICIT);
     }
 
     public static void closeSoftKeyboard(View view, Context context) {
