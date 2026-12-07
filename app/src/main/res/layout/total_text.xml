@@ -9,14 +9,17 @@
   -->
 
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
-    <TextView android:layout_height="match_parent"
+    <TextView android:layout_height="wrap_content"
               android:layout_width="wrap_content"
               android:layout_weight="1"/>
 
+    <!-- as tall as its text, so a large font makes the bar taller instead of cutting the total -->
     <TextView android:id="@+id/total"
-              android:layout_height="match_parent"
+              android:layout_height="wrap_content"
               android:layout_width="wrap_content"
-              android:padding="10dp"
+              android:minHeight="44dp"
+              android:paddingHorizontal="10dp"
+              android:paddingVertical="6dp"
               android:gravity="right|center"
               android:textStyle="bold"
               android:clickable="true"

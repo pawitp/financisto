@@ -19,7 +19,7 @@ public class PageRefresherTest {
     @Before
     public void setUp() {
         withView.add(0);
-        refresher = new MainActivity.PageRefresher(new MainActivity.PageRefresher.Pages() {
+        refresher = new MainActivity.PageRefresher(0, new MainActivity.PageRefresher.Pages() {
             @Override
             public boolean hasView(int position) {
                 return withView.contains(position);
@@ -35,6 +35,32 @@ public class PageRefresherTest {
                 refreshes++;
             }
         });
+    }
+
+    @Test
+    public void the_page_the_pager_opens_at_has_just_loaded() {
+        // the pager's first layout selects its page, which loaded with it
+        refresher.onPageSelected(0);
+        assertEquals(0, refreshes);
+        // after that, selecting it again is a real change
+        withView.add(2);
+        refresher.onPageSelected(2);
+        refresher.onPageSelected(0);
+        assertEquals(2, refreshes);
+    }
+
+    @Test
+    public void a_tab_tapped_while_a_swipe_settles_is_refreshed_once_it_settles_if_it_existed() {
+        withView.add(3);
+        refresher.onPageScrollStateChanged(ViewPager2.SCROLL_STATE_DRAGGING);
+        withView.add(1);
+        refresher.onPageScrollStateChanged(ViewPager2.SCROLL_STATE_SETTLING);
+        refresher.onPageSelected(1);
+        // the tap lands before the swipe settles
+        refresher.onPageSelected(3);
+        assertEquals(0, refreshes);
+        refresher.onPageScrollStateChanged(ViewPager2.SCROLL_STATE_IDLE);
+        assertEquals(1, refreshes);
     }
 
     private void swipeTo(int position, boolean createsPage) {

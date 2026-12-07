@@ -39,6 +39,8 @@ public class MainActivity extends BaseActivity {
 
     private static final String[] TAB_TAGS = {"accounts", "blotter", "budgets", "reports", "menu"};
     private static final int[] TAB_TITLES = {R.string.accounts, R.string.blotter, R.string.budgets, R.string.reports, R.string.menu};
+    /** Above this font scale the tabs show only their icons. */
+    private static final float LARGE_FONT_SCALE = 1.3f;
     private static final int[] TAB_ICONS = {R.drawable.ic_tab_accounts, R.drawable.ic_tab_blotter, R.drawable.ic_tab_budgets, R.drawable.ic_tab_reports, R.drawable.ic_tab_menu};
     private static final String STATE_CURRENT_TAB = "currentTab";
 
@@ -56,11 +58,17 @@ public class MainActivity extends BaseActivity {
         tabLayout = binding.tabs;
         pager = binding.pager;
         pager.setAdapter(new TabsAdapter(this));
+        // at a large font size the titles don't fit under the icons: they become the tabs' tooltips
+        boolean iconsOnly = getResources().getConfiguration().fontScale > LARGE_FONT_SCALE;
         // a tapped tab opens at once, without scrolling through (and loading) the tabs in between
-        new TabLayoutMediator(tabLayout, pager, true, false, (tab, position) -> tab
-                .setTag(TAB_TAGS[position])
-                .setText(TAB_TITLES[position])
-                .setIcon(TAB_ICONS[position])).attach();
+        new TabLayoutMediator(tabLayout, pager, true, false, (tab, position) -> {
+            tab.setTag(TAB_TAGS[position]).setIcon(TAB_ICONS[position]);
+            if (iconsOnly) {
+                tab.setContentDescription(TAB_TITLES[position]);
+            } else {
+                tab.setText(TAB_TITLES[position]);
+            }
+        }).attach();
 
         String currentTag = savedInstanceState != null
                 ? savedInstanceState.getString(STATE_CURRENT_TAB)
@@ -68,7 +76,7 @@ public class MainActivity extends BaseActivity {
         int currentIndex = Math.max(0, java.util.Arrays.asList(TAB_TAGS).indexOf(currentTag));
         pager.setCurrentItem(currentIndex, false);
 
-        pager.registerOnPageChangeCallback(new PageRefresher(new PageRefresher.Pages() {
+        pager.registerOnPageChangeCallback(new PageRefresher(currentIndex, new PageRefresher.Pages() {
             @Override
             public boolean hasView(int position) {
                 Fragment page = getSupportFragmentManager().findFragmentByTag(pageTag(position));
@@ -109,8 +117,11 @@ public class MainActivity extends BaseActivity {
         private final java.util.Set<Integer> existingAtStart = new java.util.HashSet<>();
         private int scrollState = ViewPager2.SCROLL_STATE_IDLE;
         private boolean refreshPending;
+        /** The page the pager opens at, which has just loaded when the pager reports it, or -1. */
+        private int initial;
 
-        PageRefresher(Pages pages) {
+        PageRefresher(int initial, Pages pages) {
+            this.initial = initial;
             this.pages = pages;
         }
 
@@ -133,6 +144,12 @@ public class MainActivity extends BaseActivity {
 
         @Override
         public void onPageSelected(int position) {
+            boolean opening = position == initial;
+            initial = -1;
+            if (opening) {
+                // the pager's first layout selects the page it opens at
+                return;
+            }
             boolean idle = scrollState == ViewPager2.SCROLL_STATE_IDLE;
             refreshPending = idle ? pages.hasView(position) : existingAtStart.contains(position);
             if (refreshPending && idle) {
