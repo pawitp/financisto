@@ -101,14 +101,15 @@ public class ActionPopup {
         addGrid(p, inflater, content.actions, columns);
         content.getRoot().measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        p.setHeight(content.getRoot().getMeasuredHeight());
+        // at most the visible window, e.g. in landscape at a large font size; the grid then scrolls
+        p.setHeight(Math.min(content.getRoot().getMeasuredHeight(), frame.height() - 2 * margin));
 
         float elevation = 8 * density;
         MaterialShapeDrawable background = new MaterialShapeDrawable(
                 ShapeAppearanceModel.builder().setAllCornerSizes(16 * density).build());
         background.setFillColor(ColorStateList.valueOf(context.getColor(R.color.ui_popup)));
         // the outline keeps the edge visible where the shadow is faint, e.g. light grey on white
-        background.setStroke(density, context.getColor(R.color.ui_button));
+        background.setStroke(density, context.getColor(R.color.ui_popup_stroke));
         p.setBackgroundDrawable(background);
         p.setElevation(elevation);
         p.setOutsideTouchable(true);
@@ -119,6 +120,19 @@ public class ActionPopup {
         int x = location[0] + (anchor.getWidth() - width) / 2;
         x = Math.max(frame.left + margin, Math.min(x, frame.right - margin - width));
         p.showAsDropDown(anchor, x - location[0], 0);
+        // close with the screen it belongs to, e.g. on rotation, instead of leaking the window
+        View.OnAttachStateChangeListener detach = new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(View v) {
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(View v) {
+                p.dismiss();
+            }
+        };
+        anchor.addOnAttachStateChangeListener(detach);
+        p.setOnDismissListener(() -> anchor.removeOnAttachStateChangeListener(detach));
     }
 
     private void addGrid(PopupWindow p, LayoutInflater inflater, GridLayout grid, int columns) {

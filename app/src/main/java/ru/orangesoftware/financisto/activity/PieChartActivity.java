@@ -16,6 +16,7 @@ import java.util.List;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.databinding.PieChartBinding;
+import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.databinding.PieChartLegendItemBinding;
 import ru.orangesoftware.financisto.graph.PieChartView;
 import ru.orangesoftware.financisto.model.Currency;
@@ -79,7 +80,7 @@ public class PieChartActivity extends BaseActivity {
             names = new String[0];
             amounts = new long[0];
         }
-        currency = CurrencyCache.getCurrencyOrEmpty(intent.getLongExtra(EXTRA_CURRENCY_ID, 0));
+        currency = currency(intent.getLongExtra(EXTRA_CURRENCY_ID, 0));
         String title = intent.getStringExtra(EXTRA_TITLE);
         if (title != null) {
             setTitle(title);
@@ -103,7 +104,9 @@ public class PieChartActivity extends BaseActivity {
         binding.expenses.setEnabled(hasExpenses);
         binding.kind.setVisibility(hasIncome || hasExpenses ? View.VISIBLE : View.GONE);
         binding.kind.check(showIncome ? R.id.income : R.id.expenses);
+        markChecked();
         binding.kind.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            markChecked();
             if (isChecked) {
                 showIncome = checkedId == R.id.income;
                 otherExpanded = false;
@@ -115,11 +118,37 @@ public class PieChartActivity extends BaseActivity {
         render();
     }
 
+    /** The cache is filled by MainActivity, which may not have run when this screen is restored. */
+    private Currency currency(long id) {
+        Currency c = CurrencyCache.getCurrencyOrEmpty(id);
+        if (c == Currency.EMPTY && id > 0) {
+            DatabaseAdapter db = new DatabaseAdapter(this);
+            db.open();
+            try {
+                CurrencyCache.initialize(db);
+            } finally {
+                db.close();
+            }
+            c = CurrencyCache.getCurrencyOrEmpty(id);
+        }
+        return c;
+    }
+
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putBoolean(STATE_SHOW_INCOME, showIncome);
         outState.putBoolean(STATE_OTHER_EXPANDED, otherExpanded);
+    }
+
+    /** A check mark on the chosen side, so the choice doesn't rest on a faint fill alone. */
+    private void markChecked() {
+        binding.expenses.setIconResource(showIncomeChecked() ? 0 : R.drawable.ic_check);
+        binding.income.setIconResource(showIncomeChecked() ? R.drawable.ic_check : 0);
+    }
+
+    private boolean showIncomeChecked() {
+        return binding.kind.getCheckedButtonId() == R.id.income;
     }
 
     private void render() {
@@ -261,7 +290,8 @@ public class PieChartActivity extends BaseActivity {
             format.setMinimumFractionDigits(1);
             return "<" + format.format(0.001);
         }
-        if (share > 0 && share < 0.01 || share > 0.99 && share < 1) {
+        // (0.95% and up rounds to a whole 1%)
+        if (share > 0 && share < 0.0095 || share > 0.99 && share < 1) {
             format.setMinimumFractionDigits(1);
             format.setMaximumFractionDigits(1);
         } else {

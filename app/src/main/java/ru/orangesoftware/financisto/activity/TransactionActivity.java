@@ -88,8 +88,8 @@ public class TransactionActivity extends AbstractTransactionActivity {
         unsplitActions.add(R.drawable.ic_action_add, R.string.transaction);
         unsplitActions.add(R.drawable.ic_action_transfer, R.string.transfer);
         unsplitActions.add(R.drawable.ic_action_money, R.string.unsplit_adjust_amount);
-        unsplitActions.add(R.drawable.ic_action_list, R.string.unsplit_adjust_evenly);
-        unsplitActions.add(R.drawable.ic_action_arrow_left_bottom, R.string.unsplit_adjust_last);
+        unsplitActions.add(R.drawable.ic_action_split_evenly, R.string.unsplit_adjust_evenly);
+        unsplitActions.add(R.drawable.ic_action_add_to_last, R.string.unsplit_adjust_last);
         unsplitActions.setOnActionClickListener(unsplitActionListener);
     }
 

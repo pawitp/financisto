@@ -108,8 +108,8 @@ public class NewUiScreenshots {
                 .add(R.drawable.ic_action_add, R.string.transaction)
                 .add(R.drawable.ic_action_transfer, R.string.transfer)
                 .add(R.drawable.ic_action_money, R.string.unsplit_adjust_amount)
-                .add(R.drawable.ic_action_list, R.string.unsplit_adjust_evenly)
-                .add(R.drawable.ic_action_arrow_left_bottom, R.string.unsplit_adjust_last));
+                .add(R.drawable.ic_action_split_evenly, R.string.unsplit_adjust_evenly)
+                .add(R.drawable.ic_action_add_to_last, R.string.unsplit_adjust_last));
 
         Activity pie = Robolectric.buildActivity(PieChartActivity.class, PieChartActivity.intent(
                 ApplicationProvider.getApplicationContext(), "By Category", "Dec 1, 2026 – Dec 31, 2026", 0,

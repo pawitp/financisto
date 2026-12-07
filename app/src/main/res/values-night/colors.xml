@@ -5,6 +5,7 @@
     <color name="ui_bar">#1C1C1C</color>
     <!-- action popups: set apart from the list they open over -->
     <color name="ui_popup">#24282B</color>
+    <color name="ui_popup_stroke">#3A4246</color>
     <color name="ui_surface">#24282B</color>
     <color name="ui_button">#333A3E</color>
     <color name="ui_button_pressed">#454D52</color>

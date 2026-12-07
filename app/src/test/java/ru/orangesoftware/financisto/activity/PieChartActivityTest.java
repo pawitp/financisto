@@ -100,6 +100,7 @@ public class PieChartActivityTest {
     public void formats_shares() {
         assertEquals("50%", PieChartActivity.formatPercent(50, 100));
         assertEquals("0.6%", PieChartActivity.formatPercent(6, 1000));
+        assertEquals("1%", PieChartActivity.formatPercent(96, 10000));
         assertEquals("<0.1%", PieChartActivity.formatPercent(1, 100000));
         assertEquals("99.8%", PieChartActivity.formatPercent(5200, 5212));
         assertEquals(">99.9%", PieChartActivity.formatPercent(99999, 100000));

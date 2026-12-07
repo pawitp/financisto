@@ -73,8 +73,13 @@ public class MainActivity extends BaseActivity {
 
             @Override
             public void onPageSelected(int position) {
-                // a tab that was already open may be out of date: refresh it once it is selected
-                refreshPending = true;
+                // a tab that was already open may be out of date: refresh it once it is selected.
+                // A page opened for the first time has just loaded, so it is left alone.
+                Fragment page = getSupportFragmentManager().findFragmentByTag("f" + position);
+                refreshPending = page != null && page.getView() != null;
+                if (!refreshPending) {
+                    return;
+                }
                 if (pager.getScrollState() == ViewPager2.SCROLL_STATE_IDLE) {
                     refreshSelectedTab();
                 }

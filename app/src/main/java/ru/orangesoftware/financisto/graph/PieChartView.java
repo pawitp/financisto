@@ -127,15 +127,15 @@ public class PieChartView extends View {
         if (centerValue == null) {
             return;
         }
-        float scaled = getResources().getDisplayMetrics().scaledDensity;
+        android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
         float maxWidth = hole * 1.6f;
         // the value as large as fits the hole, at most 24sp
-        valuePaint.setTextSize(Math.min(24 * scaled, hole * 0.28f));
+        valuePaint.setTextSize(Math.min(sp(24, metrics), hole * 0.28f));
         float width = valuePaint.measureText(centerValue);
         if (width > maxWidth) {
             valuePaint.setTextSize(valuePaint.getTextSize() * maxWidth / width);
         }
-        labelPaint.setTextSize(Math.min(14 * scaled, valuePaint.getTextSize() * 0.7f));
+        labelPaint.setTextSize(Math.min(sp(14, metrics), valuePaint.getTextSize() * 0.7f));
         float gap = labelPaint.getTextSize() * 0.4f;
         float labelHeight = centerLabel != null ? labelPaint.getTextSize() + gap : 0;
         float valueHeight = valuePaint.getTextSize();
@@ -144,6 +144,11 @@ public class PieChartView extends View {
             canvas.drawText(centerLabel, cx, top + labelPaint.getTextSize() * 0.8f, labelPaint);
         }
         canvas.drawText(centerValue, cx, top + labelHeight + valueHeight * 0.8f, valuePaint);
+    }
+
+    /** Follows the nonlinear font scaling of Android 14 and later. */
+    private static float sp(float value, android.util.DisplayMetrics metrics) {
+        return android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, value, metrics);
     }
 
     /**
