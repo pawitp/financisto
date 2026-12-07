@@ -66,6 +66,44 @@ public class NewUiScreenshots {
         renderAll("light");
     }
 
+    /** A grid capped to the room beside its row, which scrolls and is cut below a row's icons. */
+    @Test
+    @Config(qualifiers = "w780dp-h360dp-xhdpi")
+    public void capped() throws IOException {
+        renderCapped("land");
+    }
+
+    @Test
+    public void large_font() throws IOException {
+        RuntimeEnvironment.setFontScale(2f);
+        renderCapped("font200");
+    }
+
+    private void renderCapped(String name) throws IOException {
+        RuntimeEnvironment.setQualifiers("+night");
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+        Activity host = Robolectric.buildActivity(PickerRowTest.ThemedActivity.class).setup().get();
+        FrameLayout root = new FrameLayout(host);
+        View row = new View(host);
+        row.setBackgroundColor(0x33888888);
+        float d = host.getResources().getDisplayMetrics().density;
+        FrameLayout.LayoutParams rowLp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, (int) (60 * d));
+        rowLp.topMargin = (int) (40 * d);
+        root.addView(row, rowLp);
+        host.setContentView(root);
+        ShadowLooper.idleMainLooper();
+        popup(host, "dark_capped_" + name, row, new ActionPopup(host)
+                .add(R.drawable.ic_action_info, R.string.info)
+                .add(R.drawable.ic_action_list, R.string.blotter)
+                .add(R.drawable.ic_action_edit, R.string.edit)
+                .add(R.drawable.ic_action_add, R.string.transaction)
+                .add(R.drawable.ic_action_transfer, R.string.transfer)
+                .add(R.drawable.ic_action_tick, R.string.balance)
+                .add(R.drawable.ic_action_flash, R.string.delete_old_transactions)
+                .add(R.drawable.ic_action_lock_closed, R.string.close_account)
+                .add(R.drawable.ic_action_trash, R.string.delete_account));
+    }
+
     private void renderAll(String theme) throws IOException {
         Activity host = Robolectric.buildActivity(PickerRowTest.ThemedActivity.class).setup().get();
         // a list row near the top and a button in the bottom bar, as anchors

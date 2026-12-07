@@ -8,6 +8,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.view.WindowInsets;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.GridLayout;
 import android.widget.PopupWindow;
 
@@ -44,6 +46,12 @@ public class ActionPopup {
     private static final int ICON_DP = 28;
     /** Above this font scale the cells take the whole screen width, so fewer words break. */
     private static final float WIDE_FONT_SCALE = 1.3f;
+    /** Space between the grid and the card's edge, which keeps the scrollbar off the corners. */
+    private static final int INNER_PADDING_DP = 8;
+    /** A cut row shows its icons and this much below them, above the label. */
+    private static final int ICON_CUT_GAP_DP = 4;
+    /** How long a popup waits for the keyboard to close if the window doesn't resize for it. */
+    static final int KEYBOARD_WAIT_MS = 500;
 
     private static final class Action {
         final int iconId, titleId;
@@ -58,6 +66,10 @@ public class ActionPopup {
     private final List<Action> actions = new ArrayList<>();
     private OnActionClickListener listener;
     private PopupWindow popup;
+    private AfterKeyboard pending;
+    /** The mark on the anchor while the popup is open; for tests. */
+    @VisibleForTesting
+    Drawable highlight;
 
     public ActionPopup(Context context) {
         this.context = context;
@@ -79,10 +91,58 @@ public class ActionPopup {
 
     /** Opens the popup at {@code anchor}, usually the list row or button that was pressed. */
     public void show(View anchor) {
-        if (popup != null && popup.isShowing()) {
-            // a second tap while the popup is open
+        if (popup != null && popup.isShowing() || pending != null) {
+            // a second tap while the popup is open, or about to open
             return;
         }
+        if (!keyboardShown(anchor)) {
+            open(anchor);
+            return;
+        }
+        // the window grows when the keyboard closes, which would move a popup that is already open:
+        // close the keyboard first and open the popup in the room there is then
+        InputMethodManager imm = context.getSystemService(InputMethodManager.class);
+        if (imm != null) {
+            imm.hideSoftInputFromWindow(anchor.getWindowToken(), 0);
+        }
+        pending = new AfterKeyboard(anchor);
+    }
+
+    /** Opens the popup once the keyboard has closed, or after a short wait if no layout tells. */
+    private final class AfterKeyboard implements Runnable, ViewTreeObserver.OnGlobalLayoutListener {
+        private final View anchor;
+        private final Rect frameWithKeyboard;
+
+        AfterKeyboard(View anchor) {
+            this.anchor = anchor;
+            frameWithKeyboard = visibleFrame(anchor);
+            anchor.getViewTreeObserver().addOnGlobalLayoutListener(this);
+            // e.g. a floating keyboard, which doesn't resize the window
+            anchor.postDelayed(this, KEYBOARD_WAIT_MS);
+        }
+
+        @Override
+        public void onGlobalLayout() {
+            if (!keyboardShown(anchor) && !visibleFrame(anchor).equals(frameWithKeyboard)) {
+                run();
+            }
+        }
+
+        @Override
+        public void run() {
+            if (pending != this) {
+                return;
+            }
+            pending = null;
+            anchor.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+            anchor.removeCallbacks(this);
+            if (anchor.isAttachedToWindow()) {
+                open(anchor);
+            }
+        }
+    }
+
+    private void open(View anchor) {
         LayoutInflater inflater = LayoutInflater.from(context);
         ActionPopupBinding content = ActionPopupBinding.inflate(inflater);
         int columns = Math.max(1, Math.min(COLUMNS, actions.size()));
@@ -101,8 +161,10 @@ public class ActionPopup {
                 16 * density, ARROW_WIDTH_DP * density, ARROW_HEIGHT_DP * density);
         int arrowHeight = Math.round(background.getArrowHeight());
         View root = content.getRoot();
-        // room for the arrow on either side: the window can move to the other side of the anchor
-        root.setPadding(0, arrowHeight, 0, arrowHeight);
+        // room for the arrow on either side, as the window can move to the other side of the anchor,
+        // and a margin inside the card, which also keeps the scrollbar of a capped grid inside it
+        int inner = Math.round(INNER_PADDING_DP * density);
+        root.setPadding(inner / 2, arrowHeight + inner, inner / 2, arrowHeight + inner);
         root.setAccessibilityPaneTitle(context.getString(R.string.actions));
 
         PopupWindow p = new PopupWindow(root, width, ViewGroup.LayoutParams.WRAP_CONTENT, true);
@@ -114,22 +176,25 @@ public class ActionPopup {
         p.setElevation(8 * density);
         p.setOutsideTouchable(true);
 
-        Layout layout = measure(root, content.actions, columns, width);
-        Placement place = place(anchor, frame, layout, width, margin, arrowHeight);
+        Layout layout = measure(root, content.actions, columns, width,
+                Math.round(ICON_CUT_GAP_DP * density));
+        Placement place = place(anchor, frame, layout, width, margin);
         apply(place, layout, root, background);
         p.setHeight(place.height);
         p.showAsDropDown(anchor, place.xOffset, place.yOffset);
 
         // the row stays marked while its popup is open, as the arrow alone is easy to miss
-        Drawable highlight = new ColorDrawable(MaterialColors.getColor(anchor,
+        Drawable mark = new ColorDrawable(MaterialColors.getColor(anchor,
                 androidx.appcompat.R.attr.colorControlHighlight));
-        highlight.setBounds(0, 0, anchor.getWidth(), anchor.getHeight());
-        anchor.getOverlay().add(highlight);
+        mark.setBounds(0, 0, anchor.getWidth(), anchor.getHeight());
+        anchor.getOverlay().add(mark);
+        highlight = mark;
 
         // close with the screen it belongs to instead of leaking the window or pointing at the wrong
         // place: when the row goes away, or when the window changes width, e.g. on rotation in the
         // activities that handle orientation changes themselves. When only the height changes, e.g.
-        // the keyboard opens or closes, the popup is placed again for the room there is now.
+        // the keyboard opens or closes, or the anchor moves, e.g. the list above it changed, the popup
+        // is placed again for the room there is now.
         View.OnAttachStateChangeListener detach = new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(View v) {
@@ -141,12 +206,14 @@ public class ActionPopup {
             }
         };
         Rect lastFrame = new Rect(frame);
+        int[] lastAnchorY = {anchorY(anchor)};
         ViewTreeObserver.OnGlobalLayoutListener relayout = () -> {
             if (!p.isShowing()) {
                 return;
             }
             Rect now = visibleFrame(anchor);
-            if (now.equals(lastFrame)) {
+            int y = anchorY(anchor);
+            if (now.equals(lastFrame) && y == lastAnchorY[0]) {
                 return;
             }
             if (now.width() != lastFrame.width()) {
@@ -154,7 +221,8 @@ public class ActionPopup {
                 return;
             }
             lastFrame.set(now);
-            Placement again = place(anchor, now, layout, width, margin, arrowHeight);
+            lastAnchorY[0] = y;
+            Placement again = place(anchor, now, layout, width, margin);
             apply(again, layout, root, background);
             p.update(anchor, again.xOffset, again.yOffset, width, again.height);
         };
@@ -164,12 +232,25 @@ public class ActionPopup {
         p.setOnDismissListener(() -> {
             anchor.removeOnAttachStateChangeListener(detach);
             (observer.isAlive() ? observer : anchor.getViewTreeObserver()).removeOnGlobalLayoutListener(relayout);
-            anchor.getOverlay().remove(highlight);
+            anchor.getOverlay().remove(mark);
             // don't keep the closed window, and with it the screen's views, until the next show
             if (popup == p) {
                 popup = null;
             }
         });
+    }
+
+    private static int anchorY(View anchor) {
+        int[] location = new int[2];
+        anchor.getLocationOnScreen(location);
+        return location[1];
+    }
+
+    /** Whether the keyboard is open; a test can stand in an answer of its own. */
+    @VisibleForTesting
+    boolean keyboardShown(View anchor) {
+        WindowInsets insets = anchor.getRootWindowInsets();
+        return insets != null && insets.isVisible(WindowInsets.Type.ime());
     }
 
     /** The part of the screen the popup may use; a test can stand in a frame of its own. */
@@ -180,31 +261,55 @@ public class ActionPopup {
         return frame;
     }
 
-    /** The popup's full height and the top and bottom of each grid row, from the top of the popup. */
+    /**
+     * The popup's full height, the room below the grid (the arrow strip and the card's margin), and
+     * for each grid row its top, its bottom and where to cut it below the icons, and the bottom of
+     * the last labels, all from the top of the popup.
+     */
     static final class Layout {
-        final int wanted;
-        final int[] rowTops, rowBottoms;
+        final int wanted, bottomInset, lastLabelBottom;
+        final int[] rowTops, rowBottoms, iconCuts;
 
-        Layout(int wanted, int[] rowTops, int[] rowBottoms) {
+        Layout(int wanted, int bottomInset, int[] rowTops, int[] rowBottoms, int[] iconCuts,
+               int lastLabelBottom) {
             this.wanted = wanted;
+            this.bottomInset = bottomInset;
             this.rowTops = rowTops;
             this.rowBottoms = rowBottoms;
+            this.iconCuts = iconCuts;
+            this.lastLabelBottom = lastLabelBottom;
+        }
+
+        /** Whether a popup this tall shows every label in full. */
+        boolean showsAll(int height) {
+            return height - bottomInset >= lastLabelBottom;
         }
     }
 
-    private static Layout measure(View root, GridLayout grid, int columns, int width) {
+    private static Layout measure(View root, GridLayout grid, int columns, int width, int gap) {
         root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         int wanted = root.getMeasuredHeight();
         root.layout(0, 0, width, wanted);
         int rows = (grid.getChildCount() + columns - 1) / columns;
-        int[] tops = new int[rows], bottoms = new int[rows];
+        int[] tops = new int[rows], bottoms = new int[rows], icons = new int[rows];
+        int lastLabel = 0;
         for (int r = 0; r < rows; r++) {
-            View first = grid.getChildAt(r * columns);
-            tops[r] = grid.getTop() + first.getTop();
-            bottoms[r] = grid.getTop() + first.getBottom();
+            tops[r] = Integer.MAX_VALUE;
+            for (int i = r * columns; i < Math.min(grid.getChildCount(), (r + 1) * columns); i++) {
+                View cell = grid.getChildAt(i);
+                View icon = cell.findViewById(R.id.icon);
+                tops[r] = Math.min(tops[r], grid.getTop() + cell.getTop());
+                bottoms[r] = Math.max(bottoms[r], grid.getTop() + cell.getBottom());
+                icons[r] = Math.max(icons[r], grid.getTop() + cell.getTop() + icon.getBottom() + gap);
+                if (r == rows - 1) {
+                    View label = cell.findViewById(R.id.label);
+                    lastLabel = Math.max(lastLabel, grid.getTop() + cell.getTop() + label.getBottom());
+                }
+            }
+            icons[r] = Math.min(icons[r], bottoms[r]);
         }
-        return new Layout(wanted, tops, bottoms);
+        return new Layout(wanted, root.getPaddingBottom(), tops, bottoms, icons, lastLabel);
     }
 
     /** Where the popup goes and how tall it is. */
@@ -223,12 +328,12 @@ public class ActionPopup {
         }
     }
 
-    private static Placement place(View anchor, Rect frame, Layout layout, int width, int margin, int arrowHeight) {
+    private static Placement place(View anchor, Rect frame, Layout layout, int width, int margin) {
         int[] location = new int[2];
         anchor.getLocationOnScreen(location);
         int spaceBelow = frame.bottom - margin - (location[1] + anchor.getHeight());
         int spaceAbove = location[1] - (frame.top + margin);
-        int[] side = chooseSide(layout, spaceBelow, spaceAbove, frame.height() - 2 * margin, arrowHeight);
+        int[] side = chooseSide(layout, spaceBelow, spaceAbove, frame.height() - 2 * margin);
         boolean below = side[0] == 1, overlap = side[1] == 1;
         int height = side[2];
         // centered on the anchor, but kept on screen
@@ -242,52 +347,55 @@ public class ActionPopup {
     /**
      * Below the anchor if the popup fits there, else on the side with more room, capped to that room
      * so the popup doesn't cover its row, e.g. in landscape or at a large font size. A capped grid
-     * scrolls, and is cut in the middle of a row so the cut row shows there is more. With less room
-     * than a row and a half on both sides, e.g. a row as tall as the window, the popup may cover it.
+     * scrolls, and is cut below the icons of a row, so the icons show there is more and no label is
+     * sliced. With room on neither side for the first row and the icons of the second, e.g. a row as
+     * tall as the window, the popup may cover the row.
      *
      * @return {below ? 1 : 0, overlap ? 1 : 0, height}
      */
     @VisibleForTesting
-    static int[] chooseSide(Layout layout, int spaceBelow, int spaceAbove, int maxHeight, int arrowHeight) {
+    static int[] chooseSide(Layout layout, int spaceBelow, int spaceAbove, int maxHeight) {
         int wanted = layout.wanted;
         boolean below = wanted <= spaceBelow || spaceBelow >= spaceAbove;
         int space = below ? spaceBelow : spaceAbove;
         if (wanted <= space) {
             return new int[]{below ? 1 : 0, 0, wanted};
         }
-        int[] tops = layout.rowTops, bottoms = layout.rowBottoms;
         int minimum = wanted;
-        if (tops.length > 1) {
-            minimum = Math.min(wanted, bottoms[0] + (bottoms[1] - tops[1]) / 2 + arrowHeight);
+        if (layout.iconCuts.length > 1) {
+            minimum = Math.min(wanted, layout.iconCuts[1] + layout.bottomInset);
         }
         if (space < minimum) {
-            return new int[]{below ? 1 : 0, 1, peek(layout, Math.min(wanted, maxHeight), arrowHeight)};
+            return new int[]{below ? 1 : 0, 1, peek(layout, Math.min(wanted, maxHeight))};
         }
-        return new int[]{below ? 1 : 0, 0, peek(layout, space, arrowHeight)};
+        return new int[]{below ? 1 : 0, 0, peek(layout, space)};
     }
 
-    /** A height of at most {@code limit} that cuts a row in the middle rather than between rows. */
-    private static int peek(Layout layout, int limit, int arrowHeight) {
+    /** A height of at most {@code limit} that cuts a row below its icons rather than between rows. */
+    private static int peek(Layout layout, int limit) {
         if (limit >= layout.wanted) {
             return layout.wanted;
         }
-        // the grid shows down to the arrow strip at the bottom
-        int cut = limit - arrowHeight;
-        int[] tops = layout.rowTops, bottoms = layout.rowBottoms;
-        for (int r = 0; r < tops.length; r++) {
-            if (cut > bottoms[r]) {
+        // the grid shows down to the room below it
+        int cut = limit - layout.bottomInset;
+        if (cut >= layout.lastLabelBottom) {
+            // only the space below the last labels is cut
+            return limit;
+        }
+        int[] bottoms = layout.rowBottoms, icons = layout.iconCuts;
+        for (int r = 0; r < bottoms.length; r++) {
+            if (cut >= bottoms[r]) {
                 continue;
             }
-            float shown = (cut - tops[r]) / (float) Math.max(1, bottoms[r] - tops[r]);
-            if (shown > 0.7f) {
-                // the row looks complete and the grid finished: cut it in half instead
-                return (tops[r] + bottoms[r]) / 2 + arrowHeight;
+            if (cut >= icons[r]) {
+                return icons[r] + layout.bottomInset;
             }
-            if (shown >= 0.3f || r == 0) {
-                return cut + arrowHeight;
+            if (r == 0) {
+                // not even the first icons fit: show what there is room for
+                return limit;
             }
-            // too little of this row shows to tell there is more: cut the row before in half
-            return (tops[r - 1] + bottoms[r - 1]) / 2 + arrowHeight;
+            // the icons of this row would be sliced: show those of the row before instead
+            return icons[r - 1] + layout.bottomInset;
         }
         return limit;
     }
@@ -297,7 +405,7 @@ public class ActionPopup {
         background.setArrowShown(!place.overlap);
         background.setArrowX(place.arrowX);
         // a capped grid keeps its scrollbar in view
-        root.setScrollbarFadingEnabled(place.height >= layout.wanted);
+        root.setScrollbarFadingEnabled(layout.showsAll(place.height));
     }
 
     private void addGrid(PopupWindow p, LayoutInflater inflater, GridLayout grid, int columns, int iconSize) {

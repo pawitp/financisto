@@ -1,16 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The grid of an ActionPopup; the popup window draws the rounded surface behind it. It scrolls
-     when the popup is capped at the window height, e.g. in landscape at a large font size. -->
+     when the popup is capped at the window height, e.g. in landscape at a large font size. The
+     ScrollView's padding, set in code, holds the arrow strips and the vertical margin, so the
+     scrollbar stays inside the card. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:scrollbarStyle="outsideOverlay">
+    android:scrollbarStyle="insideOverlay">
 
     <GridLayout
         android:id="@+id/actions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="8dp"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
         android:useDefaultMargins="false" />
 
 </ScrollView>
