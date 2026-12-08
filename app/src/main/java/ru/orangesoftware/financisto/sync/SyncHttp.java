@@ -16,7 +16,10 @@ import okhttp3.Response;
 import okhttp3.ResponseBody;
 import okio.BufferedSource;
 
-/** HTTP for sync and sign-in. Every address must be https, except loopback (for tests). */
+/**
+ * HTTP for sync and sign-in. Every address must be https, except loopback (for tests: only debug
+ * builds let Android send cleartext there, see src/debug/res/xml/network_security_config.xml).
+ */
 final class SyncHttp {
 
     /** Answers are small JSON objects; a larger one is refused rather than read into memory. */

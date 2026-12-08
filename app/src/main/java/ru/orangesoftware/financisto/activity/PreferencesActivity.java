@@ -217,7 +217,7 @@ public class PreferencesActivity extends AppCompatActivity
             signIn.setEnabled(!signingIn && !server.isEmpty());
             signIn.setTitle(needsSignIn ? R.string.sync_sign_in_again : R.string.sync_sign_in);
             signIn.setSummary(signingIn ? getString(R.string.sync_opening_sign_in)
-                    : needsSignIn ? getString(R.string.sync_sign_in_again_summary)
+                    : needsSignIn ? signInAgainReason(context)
                     : getString(R.string.sync_sign_in_summary));
 
             Preference now = requirePreference("sync_now");
@@ -225,6 +225,13 @@ public class PreferencesActivity extends AppCompatActivity
             now.setSummary(syncStatus(context));
 
             requirePreference("sync_sign_out").setVisible(enabled);
+        }
+
+        /** Why sync stopped (the error that stopped it), or the general reason. */
+        private String signInAgainReason(Context context) {
+            String error = Sync.getLastError(context);
+            return error != null ? getString(R.string.sync_stopped_reason, error)
+                    : getString(R.string.sync_sign_in_again_summary);
         }
 
         private String syncStatus(Context context) {
@@ -235,6 +242,9 @@ public class PreferencesActivity extends AppCompatActivity
             long last = Sync.getLastSync(context);
             if (last == 0) {
                 return getString(R.string.sync_status_never);
+            }
+            if (Math.abs(System.currentTimeMillis() - last) < DateUtils.MINUTE_IN_MILLIS) {
+                return getString(R.string.sync_status_just_now);
             }
             return getString(R.string.sync_status_last, DateUtils.getRelativeDateTimeString(context, last,
                     DateUtils.MINUTE_IN_MILLIS, DateUtils.WEEK_IN_MILLIS, 0));

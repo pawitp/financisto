@@ -228,7 +228,7 @@ public final class SyncEngine {
 
     private static SyncAuth.SignInRequiredException anotherDevice() {
         return new SyncAuth.SignInRequiredException(
-                "Another device is syncing to this server. Sign in again to sync from this one instead.");
+                "Another device is syncing to this server. Signing in here makes this device the one that syncs.");
     }
 
     // ---- full copy ----

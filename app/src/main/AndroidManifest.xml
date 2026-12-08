@@ -185,12 +185,15 @@
             android:name=".activity.PreferencesActivity"
             android:label="@string/preferences" />
 
-        <!-- End of the sync sign-in: the browser redirects to <applicationId>:/oauth2redirect -->
+        <!-- End of the sync sign-in: the browser redirects to <applicationId>:/oauth2redirect.
+             MainActivity's affinity puts it in the task that holds Preferences and the Custom Tab, so
+             it returns to that Preferences screen instead of opening a second one in a new task. -->
         <activity
             android:name=".activity.SyncSignInActivity"
             android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true"
+            android:taskAffinity=".MainActivity"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

@@ -167,7 +167,7 @@ public final class SyncAuth {
         } catch (SyncHttp.HttpStatusException e) {
             String error = e.oauthError();
             if ("invalid_grant".equals(error) || "invalid_client".equals(error) || "unauthorized_client".equals(error)) {
-                throw new SignInRequiredException("Sign in again: " + error);
+                throw new SignInRequiredException("The sign-in has expired or was revoked (" + error + ").");
             }
             throw e;
         }

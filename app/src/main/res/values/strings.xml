@@ -630,6 +630,8 @@
     <string name="sync_sign_out_summary">Stop syncing and forget the sign-in on this device. The server keeps its copy.</string>
     <string name="sync_now">Sync now</string>
     <string name="sync_status_never">Not synced yet</string>
+    <string name="sync_status_just_now">Last synced just now</string>
+    <string name="sync_stopped_reason">%1$s Sync has stopped until you sign in again.</string>
     <string name="sync_status_last">Last synced %1$s</string>
     <string name="sync_status_error">Last attempt failed: %1$s</string>
     <string name="sync_no_server">Enter the server address first</string>
