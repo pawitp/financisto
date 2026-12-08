@@ -44,6 +44,7 @@ import ru.orangesoftware.financisto.filter.Criteria;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.Total;
 import ru.orangesoftware.financisto.utils.IntegrityCheckAutobackup;
+import ru.orangesoftware.financisto.utils.IntegrityCheckSync;
 import ru.orangesoftware.financisto.utils.MenuItemInfo;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.view.NodeInflater;
@@ -352,7 +353,9 @@ public class AccountListFragment extends AbstractListFragment {
 
     @Override
     public void integrityCheck() {
-        new IntegrityCheckTask(requireContext(), getView()).execute(new IntegrityCheckAutobackup(requireContext(), TimeUnit.DAYS.toMillis(7)));
+        new IntegrityCheckTask(requireContext(), getView()).execute(
+                new IntegrityCheckSync(requireContext()),
+                new IntegrityCheckAutobackup(requireContext(), TimeUnit.DAYS.toMillis(7)));
     }
 
 }

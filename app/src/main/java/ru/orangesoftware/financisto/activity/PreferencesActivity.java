@@ -11,15 +11,22 @@
 package ru.orangesoftware.financisto.activity;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.InputType;
+import android.text.format.DateUtils;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.browser.customtabs.CustomTabsIntent;
+import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
@@ -28,6 +35,7 @@ import androidx.preference.PreferenceScreen;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.export.dropbox.Dropbox;
 import ru.orangesoftware.financisto.rates.ExchangeRateProviderFactory;
+import ru.orangesoftware.financisto.sync.Sync;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.utils.PreferenceUtils;
 import ru.orangesoftware.financisto.utils.SafStorageHelper;
@@ -72,6 +80,10 @@ public class PreferencesActivity extends AppCompatActivity
 
         private Dropbox dropbox;
         private boolean isRoot;
+        private boolean signingIn;
+
+        private final SharedPreferences.OnSharedPreferenceChangeListener syncListener =
+                (prefs, key) -> updateSync();
 
         static SettingsFragment newInstance(String rootKey) {
             SettingsFragment f = new SettingsFragment();
@@ -125,6 +137,107 @@ public class PreferencesActivity extends AppCompatActivity
             pOpenExchangeRatesAppId.setEnabled(MyPreferences.isOpenExchangeRatesProviderSelected(requireContext()));
             linkToDropbox();
             setCurrentDatabaseBackupFolder();
+            setupSync();
+        }
+
+        private void setupSync() {
+            EditTextPreference server = requirePreference("sync_server_url");
+            server.setOnBindEditTextListener(editText -> {
+                editText.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+                editText.setSelection(editText.getText().length());
+            });
+            server.setOnPreferenceChangeListener((preference, newValue) -> {
+                Sync.setServerUrl(requireContext(), (String) newValue);
+                updateSync();
+                return false;
+            });
+            requirePreference("sync_sign_in").setOnPreferenceClickListener(p -> {
+                signIn();
+                return true;
+            });
+            requirePreference("sync_now").setOnPreferenceClickListener(p -> {
+                Sync.syncNow(requireContext());
+                return true;
+            });
+            requirePreference("sync_sign_out").setOnPreferenceClickListener(p -> {
+                Sync.signOut(requireContext(), (result, error) -> {
+                    if (error != null && isAdded()) {
+                        Toast.makeText(requireContext(), error.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                    updateSync();
+                });
+                return true;
+            });
+            updateSync();
+        }
+
+        private void signIn() {
+            Context context = requireContext();
+            String server = Sync.getServerUrl(context);
+            if (server.isEmpty()) {
+                Toast.makeText(context, R.string.sync_no_server, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            signingIn = true;
+            updateSync();
+            Sync.beginSignIn(context, server, (uri, error) -> {
+                signingIn = false;
+                if (!isAdded()) {
+                    return;
+                }
+                updateSync();
+                if (error != null) {
+                    Toast.makeText(requireContext(), getString(R.string.sync_sign_in_failed, error.getMessage()), Toast.LENGTH_LONG).show();
+                    return;
+                }
+                try {
+                    new CustomTabsIntent.Builder().build().launchUrl(requireActivity(), uri);
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(requireContext(), R.string.sync_no_browser, Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
+        private void updateSync() {
+            if (!isRoot || !isAdded()) {
+                return;
+            }
+            Context context = requireContext();
+            boolean enabled = Sync.isEnabled(context);
+            boolean needsSignIn = Sync.needsSignIn(context);
+            String server = Sync.getServerUrl(context);
+
+            EditTextPreference serverPref = requirePreference("sync_server_url");
+            serverPref.setText(server);
+            serverPref.setSummary(server.isEmpty() ? getString(R.string.sync_server_url_not_set) : server);
+            serverPref.setEnabled(!enabled);
+
+            Preference signIn = requirePreference("sync_sign_in");
+            signIn.setVisible(!enabled || needsSignIn);
+            signIn.setEnabled(!signingIn && !server.isEmpty());
+            signIn.setTitle(needsSignIn ? R.string.sync_sign_in_again : R.string.sync_sign_in);
+            signIn.setSummary(signingIn ? getString(R.string.sync_opening_sign_in)
+                    : needsSignIn ? getString(R.string.sync_sign_in_again_summary)
+                    : getString(R.string.sync_sign_in_summary));
+
+            Preference now = requirePreference("sync_now");
+            now.setVisible(enabled && !needsSignIn);
+            now.setSummary(syncStatus(context));
+
+            requirePreference("sync_sign_out").setVisible(enabled);
+        }
+
+        private String syncStatus(Context context) {
+            String error = Sync.getLastError(context);
+            if (error != null) {
+                return getString(R.string.sync_status_error, error);
+            }
+            long last = Sync.getLastSync(context);
+            if (last == 0) {
+                return getString(R.string.sync_status_never);
+            }
+            return getString(R.string.sync_status_last, DateUtils.getRelativeDateTimeString(context, last,
+                    DateUtils.MINUTE_IN_MILLIS, DateUtils.WEEK_IN_MILLIS, 0));
         }
 
         @Override
@@ -136,6 +249,16 @@ public class PreferencesActivity extends AppCompatActivity
             if (isRoot) {
                 dropbox.completeAuth();
                 linkToDropbox();
+                Sync.preferences(requireContext()).registerOnSharedPreferenceChangeListener(syncListener);
+                updateSync();
+            }
+        }
+
+        @Override
+        public void onPause() {
+            super.onPause();
+            if (isRoot) {
+                Sync.preferences(requireContext()).unregisterOnSharedPreferenceChangeListener(syncListener);
             }
         }
 

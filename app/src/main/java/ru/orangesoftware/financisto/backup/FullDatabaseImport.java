@@ -16,6 +16,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
+import ru.orangesoftware.financisto.sync.SyncEngine;
 import ru.orangesoftware.financisto.utils.CurrencyCache;
 import ru.orangesoftware.financisto.utils.IntegrityFix;
 
@@ -42,6 +43,8 @@ public abstract class FullDatabaseImport {
         }
         new IntegrityFix(dbAdapter).fix();
         CurrencyCache.initialize(dbAdapter);
+        // Every row was replaced: the sync server gets a full copy rather than the log of it.
+        SyncEngine.onDatabaseReplaced(context, db);
     }
 
     protected abstract void restoreDatabase() throws IOException;

@@ -617,4 +617,26 @@
         <item>Show List</item>
     </string-array>
 
+    <!-- Sync to server -->
+    <string name="sync_category">Sync to server</string>
+    <string name="sync_server_url">Server address</string>
+    <string name="sync_server_url_dialog">The address of your sync server, for example https://finance.example.com. Financisto sends it a copy of your data and every change you make.</string>
+    <string name="sync_server_url_not_set">Not set</string>
+    <string name="sync_sign_in">Sign in</string>
+    <string name="sync_sign_in_again">Sign in again</string>
+    <string name="sync_sign_in_summary">Sign in to the server to start sending it your data</string>
+    <string name="sync_sign_in_again_summary">The server no longer accepts this device\'s sign-in. Sync has stopped until you sign in again.</string>
+    <string name="sync_sign_out">Sign out</string>
+    <string name="sync_sign_out_summary">Stop syncing and forget the sign-in on this device. The server keeps its copy.</string>
+    <string name="sync_now">Sync now</string>
+    <string name="sync_status_never">Not synced yet</string>
+    <string name="sync_status_last">Last synced %1$s</string>
+    <string name="sync_status_error">Last attempt failed: %1$s</string>
+    <string name="sync_no_server">Enter the server address first</string>
+    <string name="sync_opening_sign_in">Contacting the server…</string>
+    <string name="sync_signed_in">Signed in. Sending a copy of your data to the server.</string>
+    <string name="sync_sign_in_failed">Sign-in failed: %1$s</string>
+    <string name="sync_no_browser">No browser is available to sign in</string>
+    <string name="sync_stopped_banner">Sync to server has stopped. Sign in again in Settings.</string>
+
 </resources>

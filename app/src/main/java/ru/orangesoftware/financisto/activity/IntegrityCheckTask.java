@@ -39,7 +39,12 @@ public class IntegrityCheckTask extends BackgroundTask<IntegrityCheck, Void, Int
     @Override
     protected IntegrityCheck.Result doInBackground(IntegrityCheck... objects) {
         if (resultView != null) {
-            return objects[0].check();
+            for (IntegrityCheck check : objects) {
+                IntegrityCheck.Result result = check.check();
+                if (result.level != IntegrityCheck.Level.OK) {
+                    return result;
+                }
+            }
         }
         return IntegrityCheck.Result.OK;
     }

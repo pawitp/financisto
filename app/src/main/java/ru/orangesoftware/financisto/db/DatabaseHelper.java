@@ -11,15 +11,27 @@
 package ru.orangesoftware.financisto.db;
 
 import android.content.Context;
+import android.database.sqlite.SQLiteDatabase;
+
+import ru.orangesoftware.financisto.sync.SyncEngine;
 import ru.orangesoftware.financisto.utils.EnumUtils;
 import static ru.orangesoftware.financisto.utils.EnumUtils.asStringArray;
 import static ru.orangesoftware.orb.EntityManager.DEF_SORT_COL;
 
 public class DatabaseHelper extends DatabaseSchemaEvolution {
 
+    private final Context context;
+
     public DatabaseHelper(Context context) {
         super(context, Database.DATABASE_NAME, null, Database.DATABASE_VERSION);
+        this.context = context.getApplicationContext();
         setAutoDropViews(true);
+    }
+
+    @Override
+    public void onOpen(SQLiteDatabase db) {
+        super.onOpen(db);
+        SyncEngine.onDatabaseOpen(context, db);
     }
 
     @Override

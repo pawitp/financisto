@@ -93,6 +93,7 @@ dependencies {
     implementation libs.androidx.recyclerview
     implementation libs.androidx.documentfile
     implementation libs.androidx.work.runtime
+    implementation libs.androidx.browser
 
     implementation libs.dropbox.android.sdk
     implementation libs.okhttp
@@ -103,4 +104,5 @@ dependencies {
     testImplementation libs.androidx.test.core
     testImplementation libs.robolectric
     testImplementation libs.commons.io
+    testImplementation libs.mockwebserver
 }

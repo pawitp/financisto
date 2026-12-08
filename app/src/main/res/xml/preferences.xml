@@ -235,6 +235,26 @@
             android:title="@string/dropbox_upload_autobackup" />
     </PreferenceCategory>
 
+    <PreferenceCategory
+        android:key="sync_category"
+        android:title="@string/sync_category">
+        <EditTextPreference
+            android:key="sync_server_url"
+            android:persistent="false"
+            android:dialogMessage="@string/sync_server_url_dialog"
+            android:title="@string/sync_server_url" />
+        <Preference
+            android:key="sync_sign_in"
+            android:title="@string/sync_sign_in" />
+        <Preference
+            android:key="sync_now"
+            android:title="@string/sync_now" />
+        <Preference
+            android:key="sync_sign_out"
+            android:summary="@string/sync_sign_out_summary"
+            android:title="@string/sync_sign_out" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/exchange_rates">
         <ListPreference
             android:defaultValue="freeCurrency"

@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Same data as the platform default: the database, preferences and app files. -->
+<!-- Same data as the platform default (the database, preferences and app files), except the
+     sync sign-in and log position: they belong to this device, and the sign-in is sealed with a
+     key that stays in this device's Keystore. -->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="database" path="." />
         <include domain="sharedpref" path="." />
+        <exclude domain="sharedpref" path="financisto_sync.xml" />
         <include domain="file" path="." />
     </cloud-backup>
     <device-transfer>
         <include domain="database" path="." />
         <include domain="sharedpref" path="." />
+        <exclude domain="sharedpref" path="financisto_sync.xml" />
         <include domain="file" path="." />
     </device-transfer>
 </data-extraction-rules>

@@ -18,6 +18,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import ru.orangesoftware.financisto.sync.SyncMonitor;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 
 public class FinancistoApp extends Application {
@@ -28,6 +29,7 @@ public class FinancistoApp extends Application {
         AppCompatDelegate.setDefaultNightMode(MyPreferences.getNightMode(this));
         MyPreferences.migrateUiLanguage(this);
         registerActivityLifecycleCallbacks(new EdgeToEdgeCallbacks());
+        SyncMonitor.register(this);
     }
 
     /**
