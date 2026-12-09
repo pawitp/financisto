@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The main button of a bar: accent, or the plain disabled look when it can't be used. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/ui_field" android:state_enabled="false" />
+    <item android:color="@color/ui_accent" />
+</selector>

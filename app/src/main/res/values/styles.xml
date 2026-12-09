@@ -94,6 +94,14 @@
         <item name="elevation">0dp</item>
     </style>
 
+    <!-- the main action of a button bar (Save, OK, Apply): filled with the accent, last in the bar, as in Material -->
+    <style name="AppButton.Primary">
+        <item name="backgroundTint">@color/ui_button_primary_bg_tint</item>
+        <item name="rippleColor">@color/ui_button_primary_ripple</item>
+        <item name="android:textColor">@color/ui_button_primary_text</item>
+        <item name="iconTint">@color/ui_button_primary_text</item>
+    </style>
+
     <!-- square icon button with the same look as AppButton -->
     <style name="AppIconButton">
         <item name="android:layout_width">48dp</item>

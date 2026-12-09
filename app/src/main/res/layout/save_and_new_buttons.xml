@@ -11,8 +11,8 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	android:layout_height="wrap_content" android:layout_width="match_parent"
 	style="@style/ButtonBar">
-	<Button android:layout_weight="1" android:id="@+id/bSave" android:text="@string/save"
-		android:layout_height="wrap_content" android:layout_width="0dp"/>
 	<Button android:layout_height="wrap_content" android:layout_weight="1"
 		android:id="@+id/bSaveAndNew" android:text="@string/save_and_new" android:layout_width="0dp"/>
+	<Button style="@style/AppButton.Primary" android:layout_weight="1" android:id="@+id/bSave" android:text="@string/save"
+		android:layout_height="wrap_content" android:layout_width="0dp"/>
 </LinearLayout>

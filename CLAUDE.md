@@ -49,6 +49,7 @@ Financisto is an Android personal finance tracker written in Java using traditio
    - `MainActivity` with 5 tabs (Accounts, Blotter, Budgets, Reports, Menu): fragment pages in a `ViewPager2` (swipe or tap a `TabLayout` tab); only the page on screen is resumed
    - RecyclerView lists; item menus are anchored action popups (`view/ActionPopup`) that keep the old quick-action grid positions
    - ViewBinding for fixed layouts; the form node builder (`ActivityLayout`, `NodeInflater`) still uses `findViewById`
+   - Bottom button bars (`@style/ButtonBar`) follow Material order: the way out (Cancel, Close) first, the main action (Save, OK, Apply) last, styled `@style/AppButton.Primary`. A last button that only leads elsewhere (Edit) stays neutral
 
 3. **Component Communication**
    - Direct callbacks between components (no event bus)
