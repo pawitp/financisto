@@ -21,8 +21,6 @@ import java.util.*;
  */
 public class HistoryExchangeRates implements ExchangeRateProvider, ExchangeRatesCollection {
 
-    private static final ExchangeRate r = new ExchangeRate();
-    
     private final Map<Long, Map<Long, SortedSet<ExchangeRate>>> rates = new HashMap<>();
 
     @Override
@@ -40,6 +38,8 @@ public class HistoryExchangeRates implements ExchangeRateProvider, ExchangeRates
     @Override
     public ExchangeRate getRate(Currency fromCurrency, Currency toCurrency, long atTime) {
         SortedSet<ExchangeRate> s = getRates(fromCurrency.id, toCurrency.id);
+        // a key of its own: budget and blotter totals look up rates on several threads at once
+        ExchangeRate r = new ExchangeRate();
         r.date = atTime;
         // s.tailSet(r) still creates a new TreeSet object
         SortedSet<ExchangeRate> rates = s.tailSet(r);

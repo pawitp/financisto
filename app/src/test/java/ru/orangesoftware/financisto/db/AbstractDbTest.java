@@ -48,7 +48,9 @@ public abstract class AbstractDbTest {
 
     @After
     public void tearDown() {
-        dbHelper.close();
+        if (dbHelper != null) { // null when a subclass skipped the test before setUp opened it
+            dbHelper.close();
+        }
     }
 
     protected Context getContext() {

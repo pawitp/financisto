@@ -136,6 +136,20 @@ public class TransactionsTotalCalculatorTest extends AbstractDbTest {
     }
 
     @Test
+    public void should_convert_the_receiving_side_of_a_split_transfer_entered_in_another_currency() {
+        long before = c.getAccountBalance(c1, a2.id).balance;
+        Account sgd = AccountBuilder.withDb(db).title("Card").currency(c3).create();
+        // entered as 50 USD, 100 SGD on the account: the transfer part leaves 50 USD (100 SGD) and arrives as 40 EUR.
+        // The receiving row carries the sending side's original amount, -50 USD, which must not be used there
+        TransactionBuilder.withDb(db).account(sgd).dateTime(DateTime.date(2012, 1, 25)).amount(-100)
+                .originalAmount(c1, -50)
+                .withTransferSplit(a2, -50, 40)
+                .create();
+        long after = c.getAccountBalance(c1, a2.id).balance;
+        assertEquals(r_c2c1_18th * 40, after - before, 1);
+    }
+
+    @Test
     public void should_calculate_account_total_in_home_currency_with_big_amounts() {
         TransactionBuilder.withDb(db).account(a1).dateTime(DateTime.date(2012, 1, 10)).amount(45000000000L).create();
         //no conversion

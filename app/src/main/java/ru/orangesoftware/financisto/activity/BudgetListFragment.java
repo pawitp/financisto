@@ -198,6 +198,7 @@ public class BudgetListFragment extends AbstractListFragment {
             Budget old = shown.get(b.id);
             if (old != null) {
                 b.spent = old.spent;
+                b.rateError = old.rateError;
                 b.categoriesText = old.categoriesText;
                 b.projectsText = old.projectsText;
                 b.updated = true;

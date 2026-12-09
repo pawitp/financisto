@@ -17,6 +17,7 @@ import ru.orangesoftware.financisto.rates.ExchangeRateProvider;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -30,6 +31,8 @@ public class BudgetsTotalCalculator {
 
     private final DatabaseAdapter db;
     private final List<Budget> budgets;
+    /** What each budget has spent, or its rate error: the shown budgets change only on the UI thread. */
+    private final Map<Budget, Total> spentTotals = new IdentityHashMap<>();
 
     public BudgetsTotalCalculator(DatabaseAdapter db, List<Budget> budgets) {
         this.db = db;
@@ -41,17 +44,24 @@ public class BudgetsTotalCalculator {
         try {
             Map<Long, Category> categories = MyEntity.asMap(db.getCategoriesList(true));
             Map<Long, Project> projects = MyEntity.asMap(db.getAllProjectsList(true));
+            ExchangeRateProvider rates = db.getHistoryRates();
             for (final Budget b : budgets) {
-                final long spent = db.fetchBudgetBalance(categories, projects, b);
+                Total total = db.fetchBudgetTotal(categories, projects, rates, b);
+                spentTotals.put(b, total);
+                final long spent = total.isError() ? 0 : total.balance;
+                final TotalError rateError = total.error;
                 final String categoriesText = getChecked(categories, b.categories);
                 final String projectsText = getChecked(projects, b.projects);
-                b.spent = spent;
-                if (handler != null) {
+                if (handler == null) {
+                    b.spent = spent;
+                    b.rateError = rateError;
+                } else {
                     handler.post(new Runnable() {
                         @Override
                         public void run() {
                             b.updated = true;
                             b.spent = spent;
+                            b.rateError = rateError;
                             b.categoriesText = categoriesText;
                             b.projectsText = projectsText;
                         }
@@ -69,12 +79,20 @@ public class BudgetsTotalCalculator {
         for (Budget b : budgets) {
             Currency c = b.getBudgetCurrency();
             Total total = totals.get(c);
+            Total spent = spentTotal(b);
+            if (spent.isError()) {
+                totals.put(c, new Total(c, spent.error));
+                continue;
+            }
+            if (total != null && total.isError()) {
+                continue;
+            }
             if (total == null) {
                 total = new Total(c, true);
                 totals.put(c, total);
             }
-            total.amount += b.spent;
-            total.balance += b.amount+b.spent;
+            total.amount += spent.balance;
+            total.balance += b.amount+spent.balance;
         }
         Collection<Total> values = totals.values();
         return values.toArray(new Total[values.size()]);
@@ -89,12 +107,16 @@ public class BudgetsTotalCalculator {
             Currency homeCurrency = db.getHomeCurrency();
             for (Budget b : budgets) {
                 Currency currency = b.getBudgetCurrency();
+                Total spent = spentTotal(b);
+                if (spent.isError()) {
+                    return new Total(currency, spent.error);
+                }
                 ExchangeRate r = rates.getRate(currency, homeCurrency);
                 if (r == ExchangeRate.NA) {
                     return new Total(homeCurrency, TotalError.lastRateError(currency));
                 } else {
-                    amount = amount.add(convert(r, b.spent));
-                    balance = balance.add(convert(r, b.amount+b.spent));
+                    amount = amount.add(convert(r, spent.balance));
+                    balance = balance.add(convert(r, b.amount+spent.balance));
                 }
             }
             Total total = new Total(homeCurrency, true);
@@ -105,6 +127,11 @@ public class BudgetsTotalCalculator {
             long t1 = System.currentTimeMillis();
             Log.d("BUDGET TOTALS", (t1 - t0) + "ms");
         }
+    }
+
+    private Total spentTotal(Budget b) {
+        Total total = spentTotals.get(b);
+        return total != null ? total : Total.ZERO;
     }
 
     private BigDecimal convert(ExchangeRate r, long spent) {

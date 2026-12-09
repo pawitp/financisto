@@ -33,7 +33,7 @@ public class Utils {
     private final Context context;
     private final StringBuilder sb = new StringBuilder();
 
-    private final int zeroColor;
+    public final int zeroColor;
     public final int positiveColor;
     public final int negativeColor;
     public final int transferColor;

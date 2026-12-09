@@ -96,6 +96,10 @@ public class Budget implements SortableEntity {
 	@Transient
 	public long spent = 0;
 
+	/** Set instead of {@link #spent} when a transaction could not be converted to the budget's currency. */
+	@Transient
+	public TotalError rateError;
+
 	@Transient
 	public volatile boolean updated = false;
 
@@ -105,14 +109,16 @@ public class Budget implements SortableEntity {
 	
 	public static String createWhere(Budget b, Map<Long, Category> categories, Map<Long, Project> projects) {
 		StringBuilder sb = new StringBuilder();
-		// currency
-        if (b.currency != null) {
-		    sb.append(BlotterFilter.FROM_ACCOUNT_CURRENCY_ID).append("=").append(b.currency.id);
-        } else if (b.account != null) {
+		// a budget in a currency counts every account, whatever its currency: DatabaseAdapter.fetchBudgetTotal
+		// converts each transaction to the budget's currency. A budget for one account counts only that account.
+		// Accounts left out of totals, and closed ones, count too (the owner's choice)
+        if (b.currency == null && b.account != null) {
             sb.append(BlotterFilter.FROM_ACCOUNT_ID).append("=").append(b.account.id);
         } else {
             sb.append(" 1=1 ");
         }
+		// a split's parts carry its amounts; the split itself would count them twice
+		sb.append(" AND ").append(BlotterFilter.CATEGORY_ID).append("<>").append(Category.SPLIT_CATEGORY_ID);
 		// categories & projects
 		String categoriesWhere = createCategoriesWhere(b, categories);
 		boolean hasCategories = isNotEmpty(categoriesWhere);

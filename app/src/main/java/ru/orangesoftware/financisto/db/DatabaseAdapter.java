@@ -1337,17 +1337,32 @@ public class DatabaseAdapter extends MyEntityManager {
 
     private static final String[] SUM_FROM_AMOUNT = new String[]{"sum(from_amount)"};
 
-    public long fetchBudgetBalance(Map<Long, Category> categories, Map<Long, Project> projects, Budget b) {
+    /**
+     * What has been spent on a budget, in its currency, as the total's balance. A budget in a currency
+     * counts every account and converts each transaction at the rate on its date (history {@code rates});
+     * the total is an error when a rate is missing. A budget for one account sums that account as it is.
+     */
+    public Total fetchBudgetTotal(Map<Long, Category> categories, Map<Long, Project> projects,
+                                  ExchangeRateProvider rates, Budget b) {
         String where = Budget.createWhere(b, categories, projects);
-        Cursor c = db().query(V_BLOTTER_FOR_ACCOUNT_WITH_SPLITS, SUM_FROM_AMOUNT, where, null, null, null, null);
-        try {
-            if (c.moveToNext()) {
-                return c.getLong(0);
+        Currency currency = b.getBudgetCurrency();
+        if (b.currency == null) {
+            Total total = new Total(currency);
+            try (Cursor c = db().query(V_BLOTTER_FOR_ACCOUNT_WITH_SPLITS, SUM_FROM_AMOUNT, where, null, null, null, null)) {
+                if (c.moveToNext()) {
+                    total.balance = c.getLong(0);
+                }
             }
-        } finally {
-            c.close();
+            return total;
         }
-        return 0;
+        try (Cursor c = db().query(V_BLOTTER_FOR_ACCOUNT_WITH_SPLITS, TransactionsTotalCalculator.HOME_CURRENCY_PROJECTION,
+                where, null, null, null, null)) {
+            Total total = new Total(currency);
+            total.balance = TransactionsTotalCalculator.calculateTotalFromCursor(this, c, currency, rates);
+            return total;
+        } catch (UnableToCalculateRateException e) {
+            return new Total(currency, TotalError.atDateRateError(e.fromCurrency, e.datetime));
+        }
     }
 
     public void recalculateAccountsBalances() {

@@ -563,7 +563,7 @@
     <string name="downloading_rates_result">Downloaded exchange rates</string>
 
 
-    <string name="account_by_currency">All %s Accounts</string>
+    <string name="account_by_currency">All accounts, in %s</string>
     <string name="budget_type_saving">Saving</string>
     <string name="budget_type_saving_summary">Budget with a goal to save money</string>
     <string name="pin_protection_haptic_feedback">Haptic feedback</string>

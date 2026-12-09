@@ -48,7 +48,8 @@ public class TransactionsTotalCalculator {
             "to_account_currency_id",
             "to_amount",
             "original_currency_id",
-            "original_from_amount"
+            "original_from_amount",
+            "is_transfer"
     };
 
     private final DatabaseAdapter db;
@@ -127,10 +128,18 @@ public class TransactionsTotalCalculator {
     }
 
     private static long calculateTotalFromCursor(DatabaseAdapter db, Cursor c, Currency toCurrency) throws UnableToCalculateRateException {
-        ExchangeRateProvider rates = db.getHistoryRates();
+        return calculateTotalFromCursor(db, c, toCurrency, db.getHistoryRates());
+    }
+
+    /**
+     * Sums rows read with {@link #HOME_CURRENCY_PROJECTION}, each converted to {@code toCurrency} at the
+     * rate on its date.
+     */
+    static long calculateTotalFromCursor(MyEntityManager em, Cursor c, Currency toCurrency, ExchangeRateProvider rates)
+            throws UnableToCalculateRateException {
         BigDecimal balance = BigDecimal.ZERO;
         while (c.moveToNext()) {
-            balance = balance.add(getAmountFromCursor(db, c, toCurrency, rates, 0));
+            balance = balance.add(getAmountFromCursor(em, c, toCurrency, rates, 0));
         }
         return balance.longValue();
     }
@@ -168,6 +177,13 @@ public class TransactionsTotalCalculator {
         long toAmount = c.getLong(index++);
         long originalCurrencyId = c.getLong(index++);
         long originalAmount = c.getLong(index);
+        // the views swap only the account amounts on the receiving half of a transfer (is_transfer = -1), so
+        // that row still carries the sending half's original amount (a split transfer entered in another
+        // currency has one), negative: it is not used there
+        int isTransfer = c.getColumnIndex("is_transfer");
+        if (isTransfer >= 0 && c.getLong(isTransfer) == -1) {
+            originalCurrencyId = 0;
+        }
         return getConvertedAmount(em, toCurrency, rates, datetime, fromCurrencyId, fromAmount, toCurrencyId, toAmount, originalCurrencyId, originalAmount);
     }
 

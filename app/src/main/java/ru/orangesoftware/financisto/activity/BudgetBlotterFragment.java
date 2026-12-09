@@ -39,7 +39,7 @@ public class BudgetBlotterFragment extends BlotterFragment {
 	@Override
 	protected void internalOnCreate(Bundle savedInstanceState) {
 		categories = MyEntity.asMap(db.getCategoriesList(true));
-		projects = MyEntity.asMap(db.getActiveProjectsList(true));
+		projects = MyEntity.asMap(db.getAllProjectsList(true)); // as the budget list, which counts archived projects too
 		super.internalOnCreate(savedInstanceState);
 		bFilter.setVisibility(View.GONE);
 	}
@@ -71,9 +71,7 @@ public class BudgetBlotterFragment extends BlotterFragment {
                     try {
                         long budgetId = blotterFilter.getBudgetId();
                         Budget b = db.load(Budget.class, budgetId);
-                        Total total = new Total(b.getBudgetCurrency());
-                        total.balance = db.fetchBudgetBalance(categories, projects, b);
-                        return total;
+                        return db.fetchBudgetTotal(categories, projects, db.getHistoryRates(), b);
                     } finally {
                         long t1 = System.currentTimeMillis();
                         Log.d("BUDGET TOTALS", (t1-t0)+"ms");

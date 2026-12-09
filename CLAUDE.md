@@ -57,7 +57,7 @@ Financisto is an Android personal finance tracker written in Java using traditio
 ### Financial Features
 - Multi-currency support with exchange rates
 - Split transactions and transfers
-- Budgeting with period tracking
+- Budgeting with period tracking. A budget in a currency counts every account and converts each transaction to its currency at the rate on the transaction's date (`DatabaseAdapter.fetchBudgetTotal`; a missing rate shows N/A); a budget for one account counts only that account
 - CSV export
 - Cloud backup (Dropbox)
 - Recurring transactions

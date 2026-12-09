@@ -92,8 +92,16 @@ public class BudgetListAdapter extends ItemListAdapter<BudgetListAdapter.Holder>
 		if (b.updated) {			
 			long spent = b.spent;
 			long balance = amount+spent;
-			u.setAmountText(v.rightView1, c, balance, false);
-			u.setAmountText(v.rightView2, c, spent, false);
+			if (b.rateError != null) {
+				// a transaction in another currency has no rate to the budget's on its date
+				v.rightView1.setText(R.string.not_available);
+				v.rightView2.setText(R.string.not_available);
+				v.rightView1.setTextColor(u.zeroColor);
+				v.rightView2.setTextColor(u.zeroColor);
+			} else {
+				u.setAmountText(v.rightView1, c, balance, false);
+				u.setAmountText(v.rightView2, c, spent, false);
+			}
 
 			sb.setLength(0);
 			String categoriesText = b.categoriesText;
@@ -109,7 +117,10 @@ public class BudgetListAdapter extends ItemListAdapter<BudgetListAdapter.Holder>
 				sb.append(" [").append(b.projectsText).append("]");
 			}
 			v.bottomView.setText(sb.toString());
-            if (b.amount > 0) {
+            if (b.rateError != null) {
+                v.progressBar.setMax(1);
+                v.progressBar.setProgress(0);
+            } else if (b.amount > 0) {
 			    v.progressBar.setMax((int)Math.abs(b.amount));
 			    v.progressBar.setProgress((int)(balance-1));
             } else {
