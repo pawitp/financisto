@@ -62,6 +62,7 @@ Financisto is an Android personal finance tracker written in Java using traditio
 - Cloud backup (Dropbox)
 - Recurring transactions
 - Sync to server (`sync/` package): one-way, from the phone to a server the user names in Settings. SQLite triggers log changed keys in `sync_log` (only while sync is on); `SyncEngine` sends a full copy, then batches. Sign-in is OAuth (PKCE, public client) with the issuer discovered from the server. The repository is public: never build in any server address, issuer or client id. Protocol: `docs/sync-protocol.md`
+- Suggested changes from other apps (`suggest/` package, `SuggestionActivity`): an allowed app (asked once, remembered by package and signing certificate) sends a batch of additions, edits and deletions; the user ticks which to apply, and nothing is written until Apply. Edits and deletions carry the values the app saw and are refused if the transaction changed. Format: `docs/suggestions.md`
 
 ## Important Files
 

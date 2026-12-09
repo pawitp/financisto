@@ -184,6 +184,13 @@ public class ActivityLayout {
             Utils.openSoftKeyboard(autoCompleteTextView, autoCompleteTextView.getContext());
         }
 
+        /** Shows the filter holding the text, without opening the keyboard or the suggestions. */
+        void showFilterWithText(String text) {
+            listLayout.setVisibility(View.GONE);
+            filterLayout.setVisibility(View.VISIBLE);
+            autoCompleteTextView.setText(text, false);
+        }
+
         void hideFilter() {
             Utils.closeSoftKeyboard(autoCompleteTextView, autoCompleteTextView.getContext());
             filterLayout.setVisibility(View.GONE);

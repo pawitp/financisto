@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.text.InputType;
 import android.util.Log;
 import android.view.View;
+import android.widget.Toast;
 import android.widget.*;
 
 import com.wdullaer.materialdatetimepicker.date.DatePickerDialog;
@@ -16,6 +17,8 @@ import ru.orangesoftware.financisto.datetime.DateUtils;
 import ru.orangesoftware.financisto.db.DatabaseHelper.AccountColumns;
 import ru.orangesoftware.financisto.db.DatabaseHelper.TransactionColumns;
 import ru.orangesoftware.financisto.model.*;
+import ru.orangesoftware.financisto.suggest.Checker;
+import ru.orangesoftware.financisto.suggest.SuggestionDrafts;
 import ru.orangesoftware.financisto.utils.EnumUtils;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.utils.TransactionUtils;
@@ -40,6 +43,8 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     public static final String TEMPLATE_EXTRA = "isTemplate";
     public static final String DATETIME_EXTRA = "dateTimeExtra";
     public static final String NEW_FROM_TEMPLATE_EXTRA = "newFromTemplateExtra";
+    /** The key of a {@link SuggestionDrafts} draft: the form opens with a suggested change filled in. */
+    public static final String SUGGESTION_DRAFT_EXTRA = "suggestionDraft";
 
     private static final TransactionStatus[] statuses = TransactionStatus.values();
 
@@ -84,6 +89,11 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     protected DateTimeFormatter tf;
 
     protected Transaction transaction = new Transaction();
+
+    /** The suggested change being reviewed in the form, or null. */
+    private String draftKey;
+    private String draftNewPayee;
+    private Transaction draftBaseline;
 
     public AbstractTransactionActivity() {
     }
@@ -131,6 +141,23 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
                 }
             }
             transaction.isTemplate = intent.getIntExtra(TEMPLATE_EXTRA, transaction.isTemplate);
+            draftKey = intent.getStringExtra(SUGGESTION_DRAFT_EXTRA);
+            if (draftKey != null) {
+                SuggestionDrafts.Draft draft = SuggestionDrafts.get(draftKey);
+                if (draft == null) {
+                    // Lost with the process: the change stays unapplied on the review screen.
+                    setResult(RESULT_CANCELED);
+                    finish();
+                    return;
+                }
+                transaction = draft.transaction;
+                transactionId = transaction.id;
+                draftNewPayee = draft.newPayee;
+                draftBaseline = draft.baseline;
+                if (transaction.id > 0) {
+                    transaction.categoryAttributes = db.getAllAttributesForTransaction(transaction.id);
+                }
+            }
         }
 
         if (transaction.id == -1) {
@@ -202,7 +229,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         Button bSave = findViewById(R.id.bSave);
         bSave.setOnClickListener(arg0 -> saveAndFinish());
 
-        final boolean isEdit = transaction.id > 0;
+        final boolean isEdit = transaction.id > 0 || draftKey != null;
         Button bSaveAndNew = findViewById(R.id.bSaveAndNew);
         if (isEdit) {
             bSaveAndNew.setText(R.string.cancel);
@@ -219,7 +246,13 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
             }
         });
 
-        if (transactionId != -1) {
+        if (draftKey != null) {
+            isOpenCalculatorForTemplates = false;
+            editTransaction(transaction);
+            if (draftNewPayee != null && isShowPayee && payeeSelector != null) {
+                payeeSelector.selectNewTitle(draftNewPayee);
+            }
+        } else if (transactionId != -1) {
             isOpenCalculatorForTemplates &= isNewFromTemplate;
             editTransaction(transaction);
         } else {
@@ -265,6 +298,18 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     private long save() {
         if (onOKClicked()) {
             boolean isNew = transaction.id == -1;
+            if (draftBaseline != null) {
+                Transaction now = db.getTransaction(draftBaseline.id);
+                if (now.id <= 0 || !Checker.unchanged(draftBaseline, now)) {
+                    // Changed elsewhere while the form was open: saving would overwrite that.
+                    Toast.makeText(this, R.string.suggestions_changed_meanwhile, Toast.LENGTH_LONG).show();
+                    return -1;
+                }
+            }
+            if (draftNewPayee != null && !isShowPayee) {
+                // The payee field is hidden, so the suggested payee is made here.
+                transaction.payeeId = db.findOrInsertEntityByTitle(Payee.class, draftNewPayee).id;
+            }
             long id = db.insertOrUpdate(transaction, getAttributes());
             if (isNew) {
                 MyPreferences.setLastAccount(this, transaction.fromAccountId);
@@ -445,6 +490,9 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
     @Override
     protected void onDestroy() {
+        if (draftKey != null && isFinishing()) {
+            SuggestionDrafts.remove(draftKey);
+        }
         if (categorySelector != null) categorySelector.onDestroy();
         super.onDestroy();
     }

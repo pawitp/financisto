@@ -36,7 +36,9 @@ public abstract class AbstractDbTest {
 
         Application application = ApplicationProvider.getApplicationContext();
         ShadowApplication app = Shadows.shadowOf(application);
-        app.grantPermissions(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE);
+        // As a phone would have granted them (HIDE_OVERLAY_WINDOWS at install).
+        app.grantPermissions(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.HIDE_OVERLAY_WINDOWS);
 
         context = application;
         dbHelper = new DatabaseHelper(context);

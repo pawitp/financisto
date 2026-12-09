@@ -255,6 +255,14 @@
             android:title="@string/sync_sign_out" />
     </PreferenceCategory>
 
+    <PreferenceCategory
+        android:key="suggestions_category"
+        android:title="@string/suggestions_category">
+        <Preference
+            android:key="suggestion_apps"
+            android:title="@string/suggestions_apps" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/exchange_rates">
         <ListPreference
             android:defaultValue="freeCurrency"

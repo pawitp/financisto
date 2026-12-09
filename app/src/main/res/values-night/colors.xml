@@ -33,4 +33,7 @@
     <color name="chart_series_4">#D28E05</color>
     <color name="chart_series_5">#E24D8B</color>
     <color name="chart_other">#6B6B6B</color>
+    <!-- the banner on a suggested change that can't be applied -->
+    <color name="suggestion_warning_background">#3B2A12</color>
+    <color name="suggestion_warning_text">#FFDDB0</color>
 </resources>

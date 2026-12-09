@@ -32,9 +32,15 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceScreen;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import java.util.ArrayList;
+import java.util.List;
+
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.export.dropbox.Dropbox;
 import ru.orangesoftware.financisto.rates.ExchangeRateProviderFactory;
+import ru.orangesoftware.financisto.suggest.TrustedApps;
 import ru.orangesoftware.financisto.sync.Sync;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.utils.PreferenceUtils;
@@ -138,6 +144,49 @@ public class PreferencesActivity extends AppCompatActivity
             linkToDropbox();
             setCurrentDatabaseBackupFolder();
             setupSync();
+            requirePreference("suggestion_apps").setOnPreferenceClickListener(p -> {
+                chooseSuggestionAppToRemove();
+                return true;
+            });
+        }
+
+        private void updateSuggestionApps() {
+            Context context = requireContext();
+            List<String> labels = new ArrayList<>();
+            for (String packageName : TrustedApps.packages(context)) {
+                labels.add(TrustedApps.label(context, packageName));
+            }
+            requirePreference("suggestion_apps").setSummary(labels.isEmpty()
+                    ? getString(R.string.suggestions_apps_none) : String.join(", ", labels));
+        }
+
+        /** Lists the apps allowed to suggest changes; picking one asks whether to stop allowing it. */
+        private void chooseSuggestionAppToRemove() {
+            Context context = requireContext();
+            List<String> packages = TrustedApps.packages(context);
+            if (packages.isEmpty()) {
+                return;
+            }
+            String[] items = new String[packages.size()];
+            for (int i = 0; i < items.length; i++) {
+                items[i] = TrustedApps.label(context, packages.get(i)) + "\n" + packages.get(i);
+            }
+            new MaterialAlertDialogBuilder(context)
+                    .setTitle(R.string.suggestions_apps)
+                    .setItems(items, (d, which) -> {
+                        String packageName = packages.get(which);
+                        new MaterialAlertDialogBuilder(context)
+                                .setTitle(getString(R.string.suggestions_remove_title, TrustedApps.label(context, packageName)))
+                                .setMessage(R.string.suggestions_remove_message)
+                                .setPositiveButton(R.string.suggestions_remove, (d2, w) -> {
+                                    TrustedApps.remove(context, packageName);
+                                    updateSuggestionApps();
+                                })
+                                .setNegativeButton(R.string.cancel, null)
+                                .show();
+                    })
+                    .setNegativeButton(R.string.cancel, null)
+                    .show();
         }
 
         private void setupSync() {
@@ -261,6 +310,7 @@ public class PreferencesActivity extends AppCompatActivity
                 linkToDropbox();
                 Sync.preferences(requireContext()).registerOnSharedPreferenceChangeListener(syncListener);
                 updateSync();
+                updateSuggestionApps();
             }
         }
 

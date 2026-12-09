@@ -51,4 +51,7 @@
     <color name="chart_series_4">#F2A600</color>
     <color name="chart_series_5">#EE7FAC</color>
     <color name="chart_other">#8A8A8A</color>
+    <!-- the banner on a suggested change that can't be applied -->
+    <color name="suggestion_warning_background">#FFF0DC</color>
+    <color name="suggestion_warning_text">#5A2D00</color>
 </resources>
