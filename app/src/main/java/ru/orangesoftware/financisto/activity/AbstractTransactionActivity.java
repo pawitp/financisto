@@ -22,7 +22,6 @@ import ru.orangesoftware.financisto.suggest.SuggestionDrafts;
 import ru.orangesoftware.financisto.utils.EnumUtils;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.utils.TransactionUtils;
-import ru.orangesoftware.financisto.view.AttributeView;
 import ru.orangesoftware.financisto.widget.RateLayoutView;
 
 import java.time.LocalDate;
@@ -40,9 +39,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     public static final String TRAN_ID_EXTRA = "tranId";
     public static final String ACCOUNT_ID_EXTRA = "accountId";
     public static final String DUPLICATE_EXTRA = "isDuplicate";
-    public static final String TEMPLATE_EXTRA = "isTemplate";
     public static final String DATETIME_EXTRA = "dateTimeExtra";
-    public static final String NEW_FROM_TEMPLATE_EXTRA = "newFromTemplateExtra";
     /** The key of a {@link SuggestionDrafts} draft: the form opens with a suggested change filled in. */
     public static final String SUGGESTION_DRAFT_EXTRA = "suggestionDraft";
 
@@ -50,7 +47,6 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
     protected RateLayoutView rateView;
 
-    protected EditText templateName;
     protected TextView accountText;
     protected Cursor accountCursor;
     protected ListAdapter accountAdapter;
@@ -71,9 +67,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     protected String notificationOptions;
 
     protected boolean isDuplicate = false;
-    protected boolean isShowPayee = true;
 
-    protected PayeeSelector<AbstractTransactionActivity> payeeSelector;
     protected ProjectSelector<AbstractTransactionActivity> projectSelector;
     protected CategorySelector<AbstractTransactionActivity> categorySelector;
 
@@ -81,9 +75,6 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     protected boolean isRememberLastCategory;
     protected boolean isRememberLastProject;
     protected boolean isShowNote;
-    protected boolean isOpenCalculatorForTemplates;
-
-    protected AttributeView deleteAfterExpired;
 
     protected DateTimeFormatter df;
     protected DateTimeFormatter tf;
@@ -92,7 +83,6 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
     /** The suggested change being reviewed in the form, or null. */
     private String draftKey;
-    private String draftNewPayee;
     private Transaction draftBaseline;
 
     public AbstractTransactionActivity() {
@@ -116,7 +106,6 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         isRememberLastCategory = isRememberLastAccount && MyPreferences.isRememberCategory(this);
         isRememberLastProject = isRememberLastCategory && MyPreferences.isRememberProject(this);
         isShowNote = MyPreferences.isShowNote(this);
-        isOpenCalculatorForTemplates = MyPreferences.isOpenCalculatorForTemplates(this);
 
         categorySelector = new CategorySelector<>(this, db, x);
         categorySelector.setListener(this);
@@ -124,7 +113,6 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
         long accountId = -1;
         long transactionId = -1;
-        boolean isNewFromTemplate = false;
         final Intent intent = getIntent();
         if (intent != null) {
             accountId = intent.getLongExtra(ACCOUNT_ID_EXTRA, -1);
@@ -134,13 +122,11 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
                 transaction = db.getTransaction(transactionId);
                 transaction.categoryAttributes = db.getAllAttributesForTransaction(transactionId);
                 isDuplicate = intent.getBooleanExtra(DUPLICATE_EXTRA, false);
-                isNewFromTemplate = intent.getBooleanExtra(NEW_FROM_TEMPLATE_EXTRA, false);
                 if (isDuplicate) {
                     transaction.id = -1;
                     transaction.dateTime = System.currentTimeMillis();
                 }
             }
-            transaction.isTemplate = intent.getIntExtra(TEMPLATE_EXTRA, transaction.isTemplate);
             draftKey = intent.getStringExtra(SUGGESTION_DRAFT_EXTRA);
             if (draftKey != null) {
                 SuggestionDrafts.Draft draft = SuggestionDrafts.get(draftKey);
@@ -152,7 +138,6 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
                 }
                 transaction = draft.transaction;
                 transactionId = transaction.id;
-                draftNewPayee = draft.newPayee;
                 draftBaseline = draft.baseline;
                 if (transaction.id > 0) {
                     transaction.categoryAttributes = db.getAllAttributesForTransaction(transaction.id);
@@ -211,11 +196,6 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
         LinearLayout layout = findViewById(R.id.list);
 
-        this.templateName = new EditText(this);
-        if (transaction.isTemplate()) {
-            x.addEditNode(layout, R.string.template_name, templateName);
-        }
-
         rateView = new RateLayoutView(this, x, layout);
 
 
@@ -223,7 +203,6 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         projectSelector.fetchEntities();
 
         createListNodes(layout);
-        categorySelector.createAttributesLayout(layout);
         createCommonNodes(layout);
 
         Button bSave = findViewById(R.id.bSave);
@@ -246,14 +225,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
             }
         });
 
-        if (draftKey != null) {
-            isOpenCalculatorForTemplates = false;
-            editTransaction(transaction);
-            if (draftNewPayee != null && isShowPayee && payeeSelector != null) {
-                payeeSelector.selectNewTitle(draftNewPayee);
-            }
-        } else if (transactionId != -1) {
-            isOpenCalculatorForTemplates &= isNewFromTemplate;
+        if (draftKey != null || transactionId != -1) {
             editTransaction(transaction);
         } else {
             setDateTime(transaction.dateTime);
@@ -273,12 +245,6 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
         long t1 = System.currentTimeMillis();
         Log.i("TransactionActivity", "onCreate " + (t1 - t0) + "ms");
-    }
-
-    protected void createPayeeNode(LinearLayout layout) {
-        payeeSelector = new PayeeSelector<>(this, db, x);
-        payeeSelector.fetchEntities();
-        payeeSelector.createNode(layout);
     }
 
     protected abstract void fetchCategories();
@@ -306,10 +272,6 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
                     return -1;
                 }
             }
-            if (draftNewPayee != null && !isShowPayee) {
-                // The payee field is hidden, so the suggested payee is made here.
-                transaction.payeeId = db.findOrInsertEntityByTitle(Payee.class, draftNewPayee).id;
-            }
             long id = db.insertOrUpdate(transaction, getAttributes());
             if (isNew) {
                 MyPreferences.setLastAccount(this, transaction.fromAccountId);
@@ -319,11 +281,16 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         return -1;
     }
 
+    /** Attributes are no longer edited: the values the transaction already has are saved back. */
     private List<TransactionAttribute> getAttributes() {
-        List<TransactionAttribute> attributes = categorySelector.getAttributes();
-        if (deleteAfterExpired != null) {
-            TransactionAttribute ta = deleteAfterExpired.newTransactionAttribute();
-            attributes.add(ta);
+        List<TransactionAttribute> attributes = new java.util.ArrayList<>();
+        if (transaction.categoryAttributes != null) {
+            for (java.util.Map.Entry<Long, String> e : transaction.categoryAttributes.entrySet()) {
+                TransactionAttribute ta = new TransactionAttribute();
+                ta.attributeId = e.getKey();
+                ta.value = e.getValue();
+                attributes.add(ta);
+            }
         }
         return attributes;
     }
@@ -354,7 +321,6 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
     @Override
     protected void onClick(View v, int id) {
-        if (isShowPayee) payeeSelector.onClick(id);
         projectSelector.onClick(id);
         categorySelector.onClick(id);
         if (id == R.id.account) {
@@ -365,7 +331,6 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
     @Override
     public void onSelectedPos(int id, int selectedPos) {
-        if (isShowPayee) payeeSelector.onSelectedPos(id, selectedPos);
         projectSelector.onSelectedPos(id, selectedPos);
         if (id == R.id.status) {
             selectStatus(statuses[selectedPos]);
@@ -374,7 +339,6 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
     @Override
     public void onSelectedId(int id, long selectedId) {
-        if (isShowPayee) payeeSelector.onSelectedId(id, selectedId);
         categorySelector.onSelectedId(id, selectedId);
         projectSelector.onSelectedId(id, selectedId);
         if (id == R.id.account) {
@@ -408,7 +372,6 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     @Override
     public void onCategorySelected(Category category, boolean selectLast) {
         addOrRemoveSplits();
-        categorySelector.addAttributes(transaction);
         switchIncomeExpenseButton(category);
         if (selectLast && isRememberLastProject) {
             projectSelector.selectEntity(category.lastProjectId);
@@ -428,9 +391,6 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         super.onResult(requestCode, resultCode, data);
         projectSelector.onResult(requestCode, resultCode, data);
         categorySelector.onResult(requestCode, resultCode, data);
-        if (isShowPayee) {
-            payeeSelector.onResult(requestCode, resultCode, data);
-        }
     }
 
 
@@ -450,19 +410,9 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         if (isShowNote) {
             noteText.setText(transaction.note);
         }
-        if (transaction.isTemplate()) {
-            templateName.setText(transaction.templateName);
-        }
-
-        if (transaction.isCreatedFromTemlate() && isOpenCalculatorForTemplates) {
-            rateView.openFromAmountCalculator();
-        }
     }
 
     protected boolean checkSelectedEntities() {
-        if (isShowPayee) {
-            payeeSelector.createNewEntity();
-        }
         projectSelector.createNewEntity();
         return true;
     }
@@ -471,20 +421,8 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         transaction.categoryId = categorySelector.getSelectedCategoryId();
         transaction.projectId = projectSelector.getSelectedEntityId();
         transaction.dateTime = dateTime.toInstant().toEpochMilli();
-        if (isShowPayee) {
-            transaction.payeeId = payeeSelector.getSelectedEntityId();
-        }
         if (isShowNote) {
             transaction.note = text(noteText);
-        }
-        if (transaction.isTemplate()) {
-            transaction.templateName = text(templateName);
-        }
-    }
-
-    protected void selectPayee(long payeeId) {
-        if (isShowPayee) {
-            payeeSelector.selectEntity(payeeId);
         }
     }
 

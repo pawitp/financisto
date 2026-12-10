@@ -106,8 +106,8 @@
                 <CheckBoxPreference
                     android:defaultValue="false"
                     android:key="remember_last_category"
-                    android:summary="@string/remember_last_category_for_payee_summary"
-                    android:title="@string/remember_last_category_for_payee" />
+                    android:summary="@string/remember_last_category_summary"
+                    android:title="@string/remember_last_category" />
                 <CheckBoxPreference
                     android:defaultValue="false"
                     android:dependency="remember_last_category"
@@ -126,11 +126,6 @@
                     android:key="ntsl_enter_currency_decimal_places"
                     android:summary="@string/enter_currency_decimal_places_summary"
                     android:title="@string/enter_currency_decimal_places" />
-                <CheckBoxPreference
-                    android:defaultValue="true"
-                    android:key="ntsl_show_payee"
-                    android:summary="@string/show_payee_summary"
-                    android:title="@string/show_payee" />
                 <CheckBoxPreference
                     android:defaultValue="true"
                     android:key="ntsl_show_note"
@@ -162,16 +157,6 @@
                     android:key="ntsl_show_category_in_transfer"
                     android:summary="@string/show_category_in_transfer_summary"
                     android:title="@string/show_category_in_transfer" />
-                <CheckBoxPreference
-                    android:defaultValue="false"
-                    android:key="ntsl_show_payee_in_transfers"
-                    android:summary="@string/show_payee_in_transfer_summary"
-                    android:title="@string/show_payee_in_transfer" />
-                <CheckBoxPreference
-                    android:defaultValue="true"
-                    android:key="ntsl_open_calculator_for_template_transactions"
-                    android:summary="@string/open_calculator_for_template_transactions_summary"
-                    android:title="@string/open_calculator_for_template_transactions" />
                 <CheckBoxPreference
                     android:defaultValue="false"
                     android:key="ntsl_set_focus_on_amount_field"
@@ -278,26 +263,12 @@
             android:defaultValue="filter"
             android:entries="@array/entity_selector_entities"
             android:entryValues="@array/entity_selector_values"
-            android:key="payee_selector"
-            android:summary="@string/entity_selector_summary"
-            android:title="@string/payee_selector_title" />
-        <ListPreference
-            android:defaultValue="filter"
-            android:entries="@array/entity_selector_entities"
-            android:entryValues="@array/entity_selector_values"
             android:key="project_selector"
             android:summary="@string/entity_selector_summary"
             android:title="@string/project_selector_title" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/sort_order">
-        <ListPreference
-            android:defaultValue="DATE"
-            android:entries="@array/sort_templates_entities"
-            android:entryValues="@array/sort_templates_values"
-            android:key="sort_templates"
-            android:summary="@string/sort_templates_summary"
-            android:title="@string/sort_templates" />
         <ListPreference
             android:defaultValue="DATE"
             android:entries="@array/sort_budgets_entities"

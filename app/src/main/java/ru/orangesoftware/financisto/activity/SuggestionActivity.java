@@ -499,7 +499,7 @@ public class SuggestionActivity extends AbstractActivity {
             return;
         }
         Intent intent = new Intent(this, plan.after.isTransfer() ? TransferActivity.class : TransactionActivity.class);
-        intent.putExtra(AbstractTransactionActivity.SUGGESTION_DRAFT_EXTRA, SuggestionDrafts.put(plan.after, plan.newPayee, plan.change.op == Op.EDIT ? plan.before : null));
+        intent.putExtra(AbstractTransactionActivity.SUGGESTION_DRAFT_EXTRA, SuggestionDrafts.put(plan.after, plan.change.op == Op.EDIT ? plan.before : null));
         startForResult(intent, FORM_REQUEST + i);
     }
 
@@ -516,7 +516,7 @@ public class SuggestionActivity extends AbstractActivity {
                 // Show what was saved, and say "with your changes" only if the user changed something.
                 Transaction saved = saved(id);
                 Checker.Plan plan = plans != null ? plans[i] : null;
-                boolean edited = plan == null || plan.after == null || saved == null || differs(saved, plan.after, plan.newPayee);
+                boolean edited = plan == null || plan.after == null || saved == null || differs(saved, plan.after);
                 outcomes[i] = Outcome.applied(id, edited);
                 if (plans != null) {
                     plans[i] = Checker.applied(suggestion.changes.get(i), plan != null ? plan.before : null, saved);
@@ -529,21 +529,14 @@ public class SuggestionActivity extends AbstractActivity {
     }
 
     /** Whether the form saved something other than what was suggested. */
-    private boolean differs(Transaction saved, Transaction suggested, String newPayee) {
-        String savedPayee = describerPayee(saved.payeeId);
-        String suggestedPayee = newPayee != null ? newPayee : describerPayee(suggested.payeeId);
+    private boolean differs(Transaction saved, Transaction suggested) {
         return saved.fromAccountId != suggested.fromAccountId || saved.toAccountId != suggested.toAccountId
                 || saved.fromAmount != suggested.fromAmount || saved.toAmount != suggested.toAmount
                 || saved.dateTime != suggested.dateTime || saved.categoryId != suggested.categoryId
                 || saved.status != suggested.status
                 || saved.originalCurrencyId != suggested.originalCurrencyId
                 || (saved.originalCurrencyId > 0 && saved.originalFromAmount != suggested.originalFromAmount)
-                || !Objects.equals(emptyToNull(saved.note), emptyToNull(suggested.note))
-                || !Suggestion.sameName(savedPayee, suggestedPayee);
-    }
-
-    private String describerPayee(long id) {
-        return new Checker(db).payeeTitle(id);
+                || !Objects.equals(emptyToNull(saved.note), emptyToNull(suggested.note));
     }
 
     private static String emptyToNull(String s) {

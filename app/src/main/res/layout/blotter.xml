@@ -78,12 +78,6 @@
             android:visibility="gone" />
 
         <ImageButton
-            android:id="@+id/bTemplate"
-            style="@style/BottomBarButton"
-            android:src="@drawable/actionbar_tiles_large"
-            android:visibility="gone" />
-
-        <ImageButton
             android:id="@+id/bSearch"
             style="@style/BottomBarButton"
             android:src="@android:drawable/ic_menu_search" />

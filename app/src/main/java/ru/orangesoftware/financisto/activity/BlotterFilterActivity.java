@@ -72,7 +72,6 @@ public class BlotterFilterActivity extends FilterAbstractActivity {
 		account = x.addFilterNodeMinus(layout, R.id.account, R.id.account_clear, R.string.account, R.string.no_filter);
 		currency = x.addFilterNodeMinus(layout, R.id.currency, R.id.currency_clear, R.string.currency, R.string.no_filter);
 		initCategorySelector(layout);
-		initPayeeSelector(layout);
 		initProjectSelector(layout);
 		note = x.addFilterNodeMinus(layout, R.id.note, R.id.note_clear, R.string.note, R.string.no_filter);
 		status = x.addFilterNodeMinus(layout, R.id.status, R.id.status_clear, R.string.transaction_status, R.string.no_filter);
@@ -114,7 +113,7 @@ public class BlotterFilterActivity extends FilterAbstractActivity {
 			updateCurrencyFromFilter();
 			updateCategoryFromFilter();
 			updateProjectFromFilter();
-            updatePayeeFromFilter();
+            dropPayeeFilter();
 			updateNoteFromFilter();
 			updateSortOrderFromFilter();
 			updateStatusFromFilter();

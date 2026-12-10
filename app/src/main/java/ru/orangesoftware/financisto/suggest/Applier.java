@@ -13,7 +13,6 @@ import java.util.Set;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.db.DatabaseHelper.TransactionColumns;
 import ru.orangesoftware.financisto.model.Attribute;
-import ru.orangesoftware.financisto.model.Payee;
 import ru.orangesoftware.financisto.model.Transaction;
 import ru.orangesoftware.financisto.model.TransactionAttribute;
 import ru.orangesoftware.financisto.suggest.Suggestion.Fields;
@@ -45,7 +44,7 @@ public final class Applier {
                     continue;
                 }
                 Checker.Plan plan = checker.check(suggestion.changes.get(i));
-                results[i] = plan.ok() ? Outcome.applied(write(checker, plan), false) : Outcome.invalid(plan.invalid);
+                results[i] = plan.ok() ? Outcome.applied(write(plan), false) : Outcome.invalid(plan.invalid);
             }
             sql.setTransactionSuccessful();
         } finally {
@@ -54,18 +53,15 @@ public final class Applier {
         System.arraycopy(results, 0, outcomes, 0, results.length);
     }
 
-    private long write(Checker checker, Checker.Plan plan) {
+    private long write(Checker.Plan plan) {
         switch (plan.change.op) {
             case ADD: {
-                Transaction t = plan.after;
-                t.payeeId = payeeId(checker, plan);
-                return db.insertOrUpdateInTransaction(t, Collections.emptyList());
+                return db.insertOrUpdateInTransaction(plan.after, Collections.emptyList());
             }
             case EDIT: {
                 Transaction t = plan.after;
-                t.payeeId = payeeId(checker, plan);
                 if (plan.change.set.onlyLabels()) {
-                    updateLabels(t.id, plan.change.set, t.payeeId);
+                    updateLabels(t.id, plan.change.set);
                     return t.id;
                 }
                 return db.insertOrUpdateInTransaction(t, keptAttributes(plan.before, t));
@@ -76,26 +72,14 @@ public final class Applier {
         }
     }
 
-    private long payeeId(Checker checker, Checker.Plan plan) {
-        if (plan.newPayee == null) {
-            return plan.after.payeeId;
-        }
-        Payee p = db.findOrInsertEntityByTitle(Payee.class, plan.newPayee);
-        checker.rememberPayee(p);
-        return p.id;
-    }
-
     /**
-     * Status, note and payee move no money, so they are set in place: a split keeps its parts,
+     * Status and note move no money, so they are set in place: a split keeps its parts,
      * and the status applies to the parts as well (as reconciling in the blotter does).
      */
-    private void updateLabels(long id, Fields set, long payeeId) {
+    private void updateLabels(long id, Fields set) {
         ContentValues values = new ContentValues();
         if (set.hasNote) {
             values.put(TransactionColumns.note.name(), set.note);
-        }
-        if (set.hasPayee) {
-            values.put(TransactionColumns.payee_id.name(), payeeId);
         }
         values.put("updated_on", System.currentTimeMillis());
         db.db().update(TRANSACTION_TABLE, values, TransactionColumns._id + "=?", new String[]{String.valueOf(id)});

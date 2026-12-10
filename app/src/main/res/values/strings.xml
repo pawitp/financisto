@@ -23,10 +23,8 @@
     <string name="cancel">Cancel</string>
     <string name="close">Close</string>
     <string name="title">Title</string>
-    <string name="payee">Payee</string>
     <string name="currency">Currency</string>
     <string name="opening_amount">Opening amount</string>
-    <string name="limit_amount">Limit amount</string>
     <string name="view">View</string>
     <string name="edit">Edit</string>
     <string name="delete">Delete</string>
@@ -76,27 +74,9 @@
     <string name="menu">Menu</string>
     <string name="actions">Actions</string>
     <string name="location">Location</string>
-    <string name="attribute">Attribute</string>
-    <string name="attributes">Attributes</string>
-    <string name="parent_attributes">Parent attributes</string>
     <string name="calculator">Calculator</string>
-    <string name="no_attributes">No attributes</string>
-    <string name="add_attribute">Add attribute</string>
-    <string-array name="attribute_types">
-        <item>Text</item>
-        <item>Number</item>
-        <item>List</item>
-        <item>Checkbox</item>
-    </string-array>
-    <string name="attribute_type">Type</string>
-    <string name="attribute_name">Name</string>
-    <string name="attribute_values">Values</string>
-    <string name="attribute_values_hint">Use ; to separate values</string>
-    <string name="attribute_default_value">Default value</string>
-    <string name="checkbox_values">Yes/No</string>
     <string name="checkbox_values_yes">Yes</string>
     <string name="checkbox_values_no">No</string>
-    <string name="checkbox_values_hint">Yes;No</string>
     <string name="note">Note</string>
     <string name="note_text_containing">Note text containing</string>
     <string name="note_text_containing_value">Containing \"%1$s\"</string>
@@ -164,12 +144,9 @@
     <string name="account_type_asset">Asset</string>
     <string name="account_type_liability">Liability</string>
     <string name="account_type_other">Other</string>
-    <string name="card_number">Card Number</string>
-    <string name="card_number_hint">Last 4 digits of the card number</string>
     <string name="issuer">Issuer</string>
     <string name="sort_order">Sort Order</string>
     <string name="whats_new">What\'s new</string>
-    <string name="attribute_delete_alert">This will delete the attribute from categories and transactions as well.</string>
     <string name="user_interface">User interface</string>
     <string name="sort_accounts">Sort accounts</string>
     <string name="sort_accounts_summary">Define sort order for accounts list (requires restart)</string>
@@ -179,13 +156,6 @@
         <item>By Name</item>
         <item>By Last Transaction (Asc)</item>
         <item>By Last Transaction (Desc)</item>
-    </string-array>
-    <string name="sort_templates">Sort templates</string>
-    <string name="sort_templates_summary">Define sort order for templates list</string>
-    <string-array name="sort_templates_entities">
-        <item>By Creation Date</item>
-        <item>By Name</item>
-        <item>By Account</item>
     </string-array>
     <string name="sort_budgets">Sort budgets</string>
     <string name="sort_budgets_summary">Define sort order for templates list</string>
@@ -219,7 +189,6 @@
     <string name="reopen_account">Re-open account</string>
     <string name="difference">Difference</string>
     <string name="duplicate_success">Transaction has been duplicated with the current date and time</string>
-    <string name="duplicate_success_with_multiplier">Transaction has been duplicated with the current date and time (x%d)</string>
     <string name="no_category">No category</string>
     <string name="no_project">No project</string>
     <string name="no_period">No period</string>
@@ -227,8 +196,6 @@
     <string name="transaction_screen">New transaction screen</string>
     <string name="transaction_screen_summary">Preferences for new transaction/transfer screen</string>
     <string name="screen_layout">Screen layout</string>
-    <string name="show_payee">Show payee</string>
-    <string name="show_payee_summary">Show payee edit box (requires restart)</string>
     <string name="show_note">Show note</string>
     <string name="show_note_summary">Show note edit box</string>
     <string name="show_note_order">Note order</string>
@@ -348,15 +315,6 @@
     <string name="other">Other</string>
     <string name="expanded">Expanded</string>
     <string name="collapsed">Collapsed</string>
-    <string name="template_name">Template name</string>
-    <string name="transaction_templates">Templates</string>
-    <string name="transaction_template">Transaction (Template)</string>
-    <string name="transfer_template">Transfer (Template)</string>
-    <string name="no_templates">No templates</string>
-    <string name="template">Template</string>
-    <string name="delete_template_confirm">Delete template?</string>
-    <string name="save_as_template">Save as template</string>
-    <string name="save_as_template_success">Transaction saved as template…</string>
     <string name="transaction_status">Status</string>
     <string name="transaction_status_unreconciled">Unreconciled</string>
     <string name="transaction_status_reconciled">Reconciled</string>
@@ -368,14 +326,8 @@
     <string name="sort_by_title">Sort by title</string>
     <string name="include_transfers_into_reports">Transfers into reports</string>
     <string name="include_transfers_into_reports_summary">Include transfers into reports</string>
-    <string name="payment_day">Payment day</string>
-    <string name="closing_day">Closing day</string>
-    <string name="payment_day_hint">The day on which you pay your credit card bill.</string>
-    <string name="closing_day_hint">Day on which the bill closes</string>
 
 
-    <string name="closing_day_error">Closing day is not valid.</string>
-    <string name="payment_day_error">Payment day is not valid.</string>
     <string name="ui_language">Locale</string>
     <string name="ui_theme">Theme</string>
     <string name="ui_theme_dark">Dark</string>
@@ -385,14 +337,6 @@
 
     <string name="entities">Entities</string>
     <string name="save_and_new">Save&amp;New</string>
-    <string name="payees">Payees</string>
-    <string name="report_by_payee">By Payee</string>
-    <string name="report_by_payee_summary">Transactions report by payee</string>
-    <string name="report_by_payee_by_period">By Payee / Period</string>
-    <string name="report_by_payee_by_period_summary">Transactions report by payee and period</string>
-    <string name="no_payee">No payee</string>
-    <string name="no_payees">No payees</string>
-    <string name="report_no_payee">There is no payee available for filtering in the report.</string>
 
     <string name="empty_report">Empty report</string>
 
@@ -416,8 +360,8 @@
     <string name="unsplit_adjust_last">Add to last split</string>
 
 
-    <string name="remember_last_category_for_payee">Last category</string>
-    <string name="remember_last_category_for_payee_summary">Remember the last category for the chosen payee (or account if payee is disabled)</string>
+    <string name="remember_last_category">Last category</string>
+    <string name="remember_last_category_summary">Remember the last category for the selected account</string>
 
     <string name="currency_symbol_format">Symbol format</string>
 
@@ -505,7 +449,7 @@
     <string name="purge_account_date_summary">Delete transactions prior to AND including the specified date. Account balance will not be affected.</string>
     <string name="purge_account_confirm_title">Confirm</string>
     <string name="purge_account_confirm_message" formatted="false">Delete transactions from account %s prior to AND including %s.</string>
-    <string name="purge_account_payee">Previous period</string>
+    <string name="purge_account_note">Previous period</string>
     <string name="purge_account_in_progress">Deleting old transactions…</string>
     <string name="purge_account_unable_to_do_backup">Unable to do database backup, aborting…</string>
 
@@ -547,8 +491,6 @@
     <string name="reconcile">Reconcile</string>
 
 
-    <string name="open_calculator_for_template_transactions">Open Calculator</string>
-    <string name="open_calculator_for_template_transactions_summary">Open Calculator for transactions created from template</string>
 
     <string name="period_tomorrow">Tomorrow</string>
     <string name="period_next_week">Next week</string>
@@ -569,8 +511,6 @@
     <string name="pin_protection_haptic_feedback">Haptic feedback</string>
     <string name="pin_protection_haptic_feedback_summary">Enable vibration when tapping PIN or Calculator buttons</string>
 
-    <string name="show_payee_in_transfer">Transfer Payee</string>
-    <string name="show_payee_in_transfer_summary">Show payee field in New Transfer screen</string>
 
     <string name="backup_database_online_dropbox">Dropbox Backup</string>
     <string name="restore_database_online_dropbox">Dropbox Restore</string>
@@ -607,7 +547,6 @@
     <string name="inactive">Inactive</string>
 
     <string name="entity_selector">Entity Selector</string>
-    <string name="payee_selector_title">Payee selector</string>
     <string name="project_selector_title">Project selector</string>
     <string name="entity_selector_summary">Show list or filter on tap</string>
 
@@ -667,7 +606,6 @@
     <string name="suggestions_original">Original amount</string>
     <string name="suggestions_paid_as">Paid as %1$s</string>
     <string name="suggestions_no_original">Paid in the account\'s currency</string>
-    <string name="suggestions_new_payee">%1$s (new payee)</string>
     <string name="suggestions_no_payee">No payee</string>
     <string name="suggestions_no_note">No note</string>
     <string name="suggestions_status">Status</string>

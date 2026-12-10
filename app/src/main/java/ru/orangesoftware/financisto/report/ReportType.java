@@ -36,12 +36,6 @@ public enum ReportType implements SummaryEntityEnum {
 			return new SubCategoryReport(context, currency);
 		}
 	},
-    BY_PAYEE(R.string.report_by_payee, R.string.report_by_payee_summary, R.drawable.report_icon_default){
-        @Override
-        public Report createReport(Context context, Currency currency) {
-            return new PayeesReport(context, currency);
-        }
-    },
 	BY_PROJECT(R.string.report_by_project, R.string.report_by_project_summary, R.drawable.report_icon_default){
 		@Override
 		public Report createReport(Context context, Currency currency) {
@@ -70,17 +64,6 @@ public enum ReportType implements SummaryEntityEnum {
 			return false;
 		}
 	}, 
-    BY_PAYEE_BY_PERIOD(R.string.report_by_payee_by_period, R.string.report_by_payee_by_period_summary, R.drawable.actionbar_action_line_chart){
-        @Override
-        public Report createReport(Context context, Currency currency) {
-            return null;
-        }
-
-        @Override
-        public boolean isConventionalBarReport() {
-            return false;
-        }
-    },
 	BY_PROJECT_BY_PERIOD(R.string.report_by_project_by_period, R.string.report_by_project_by_period_summary, R.drawable.actionbar_action_line_chart){
 		@Override
 		public Report createReport(Context context, Currency currency) {

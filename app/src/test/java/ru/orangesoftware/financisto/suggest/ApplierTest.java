@@ -9,7 +9,6 @@ import ru.orangesoftware.financisto.db.AbstractDbTest;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.Category;
 import ru.orangesoftware.financisto.model.Currency;
-import ru.orangesoftware.financisto.model.Payee;
 import ru.orangesoftware.financisto.model.Transaction;
 import ru.orangesoftware.financisto.model.TransactionStatus;
 import ru.orangesoftware.financisto.test.AccountBuilder;
@@ -70,9 +69,9 @@ public class ApplierTest extends AbstractDbTest {
     }
 
     @Test
-    public void adds_an_expense_with_a_new_payee() throws Exception {
+    public void adds_an_expense() throws Exception {
         Outcome[] o = applyAll(batch("{'op':'add','set':{'account':" + ref(visa) + ",'amount':-35000,'datetime':" + T1
-                + ",'category':" + ref(categories.get("A1")) + ",'payee':'7-Eleven','note':'Lunch'}}"));
+                + ",'category':" + ref(categories.get("A1")) + ",'note':'Lunch'}}"));
 
         assertTrue(o[0].isApplied());
         Transaction t = db.getTransaction(o[0].transactionId);
@@ -80,18 +79,22 @@ public class ApplierTest extends AbstractDbTest {
         assertEquals(-35000, t.fromAmount);
         assertEquals(T1, t.dateTime);
         assertEquals(categories.get("A1").id, t.categoryId);
-        assertEquals("7-Eleven", db.get(Payee.class, t.payeeId).title);
+        assertEquals(0, t.payeeId);
         assertEquals("Lunch", t.note);
         assertEquals(TransactionStatus.UR, t.status);
         assertAccountTotal(visa, -35000);
     }
 
     @Test
-    public void reuses_a_payee_whose_name_differs_only_in_case() throws Exception {
+    public void refuses_a_payee_and_creates_none() throws Exception {
+        Transaction t = expense(visa, -35000, T1);
         Outcome[] o = applyAll(batch(
                 "{'op':'add','set':{'account':" + ref(visa) + ",'amount':-100,'datetime':" + T1 + ",'payee':'Grab'}}",
-                "{'op':'add','set':{'account':" + ref(visa) + ",'amount':-200,'datetime':" + T2 + ",'payee':'grab '}}"));
-        assertEquals(db.getTransaction(o[0].transactionId).payeeId, db.getTransaction(o[1].transactionId).payeeId);
+                "{'op':'edit','transaction':" + expect(t, visa) + ",'set':{'payee':'Grab','note':'x'}}"));
+        assertEquals(Checker.INVALID, o[0].reason);
+        assertEquals(Checker.INVALID, o[1].reason);
+        assertTrue(db.getAllPayeeList().stream().noneMatch(p -> p.id > 0));
+        assertNull(db.getTransaction(t.id).note);
     }
 
     @Test

@@ -457,7 +457,7 @@ public class SuggestionActivityTest extends AbstractDbTest {
         Transaction t = TransactionBuilder.withDb(db).account(visa).amount(-500).dateTime(DateTime.fromTimestamp(T1)).create();
         Transaction draft = db.getTransaction(t.id);
         draft.fromAmount = -700;
-        String key = SuggestionDrafts.put(draft, null, db.getTransaction(t.id));
+        String key = SuggestionDrafts.put(draft, db.getTransaction(t.id));
         Intent intent = new Intent(context, TransactionActivity.class).putExtra(AbstractTransactionActivity.SUGGESTION_DRAFT_EXTRA, key);
         TransactionActivity form = Robolectric.buildActivity(TransactionActivity.class, intent).setup().get();
         ShadowLooper.idleMainLooper();
@@ -480,7 +480,7 @@ public class SuggestionActivityTest extends AbstractDbTest {
         t.fromAmount = -4200;
         t.dateTime = T1;
         t.note = "Lunch";
-        String key = SuggestionDrafts.put(t, "7-Eleven", null);
+        String key = SuggestionDrafts.put(t, null);
         Intent intent = new Intent(context, TransactionActivity.class).putExtra(AbstractTransactionActivity.SUGGESTION_DRAFT_EXTRA, key);
         TransactionActivity form = Robolectric.buildActivity(TransactionActivity.class, intent).setup().get();
         ShadowLooper.idleMainLooper();

@@ -12,7 +12,6 @@ import ru.orangesoftware.financisto.blotter.BlotterFilter;
 import ru.orangesoftware.financisto.filter.WhereFilter;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.Category;
-import ru.orangesoftware.financisto.model.Payee;
 import ru.orangesoftware.financisto.model.Transaction;
 import ru.orangesoftware.financisto.model.TransactionStatus;
 import ru.orangesoftware.financisto.test.AccountBuilder;
@@ -216,8 +215,8 @@ public class AccountPurgeTest extends AbstractDbTest {
 
     private void assertArchiveTransaction(Account account, DateTime date, long expectedAmount) {
         Transaction t = assertOldestTransaction(account, date, expectedAmount);
-        Payee payee = db.get(Payee.class, t.payeeId);
-        assertEquals(getContext().getString(R.string.purge_account_payee), payee.title);
+        assertEquals(0, t.payeeId);
+        assertEquals(getContext().getString(R.string.purge_account_note), t.note);
         assertEquals(TransactionStatus.RC, t.status);
     }
 

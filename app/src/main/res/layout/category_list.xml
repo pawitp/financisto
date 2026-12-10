@@ -34,11 +34,6 @@
             android:src="@drawable/actionbar_add_big" />
 
         <ImageButton
-            android:id="@+id/bAttributes"
-            style="@style/BottomBarButton"
-            android:src="@drawable/actionbar_tags" />
-
-        <ImageButton
             android:id="@+id/bExpandAll"
             style="@style/BottomBarButton"
             android:src="@drawable/actionbar_expand" />

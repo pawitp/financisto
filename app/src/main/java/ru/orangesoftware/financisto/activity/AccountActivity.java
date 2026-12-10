@@ -53,8 +53,6 @@ public class AccountActivity extends AbstractActivity {
     private static final int NEW_CURRENCY_REQUEST = 1;
 
     private AmountInput amountInput;
-    private AmountInput limitInput;
-    private View limitAmountView;
     private EditText accountTitle;
 
     private Cursor currencyCursor;
@@ -63,16 +61,10 @@ public class AccountActivity extends AbstractActivity {
     private View cardIssuerNode;
     private View electronicPaymentNode;
     private View issuerNode;
-    private EditText numberText;
-    private View numberNode;
     private EditText issuerName;
     private EditText sortOrderText;
     private CheckBox isIncludedIntoTotals;
     private EditText noteText;
-    private EditText closingDayText;
-    private EditText paymentDayText;
-    private View closingDayNode;
-    private View paymentDayNode;
 
     private EntityEnumAdapter<AccountType> accountTypeAdapter;
     private EntityEnumAdapter<CardIssuer> cardIssuerAdapter;
@@ -94,30 +86,13 @@ public class AccountActivity extends AbstractActivity {
         issuerName = new EditText(this);
         issuerName.setSingleLine();
 
-        numberText = new EditText(this);
-        numberText.setHint(R.string.card_number_hint);
-        numberText.setSingleLine();
-
         sortOrderText = new EditText(this);
         sortOrderText.setInputType(InputType.TYPE_CLASS_NUMBER);
         sortOrderText.setFilters(new InputFilter[]{new InputFilter.LengthFilter(3)});
         sortOrderText.setSingleLine();
 
-        closingDayText = new EditText(this);
-        closingDayText.setInputType(InputType.TYPE_CLASS_NUMBER);
-        closingDayText.setHint(R.string.closing_day_hint);
-        closingDayText.setSingleLine();
-
-        paymentDayText = new EditText(this);
-        paymentDayText.setInputType(InputType.TYPE_CLASS_NUMBER);
-        paymentDayText.setHint(R.string.payment_day_hint);
-        paymentDayText.setSingleLine();
-
         amountInput = AmountInput.build(this);
         amountInput.setOwner(this);
-
-        limitInput = AmountInput.build(this);
-        limitInput.setOwner(this);
 
         LinearLayout layout = binding.layout;
 
@@ -137,26 +112,12 @@ public class AccountActivity extends AbstractActivity {
         issuerNode = x.addEditNode(layout, R.string.issuer, issuerName);
         setVisibility(issuerNode, View.GONE);
 
-        numberNode = x.addEditNode(layout, R.string.card_number, numberText);
-        setVisibility(numberNode, View.GONE);
-
-        closingDayNode = x.addEditNode(layout, R.string.closing_day, closingDayText);
-        setVisibility(closingDayNode, View.GONE);
-
-        paymentDayNode = x.addEditNode(layout, R.string.payment_day, paymentDayText);
-        setVisibility(paymentDayNode, View.GONE);
-
         currencyCursor = db.getAllCurrencies("name");
         manageCursor(currencyCursor);
         currencyAdapter = TransactionUtils.createCurrencyAdapter(this, currencyCursor);
 
         x.addEditNode(layout, R.string.title, accountTitle);
         currencyText = x.addListNodePlus(layout, R.id.currency, R.id.currency_add, R.string.currency, R.string.select_currency);
-
-        limitInput.setExpense();
-        limitInput.disableIncomeExpenseButton();
-        limitAmountView = x.addEditNode(layout, R.string.limit_amount, limitInput);
-        setVisibility(limitAmountView, View.GONE);
 
         Intent intent = getIntent();
         if (intent != null) {
@@ -204,37 +165,12 @@ public class AccountActivity extends AbstractActivity {
             if (type.hasIssuer) {
                 account.issuer = Utils.text(issuerName);
             }
-            if (type.hasNumber) {
-                account.number = Utils.text(numberText);
-            }
-
-            /********** validate closing and payment days **********/
-            if (type.isCreditCard) {
-                String closingDay = Utils.text(closingDayText);
-                account.closingDay = closingDay == null ? 0 : Integer.parseInt(closingDay);
-                if (account.closingDay != 0) {
-                    if (account.closingDay > 31) {
-                        Toast.makeText(AccountActivity.this, R.string.closing_day_error, Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                }
-
-                String paymentDay = Utils.text(paymentDayText);
-                account.paymentDay = paymentDay == null ? 0 : Integer.parseInt(paymentDay);
-                if (account.paymentDay != 0) {
-                    if (account.paymentDay > 31) {
-                        Toast.makeText(AccountActivity.this, R.string.payment_day_error, Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                }
-            }
 
             account.title = text(accountTitle);
             account.creationDate = System.currentTimeMillis();
             String sortOrder = text(sortOrderText);
             account.sortOrder = sortOrder == null ? 0 : Integer.parseInt(sortOrder);
             account.isIncludeIntoTotals = isIncludedIntoTotals.isChecked();
-            account.limitAmount = -Math.abs(limitInput.getAmount());
             account.note = text(noteText);
 
             long accountId = db.saveAccount(account);
@@ -323,11 +259,6 @@ public class AccountActivity extends AbstractActivity {
         setVisibility(cardIssuerNode, type.isCard ? View.VISIBLE : View.GONE);
         setVisibility(issuerNode, type.hasIssuer ? View.VISIBLE : View.GONE);
         setVisibility(electronicPaymentNode, type.isElectronic ? View.VISIBLE : View.GONE);
-        setVisibility(numberNode, type.hasNumber ? View.VISIBLE : View.GONE);
-        setVisibility(closingDayNode, type.isCreditCard ? View.VISIBLE : View.GONE);
-        setVisibility(paymentDayNode, type.isCreditCard ? View.VISIBLE : View.GONE);
-
-        setVisibility(limitAmountView, type == AccountType.CREDIT_CARD ? View.VISIBLE : View.GONE);
         account.type = type.name();
         if (type.isCard) {
             selectCardIssuer(selectEnum(CardIssuer.class, account.cardIssuer, CardIssuer.DEFAULT));
@@ -366,7 +297,6 @@ public class AccountActivity extends AbstractActivity {
     private void selectCurrency(Currency c) {
         currencyText.setText(c.name);
         amountInput.setCurrency(c);
-        limitInput.setCurrency(c);
         account.currency = c;
     }
 
@@ -375,22 +305,9 @@ public class AccountActivity extends AbstractActivity {
         selectCurrency(account.currency);
         accountTitle.setText(account.title);
         issuerName.setText(account.issuer);
-        numberText.setText(account.number);
         sortOrderText.setText(String.valueOf(account.sortOrder));
 
-        /******** bill filtering ********/
-        if (account.closingDay > 0) {
-            closingDayText.setText(String.valueOf(account.closingDay));
-        }
-        if (account.paymentDay > 0) {
-            paymentDayText.setText(String.valueOf(account.paymentDay));
-        }
-        /********************************/
-
         isIncludedIntoTotals.setChecked(account.isIncludeIntoTotals);
-        if (account.limitAmount != 0) {
-            limitInput.setAmount(-Math.abs(account.limitAmount));
-        }
         noteText.setText(account.note);
     }
 

@@ -27,8 +27,6 @@ public class BlotterOperations {
     private final Transaction originalTransaction;
     private final Transaction targetTransaction;
 
-    private boolean newFromTemplate = false;
-
     public BlotterOperations(BlotterFragment activity, DatabaseAdapter db, long transactionId) {
         this.activity = activity;
         this.db = db;
@@ -38,11 +36,6 @@ public class BlotterOperations {
         } else {
             this.targetTransaction = this.originalTransaction;
         }
-    }
-
-    public BlotterOperations asNewFromTemplate() {
-        newFromTemplate = true;
-        return this;
     }
 
     public void editTransaction() {
@@ -57,13 +50,11 @@ public class BlotterOperations {
         Intent intent = new Intent(activity.requireContext(), activityClass);
         intent.putExtra(AbstractTransactionActivity.TRAN_ID_EXTRA, targetTransaction.id);
         intent.putExtra(AbstractTransactionActivity.DUPLICATE_EXTRA, false);
-        intent.putExtra(AbstractTransactionActivity.NEW_FROM_TEMPLATE_EXTRA, newFromTemplate);
         activity.startForResult(intent, requestCode);
     }
 
     public void deleteTransaction() {
-        int titleId = targetTransaction.isTemplate() ? R.string.delete_template_confirm
-                : (originalTransaction.isSplitChild() ? R.string.delete_transaction_parent_confirm : R.string.delete_transaction_confirm);
+        int titleId = originalTransaction.isSplitChild() ? R.string.delete_transaction_parent_confirm : R.string.delete_transaction_confirm;
         new MaterialAlertDialogBuilder(activity.requireContext())
                 .setMessage(titleId)
                 .setPositiveButton(R.string.yes, new DialogInterface.OnClickListener() {
@@ -78,18 +69,8 @@ public class BlotterOperations {
                 .show();
     }
 
-    public long duplicateTransaction(int multiplier) {
-        long newId;
-		if (multiplier > 1) {
-			newId = db.duplicateTransactionWithMultiplier(targetTransaction.id, multiplier);
-		} else {
-			newId = db.duplicateTransaction(targetTransaction.id);
-		}
-        return newId;
-    }
-
-    public void duplicateAsTemplate() {
-        db.duplicateTransactionAsTemplate(targetTransaction.id);
+    public long duplicateTransaction() {
+        return db.duplicateTransaction(targetTransaction.id);
     }
 
     public void unreconcileTransaction() {

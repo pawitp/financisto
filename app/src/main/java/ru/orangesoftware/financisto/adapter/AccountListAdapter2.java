@@ -18,7 +18,6 @@ import android.database.Cursor;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -81,9 +80,6 @@ public class AccountListAdapter2 extends CursorItemAdapter<AccountListAdapter2.A
         if (!Utils.isEmpty(a.issuer)) {
             sb.append(a.issuer);
         }
-        if (!Utils.isEmpty(a.number)) {
-            sb.append(" #").append(a.number);
-        }
         if (sb.length() == 0) {
             sb.append(context.getString(type.titleId));
         }
@@ -95,22 +91,7 @@ public class AccountListAdapter2 extends CursorItemAdapter<AccountListAdapter2.A
         }
         v.bottomView.setText(DateUtils.format(df, date));
 
-        long amount = a.totalAmount;
-        if (type == AccountType.CREDIT_CARD && a.limitAmount != 0) {
-            long limitAmount = Math.abs(a.limitAmount);
-            long balance = limitAmount + amount;
-            long balancePercentage = 10000 * balance / limitAmount;
-            u.setAmountText(v.rightView, a.currency, amount, false);
-            u.setAmountText(v.rightCenterView, a.currency, balance, false);
-            v.rightView.setVisibility(View.VISIBLE);
-            v.progressBar.setMax(10000);
-            v.progressBar.setProgress((int) balancePercentage);
-            v.progressBar.setVisibility(View.VISIBLE);
-        } else {
-            u.setAmountText(v.rightCenterView, a.currency, amount, false);
-            v.rightView.setVisibility(View.GONE);
-            v.progressBar.setVisibility(View.GONE);
-        }
+        u.setAmountText(v.rightCenterView, a.currency, a.totalAmount, false);
     }
 
     static class AccountListItemHolder extends RecyclerView.ViewHolder {
@@ -120,8 +101,6 @@ public class AccountListAdapter2 extends CursorItemAdapter<AccountListAdapter2.A
         TextView centerView;
         TextView bottomView;
         TextView rightCenterView;
-        TextView rightView;
-        ProgressBar progressBar;
 
         AccountListItemHolder(AccountListItemBinding b) {
             super(b.getRoot());
@@ -131,10 +110,6 @@ public class AccountListAdapter2 extends CursorItemAdapter<AccountListAdapter2.A
             centerView = b.center;
             bottomView = b.bottom;
             rightCenterView = b.rightCenter;
-            rightView = b.right;
-            rightView.setVisibility(View.GONE);
-            progressBar = b.progress;
-            progressBar.setVisibility(View.GONE);
         }
 
     }

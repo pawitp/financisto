@@ -37,7 +37,6 @@ import ru.orangesoftware.financisto.dialog.TransactionInfoDialog;
 import ru.orangesoftware.financisto.filter.WhereFilter;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.AccountType;
-import ru.orangesoftware.financisto.model.Transaction;
 import ru.orangesoftware.financisto.utils.IntegrityCheckRunningBalance;
 import ru.orangesoftware.financisto.utils.MenuItemInfo;
 import ru.orangesoftware.financisto.utils.MyPreferences;
@@ -52,16 +51,13 @@ public class BlotterFragment extends AbstractListFragment {
 
     private static final int NEW_TRANSACTION_REQUEST = 1;
     private static final int NEW_TRANSFER_REQUEST = 3;
-    private static final int NEW_TRANSACTION_FROM_TEMPLATE_REQUEST = 5;
 
     protected static final int FILTER_REQUEST = 6;
     private static final int MENU_DUPLICATE = MENU_ADD + 1;
-    private static final int MENU_SAVE_AS_TEMPLATE = MENU_ADD + 2;
 
     protected TextView totalText;
     protected ImageButton bFilter;
     protected ImageButton bTransfer;
-    protected ImageButton bTemplate;
     protected ImageButton bSearch;
 
     protected ActionPopup transactionActions;
@@ -149,10 +145,6 @@ public class BlotterFragment extends AbstractListFragment {
             bTransfer = findViewById(R.id.bTransfer);
             bTransfer.setVisibility(View.VISIBLE);
             bTransfer.setOnClickListener(arg0 -> addItem(NEW_TRANSFER_REQUEST, TransferActivity.class));
-
-            bTemplate = findViewById(R.id.bTemplate);
-            bTemplate.setVisibility(View.VISIBLE);
-            bTemplate.setOnClickListener(v -> createFromTemplate());
         }
 
         bSearch = findViewById(R.id.bSearch);
@@ -260,7 +252,7 @@ public class BlotterFragment extends AbstractListFragment {
                     deleteTransaction(selectedId);
                     break;
                 case 3:
-                    duplicateTransaction(selectedId, 1);
+                    duplicateTransaction(selectedId);
                     break;
                 case 4:
                     unreconcileTransaction(selectedId);
@@ -277,14 +269,7 @@ public class BlotterFragment extends AbstractListFragment {
         addButtonActions = new ActionPopup(requireContext());
         addButtonActions.add(R.drawable.ic_action_add, R.string.transaction);
         addButtonActions.add(R.drawable.ic_action_transfer, R.string.transfer);
-        if (addTemplateToAddButton()) {
-            addButtonActions.add(R.drawable.ic_action_template, R.string.template);
-        }
         addButtonActions.setOnActionClickListener(addButtonActionListener);
-    }
-
-    protected boolean addTemplateToAddButton() {
-        return true;
     }
 
     private final ActionPopup.OnActionClickListener addButtonActionListener = position -> {
@@ -294,9 +279,6 @@ public class BlotterFragment extends AbstractListFragment {
                 break;
             case 1:
                 addItem(NEW_TRANSFER_REQUEST, TransferActivity.class);
-                break;
-            case 2:
-                createFromTemplate();
                 break;
         }
     };
@@ -318,50 +300,28 @@ public class BlotterFragment extends AbstractListFragment {
         blotterFilter.toBundle(outState);
     }
 
-    protected void createFromTemplate() {
-        Intent intent = new Intent(requireContext(), SelectTemplateActivity.class);
-        startForResult(intent, NEW_TRANSACTION_FROM_TEMPLATE_REQUEST);
-    }
-
     @Override
     protected List<MenuItemInfo> createContextMenus(long id) {
-        if (blotterFilter.isTemplate() || blotterFilter.isSchedule()) {
-            return super.createContextMenus(id);
-        } else {
-            List<MenuItemInfo> menus = super.createContextMenus(id);
-            menus.add(new MenuItemInfo(MENU_DUPLICATE, R.string.duplicate));
-            menus.add(new MenuItemInfo(MENU_SAVE_AS_TEMPLATE, R.string.save_as_template));
-            return menus;
-        }
+        List<MenuItemInfo> menus = super.createContextMenus(id);
+        menus.add(new MenuItemInfo(MENU_DUPLICATE, R.string.duplicate));
+        return menus;
     }
 
     @Override
     public boolean onPopupItemSelected(int itemId, View view, int position, long id) {
         if (!super.onPopupItemSelected(itemId, view, position, id)) {
-            switch (itemId) {
-                case MENU_DUPLICATE:
-                    duplicateTransaction(id, 1);
-                    return true;
-                case MENU_SAVE_AS_TEMPLATE:
-                    new BlotterOperations(this, db, id).duplicateAsTemplate();
-                    Toast.makeText(requireContext(), R.string.save_as_template_success, Toast.LENGTH_SHORT).show();
-                    return true;
+            if (itemId == MENU_DUPLICATE) {
+                duplicateTransaction(id);
+                return true;
             }
         }
         return false;
     }
 
-    private long duplicateTransaction(long id, int multiplier) {
-        long newId = new BlotterOperations(this, db, id).duplicateTransaction(multiplier);
-        String toastText;
-        if (multiplier > 1) {
-            toastText = getString(R.string.duplicate_success_with_multiplier, multiplier);
-        } else {
-            toastText = getString(R.string.duplicate_success);
-        }
-        Toast.makeText(requireContext(), toastText, Toast.LENGTH_LONG).show();
+    private void duplicateTransaction(long id) {
+        new BlotterOperations(this, db, id).duplicateTransaction();
+        Toast.makeText(requireContext(), R.string.duplicate_success, Toast.LENGTH_LONG).show();
         recreateCursor();
-        return newId;
     }
 
     @Override
@@ -379,7 +339,6 @@ public class BlotterFragment extends AbstractListFragment {
         if (accountId != -1) {
             intent.putExtra(TransactionActivity.ACCOUNT_ID_EXTRA, accountId);
         }
-        intent.putExtra(TransactionActivity.TEMPLATE_EXTRA, blotterFilter.getIsTemplate());
         startForResult(intent, requestId);
     }
 
@@ -436,24 +395,9 @@ public class BlotterFragment extends AbstractListFragment {
             }
             applyFilter();
             recreateCursor();
-        } else if (resultCode == RESULT_OK && requestCode == NEW_TRANSACTION_FROM_TEMPLATE_REQUEST) {
-            createTransactionFromTemplate(data);
         }
         if (resultCode == RESULT_OK || resultCode == RESULT_FIRST_USER) {
             calculateTotals();
-        }
-    }
-
-    private void createTransactionFromTemplate(Intent data) {
-        long templateId = data.getLongExtra(SelectTemplateFragment.TEMPATE_ID, -1);
-        int multiplier = data.getIntExtra(SelectTemplateFragment.MULTIPLIER, 1);
-        boolean edit = data.getBooleanExtra(SelectTemplateFragment.EDIT_AFTER_CREATION, false);
-        if (templateId > 0) {
-            long id = duplicateTransaction(templateId, multiplier);
-            Transaction t = db.getTransaction(id);
-            if (t.fromAmount == 0 || edit) {
-                new BlotterOperations(this, db, id).asNewFromTemplate().editTransaction();
-            }
         }
     }
 

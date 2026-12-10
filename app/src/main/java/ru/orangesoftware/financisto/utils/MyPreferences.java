@@ -50,20 +50,6 @@ public class MyPreferences {
         }
     }
 
-    public enum TemplatesSortOrder {
-        DATE("datetime", false),
-        NAME("template_name", true),
-        ACCOUNT("from_account", true);
-
-        public final String property;
-        public final boolean asc;
-
-        TemplatesSortOrder(String property, boolean asc) {
-            this.property = property;
-            this.asc = asc;
-        }
-    }
-
     public enum BudgetsSortOrder {
         DATE("startDate", false),
         NAME("title", true),
@@ -106,12 +92,6 @@ public class MyPreferences {
         return LocationsSortOrder.valueOf(sortOrder);
     }
 
-    public static TemplatesSortOrder getTemplatesSortOrder(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        String sortOrder = sharedPreferences.getString("sort_templates", TemplatesSortOrder.DATE.name());
-        return TemplatesSortOrder.valueOf(sortOrder);
-    }
-
     public static BudgetsSortOrder getBudgetsSortOrder(Context context) {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         String sortOrder = sharedPreferences.getString("sort_budgets", BudgetsSortOrder.DATE.name());
@@ -148,16 +128,6 @@ public class MyPreferences {
         return sharedPreferences.getBoolean("ntsl_show_category_in_transfer", true);
     }
 
-    public static boolean isShowPayee(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return sharedPreferences.getBoolean("ntsl_show_payee", true);
-    }
-
-    public static boolean isShowPayeeInTransfers(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return sharedPreferences.getBoolean("ntsl_show_payee_in_transfers", false);
-    }
-
     public static boolean isShowCurrency(Context context) {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         return sharedPreferences.getBoolean("ntsl_show_currency", true);
@@ -168,23 +138,8 @@ public class MyPreferences {
         return sharedPreferences.getBoolean("ntsl_enter_currency_decimal_places", true);
     }
 
-    public static int getPayeeOrder(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return Integer.parseInt(sharedPreferences.getString("ntsl_show_payee_order", "1"));
-    }
-
-    public static boolean isOpenCalculatorForTemplates(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return sharedPreferences.getBoolean("ntsl_open_calculator_for_template_transactions", true);
-    }
-
     public static boolean isSetFocusOnAmountField(Context context) {
         return PreferenceManager.getDefaultSharedPreferences(context).getBoolean("ntsl_set_focus_on_amount_field", false);
-    }
-
-    public static boolean isPayeeSelectorList(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return ENTITY_SELECTOR_LIST.equals(sharedPreferences.getString("payee_selector", ENTITY_SELECTOR_FILTER));
     }
 
     public static boolean isProjectSelectorList(Context context) {

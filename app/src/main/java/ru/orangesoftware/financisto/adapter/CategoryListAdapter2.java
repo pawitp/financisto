@@ -13,7 +13,6 @@ package ru.orangesoftware.financisto.adapter;
 import ru.orangesoftware.financisto.databinding.CategoryListItem2Binding;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Map;
 
 import android.content.res.Resources;
 import ru.orangesoftware.financisto.R;
@@ -33,7 +32,6 @@ import androidx.recyclerview.widget.RecyclerView;
 public class CategoryListAdapter2 extends ItemListAdapter<CategoryListAdapter2.Holder> {
 
 	private CategoryTree<Category> categories;
-	private Map<Long, String> attributes;
 
 	private final ArrayList<Category> list = new ArrayList<Category>();
 	private final HashSet<Long> state = new HashSet<Long>();
@@ -123,13 +121,7 @@ public class CategoryListAdapter2 extends ItemListAdapter<CategoryListAdapter2.H
 		}
         title.setPadding(padding, 0, 0, 0);
         label.setPadding(padding, 0, 0, 0);
-		long id = c.id;
-		if (attributes != null && attributes.containsKey(id)) {
-			label.setText(attributes.get(id));
-			label.setVisibility(View.VISIBLE);
-		} else {
-			label.setVisibility(View.GONE);
-		}
+		label.setVisibility(View.GONE);
         if (c.isIncome()) {
             indicator.setBackgroundColor(incomeColor);
         } else if (c.isExpense()) {
@@ -177,10 +169,6 @@ public class CategoryListAdapter2 extends ItemListAdapter<CategoryListAdapter2.H
 	public void setCategories(CategoryTree<Category> categories) {
 		this.categories = categories;
 		recreatePlainList();
-	}
-
-	public void setAttributes(Map<Long, String> attributes) {
-		this.attributes = attributes;	
 	}
 
 	static class Holder extends RecyclerView.ViewHolder {

@@ -32,16 +32,9 @@ public abstract class FilterAbstractActivity extends AbstractActivity implements
     protected WhereFilter filter = WhereFilter.empty();
 
     protected ProjectSelector<FilterAbstractActivity> projectSelector;
-    protected PayeeSelector<FilterAbstractActivity> payeeSelector;
     protected CategorySelector<FilterAbstractActivity> categorySelector;
 
     protected String noFilterValue;
-
-    protected void initPayeeSelector(LinearLayout layout) {
-        payeeSelector = new PayeeSelector<>(this, db, x, R.string.no_filter);
-        payeeSelector.initMultiSelect();
-        payeeSelector.createNode(layout);
-    }
 
     protected void initProjectSelector(LinearLayout layout) {
         projectSelector = new ProjectSelector<>(this, db, x, R.string.no_filter);
@@ -87,15 +80,6 @@ public abstract class FilterAbstractActivity extends AbstractActivity implements
             projectSelector.onClick(id);
         } else if (id == R.id.project_show_filter || id == R.id.project_close_filter || id == R.id.project_show_list) {
             projectSelector.onClick(id);
-        } else if (id == R.id.payee) {
-            Criteria c = filter.get(BlotterFilter.PAYEE_ID);
-            if (c != null) projectSelector.updateCheckedEntities(c.getValues());
-            payeeSelector.onClick(id);
-        } else if (id == R.id.payee_clear) {
-            clear(BlotterFilter.PAYEE_ID);
-            payeeSelector.onClick(id);
-        } else if (id == R.id.payee_show_filter || id == R.id.payee_close_filter || id == R.id.payee_show_list) {
-            payeeSelector.onClick(id);
         }
     }
 
@@ -105,14 +89,6 @@ public abstract class FilterAbstractActivity extends AbstractActivity implements
             projectSelector.onSelectedId(id, selectedId);
             filter.put(Criteria.in(PROJECT_ID, projectSelector.getCheckedIds()));
             updateProjectFromFilter();
-        } else if (id == R.id.payee) {
-            payeeSelector.onSelectedId(id, selectedId);
-            if (selectedId == 0) {
-                filter.put(Criteria.isNull(BlotterFilter.PAYEE_ID));
-            } else {
-                filter.put(Criteria.in(BlotterFilter.PAYEE_ID, payeeSelector.getCheckedIds()));
-            }
-            updatePayeeFromFilter();
         } else if (id == R.id.category) {
             categorySelector.onSelectedId(id, selectedId, false);
 //                filter.put(Criteria.btw(CATEGORY_LEFT, categorySelector.getCheckedCategoryLeafs()));
@@ -136,13 +112,6 @@ public abstract class FilterAbstractActivity extends AbstractActivity implements
                 filter.put(Criteria.in(PROJECT_ID, projectSelector.getCheckedIds()));
                 updateProjectFromFilter();
             }
-        } else if (id == R.id.payee) {
-            if (ArrUtils.isEmpty(payeeSelector.getCheckedIds())) {
-                clear(PAYEE_ID);
-            } else {
-                filter.put(Criteria.in(PAYEE_ID, payeeSelector.getCheckedIds()));
-                updatePayeeFromFilter();
-            }
         }
     }
 
@@ -152,10 +121,6 @@ public abstract class FilterAbstractActivity extends AbstractActivity implements
             projectSelector.onSelectedPos(id, selectedPos);
             filter.put(Criteria.eq(PROJECT_ID, String.valueOf(projectSelector.getSelectedEntityId())));
             updateProjectFromFilter();
-        } else if (id == R.id.payee) {
-            payeeSelector.onSelectedPos(id, selectedPos);
-            filter.put(Criteria.eq(PAYEE_ID, String.valueOf(payeeSelector.getSelectedEntityId())));
-            updatePayeeFromFilter();
         }
     }
 
@@ -243,10 +208,9 @@ public abstract class FilterAbstractActivity extends AbstractActivity implements
         }
     }
 
-    protected void updatePayeeFromFilter() {
-        if (payeeSelector.isShow()) {
-            updateEntityFromFilter(BlotterFilter.PAYEE_ID, payeeSelector);
-        }
+    /** Payees are no longer shown, so a filter saved with one would hide transactions with no way to clear it. */
+    protected void dropPayeeFilter() {
+        filter.remove(PAYEE_ID);
     }
 
 

@@ -100,7 +100,7 @@ class SuggestionDescriber {
     }
 
     static boolean isReconcile(Change c) {
-        return c.op == Op.EDIT && c.error == null && c.set.onlyLabels() && !c.set.hasNote && !c.set.hasPayee
+        return c.op == Op.EDIT && c.error == null && c.set.onlyLabels() && !c.set.hasNote
                 && c.set.status == TransactionStatus.RC;
     }
 
@@ -139,7 +139,7 @@ class SuggestionDescriber {
         return plan.change.set != null && plan.change.set.toAccount != null;
     }
 
-    /** Who or what: the payee, else the category, else the account (or "Transfer"). */
+    /** Who or what: the category, else the account (or "Transfer"). */
     String headline(Checker.Plan plan) {
         Change c = plan.change;
         if (c.error != null) {
@@ -147,10 +147,6 @@ class SuggestionDescriber {
         }
         Transaction t = shown(plan);
         if (t != null) {
-            String payee = plan.after == t && plan.newPayee != null ? plan.newPayee : checker.payeeTitle(t.payeeId);
-            if (payee != null) {
-                return payee;
-            }
             if (t.isTransfer()) {
                 return context.getString(R.string.transfer);
             }
@@ -161,10 +157,10 @@ class SuggestionDescriber {
         }
         if (c.set != null) {
             Suggestion.Fields f = c.set;
-            return f.payee != null ? f.payee : f.category != null ? f.category.name
+            return f.category != null ? f.category.name
                     : f.toAccount != null ? context.getString(R.string.transfer) : f.account != null ? f.account.name : "";
         }
-        return c.expect.payee != null ? c.expect.payee : c.expect.account.name;
+        return c.expect.account.name;
     }
 
     /** The amount in the account's currency, or null when it is not known. */
@@ -245,9 +241,9 @@ class SuggestionDescriber {
         String headline = headline(plan);
         if (plan.after != null) {
             boolean estimated = c.set != null && c.set.timeEstimated;
-            transactionFields(fields, c.op == Op.EDIT ? plan.before : null, plan.after, plan.newPayee, estimated, headline);
+            transactionFields(fields, c.op == Op.EDIT ? plan.before : null, plan.after, estimated, headline);
         } else if (plan.before != null) {
-            transactionFields(fields, null, plan.before, null, false, headline);
+            transactionFields(fields, null, plan.before, false, headline);
         } else if (c.set != null) {
             rawFields(fields, c.set, headline);
         } else if (c.expect != null) {
@@ -255,9 +251,6 @@ class SuggestionDescriber {
                 dateField(fields, null, c.expect.datetime, false);
             }
             line(fields, R.drawable.ic_suggest_account, R.string.account, null, c.expect.account.name);
-            if (c.expect.payee != null && !c.expect.payee.equals(headline)) {
-                line(fields, R.drawable.ic_suggest_payee, R.string.payee, null, c.expect.payee);
-            }
         }
         addReason(fields, c);
         return fields;
@@ -269,7 +262,7 @@ class SuggestionDescriber {
         }
     }
 
-    private void transactionFields(List<Field> fields, Transaction before, Transaction after, String newPayee,
+    private void transactionFields(List<Field> fields, Transaction before, Transaction after,
                                    boolean estimated, String headline) {
         dateField(fields, before != null ? before.dateTime : null, after.dateTime, estimated);
         if (after.isTransfer()) {
@@ -295,15 +288,6 @@ class SuggestionDescriber {
         if (after.originalCurrencyId > 0 || (before != null && before.originalCurrencyId > 0)) {
             line(fields, R.drawable.ic_suggest_amount, R.string.suggestions_original,
                     before == null ? null : originalAmount(before), originalAmount(after));
-        }
-        String payee = newPayee != null ? newPayee : checker.payeeTitle(after.payeeId);
-        String oldPayee = before == null ? null : checker.payeeTitle(before.payeeId);
-        boolean payeeChanged = before != null && !Objects.equals(payee, oldPayee);
-        if (payeeChanged || newPayee != null || (payee != null && !payee.equals(headline))) {
-            String shown = payee == null ? context.getString(R.string.suggestions_no_payee)
-                    : newPayee != null ? context.getString(R.string.suggestions_new_payee, payee) : payee;
-            line(fields, R.drawable.ic_suggest_payee, R.string.payee,
-                    before == null ? null : oldPayee != null ? oldPayee : context.getString(R.string.suggestions_no_payee), shown);
         }
         if (notEmpty(after.note) || (before != null && notEmpty(before.note))) {
             line(fields, R.drawable.ic_suggest_note, R.string.note,
@@ -362,9 +346,6 @@ class SuggestionDescriber {
         }
         if (f.category != null && !f.category.name.equals(headline)) {
             line(fields, R.drawable.ic_suggest_category, R.string.category, null, f.category.name);
-        }
-        if (f.payee != null && !f.payee.equals(headline)) {
-            line(fields, R.drawable.ic_suggest_payee, R.string.payee, null, f.payee);
         }
         if (notEmpty(f.note)) {
             line(fields, R.drawable.ic_suggest_note, R.string.note, null, f.note);

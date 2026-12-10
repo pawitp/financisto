@@ -109,11 +109,6 @@
         <item>LAST_TRANSACTION_ASC</item>
         <item>LAST_TRANSACTION_DESC</item>
     </string-array>
-	<string-array name="sort_templates_values">
-		<item>DATE</item>
-		<item>NAME</item>
-		<item>ACCOUNT</item>
-	</string-array>
 	<string-array name="sort_budgets_values">
 		<item>DATE</item>
 		<item>NAME</item>

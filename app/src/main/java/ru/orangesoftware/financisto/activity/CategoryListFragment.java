@@ -28,7 +28,6 @@ import android.widget.ListAdapter;
 import android.widget.TextView;
 
 import java.util.ArrayList;
-import java.util.Map;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.adapter.ItemListAdapter;
@@ -61,19 +60,12 @@ public class CategoryListFragment extends AbstractListFragment {
     }
 
     private CategoryTree<Category> categories;
-    private Map<Long, String> attributes;
 
     @Override
     protected void internalOnCreate(Bundle savedInstanceState) {
         super.internalOnCreate(savedInstanceState);
         categories = db.getCategoriesTree(false);
-        attributes = db.getAllAttributesMap();
-        ImageButton b = binding.bAttributes;
-        b.setOnClickListener(v -> {
-            Intent intent = new Intent(requireContext(), AttributeListActivity.class);
-            startForResult(intent, 0);
-        });
-        b = binding.bCollapseAll;
+        ImageButton b = binding.bCollapseAll;
         b.setOnClickListener(v -> ((CategoryListAdapter2) adapter).collapseAllCategories());
         b = binding.bExpandAll;
         b.setOnClickListener(v -> ((CategoryListAdapter2) adapter).expandAllCategories());
@@ -103,9 +95,7 @@ public class CategoryListFragment extends AbstractListFragment {
 
     @Override
     protected ItemListAdapter<?> createAdapter(Cursor cursor) {
-        CategoryListAdapter2 a = new CategoryListAdapter2(requireContext(), categories);
-        a.setAttributes(attributes);
-        return a;
+        return new CategoryListAdapter2(requireContext(), categories);
     }
 
     @Override
@@ -117,7 +107,6 @@ public class CategoryListFragment extends AbstractListFragment {
     protected void requery() {
         long t0 = System.currentTimeMillis();
         categories = db.getCategoriesTree(false);
-        attributes = db.getAllAttributesMap();
         updateAdapter();
         long t1 = System.currentTimeMillis();
         Log.d("CategoryListFragment", "Requery in " + (t1 - t0) + "ms");
@@ -125,7 +114,6 @@ public class CategoryListFragment extends AbstractListFragment {
 
     private void updateAdapter() {
         ((CategoryListAdapter2) adapter).setCategories(categories);
-        ((CategoryListAdapter2) adapter).setAttributes(attributes);
         notifyDataSetChanged();
     }
 

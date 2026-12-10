@@ -22,8 +22,6 @@ import ru.orangesoftware.financisto.model.*;
 import ru.orangesoftware.financisto.utils.ArrUtils;
 import ru.orangesoftware.financisto.utils.TransactionUtils;
 import ru.orangesoftware.financisto.utils.Utils;
-import ru.orangesoftware.financisto.view.AttributeView;
-import ru.orangesoftware.financisto.view.AttributeViewFactory;
 
 import java.util.*;
 
@@ -43,7 +41,6 @@ public class CategorySelector<A extends AbstractActivity> {
     private Cursor categoryCursor;
     private ListAdapter categoryAdapter;
     private boolean fetchAll;
-    private LinearLayout attributesLayout;
 
     private long selectedCategoryId = NO_CATEGORY_ID;
     private CategorySelectorListener listener;
@@ -329,46 +326,6 @@ public class CategorySelector<A extends AbstractActivity> {
     private void showHideMinusBtn(boolean show) {
         ImageView minusBtn = (ImageView) categoryText.getTag(R.id.bMinus);
         if (minusBtn != null) minusBtn.setVisibility(show ? View.VISIBLE : View.GONE);
-    }
-
-    public void createAttributesLayout(LinearLayout layout) {
-        attributesLayout = new LinearLayout(activity);
-        attributesLayout.setOrientation(LinearLayout.VERTICAL);
-        layout.addView(attributesLayout, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-    }
-
-    protected List<TransactionAttribute> getAttributes() {
-        List<TransactionAttribute> list = new LinkedList<TransactionAttribute>();
-        long count = attributesLayout.getChildCount();
-        for (int i = 0; i < count; i++) {
-            View v = attributesLayout.getChildAt(i);
-            Object o = v.getTag();
-            if (o instanceof AttributeView) {
-                AttributeView av = (AttributeView) o;
-                TransactionAttribute ta = av.newTransactionAttribute();
-                list.add(ta);
-            }
-        }
-        return list;
-    }
-
-    public void addAttributes(Transaction transaction) {
-        attributesLayout.removeAllViews();
-        ArrayList<Attribute> attributes = db.getAllAttributesForCategory(selectedCategoryId);
-        Map<Long, String> values = transaction.categoryAttributes;
-        for (Attribute a : attributes) {
-            AttributeView av = inflateAttribute(a);
-            String value = values != null ? values.get(a.id) : null;
-            if (value == null) {
-                value = a.defaultValue;
-            }
-            View v = av.inflateView(attributesLayout, value);
-            v.setTag(av);
-        }
-    }
-
-    private AttributeView inflateAttribute(Attribute attribute) {
-        return AttributeViewFactory.createViewForAttribute(activity, attribute);
     }
 
     public void onResult(int requestCode, int resultCode, Intent data) {

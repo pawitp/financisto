@@ -22,7 +22,6 @@ import ru.orangesoftware.financisto.model.Currency;
 import ru.orangesoftware.financisto.model.ReportDataByPeriod;
 import ru.orangesoftware.financisto.report.AccountByPeriodReport;
 import ru.orangesoftware.financisto.report.CategoryByPeriodReport;
-import ru.orangesoftware.financisto.report.PayeeByPeriodReport;
 import ru.orangesoftware.financisto.report.ProjectByPeriodReport;
 import ru.orangesoftware.financisto.report.ReportType;
 import ru.orangesoftware.financisto.utils.CurrencyCache;
@@ -102,9 +101,6 @@ public class Report2DChartActivity extends BaseActivity {
                 break;
             case BY_CATEGORY_BY_PERIOD:
                 reportData = new CategoryByPeriodReport(this, db, startPeriod, periodLength, currency);
-                break;
-            case BY_PAYEE_BY_PERIOD:
-                reportData = new PayeeByPeriodReport(this, db, startPeriod, periodLength, currency);
                 break;
             case BY_PROJECT_BY_PERIOD:
                 reportData = new ProjectByPeriodReport(this, db, startPeriod, periodLength, currency);

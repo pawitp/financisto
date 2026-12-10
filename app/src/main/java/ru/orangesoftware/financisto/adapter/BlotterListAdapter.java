@@ -101,8 +101,7 @@ public class BlotterListAdapter extends CursorItemAdapter<BlotterListAdapter.Blo
 
     protected void bindView(final BlotterViewHolder v, Context context, Cursor cursor) {
         long toAccountId = cursor.getLong(BlotterColumns.to_account_id.ordinal());
-        int isTemplate = cursor.getInt(BlotterColumns.is_template.ordinal());
-        TextView noteView = isTemplate == 1 ? v.bottomView : v.centerView;
+        TextView noteView = v.centerView;
         if (toAccountId > 0) {
             v.topView.setText(R.string.transfer);
 
@@ -169,32 +168,25 @@ public class BlotterListAdapter extends CursorItemAdapter<BlotterListAdapter.Blo
             }
         }
         setIndicatorColor(v, cursor);
-        if (isTemplate == 1) {
-            String templateName = cursor.getString(BlotterColumns.template_name.ordinal());
-            v.centerView.setText(templateName);
+        long date = cursor.getLong(BlotterColumns.datetime.ordinal());
+        v.bottomView.setText(StringUtil.capitalize(DateUtils.formatDateTime(context, date,
+                DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_TIME | DateUtils.FORMAT_ABBREV_MONTH | DateUtils.FORMAT_SHOW_WEEKDAY | DateUtils.FORMAT_ABBREV_WEEKDAY)));
+        if (date > System.currentTimeMillis()) {
+            u.setFutureTextColor(v.bottomView);
         } else {
-            long date = cursor.getLong(BlotterColumns.datetime.ordinal());
-            v.bottomView.setText(StringUtil.capitalize(DateUtils.formatDateTime(context, date,
-                    DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_TIME | DateUtils.FORMAT_ABBREV_MONTH | DateUtils.FORMAT_SHOW_WEEKDAY | DateUtils.FORMAT_ABBREV_WEEKDAY)));
-
-            if (isTemplate == 0 && date > System.currentTimeMillis()) {
-                u.setFutureTextColor(v.bottomView);
-            } else {
-                v.bottomView.setTextColor(v.topView.getTextColors().getDefaultColor());
-            }
+            v.bottomView.setTextColor(v.topView.getTextColors().getDefaultColor());
         }
         removeRightViewIfNeeded(v);
     }
 
     private void setTransactionTitleText(Cursor cursor, TextView noteView) {
         sb.setLength(0);
-        String payee = cursor.getString(BlotterColumns.payee.ordinal());
         String note = cursor.getString(BlotterColumns.note.ordinal());
         long locationId = cursor.getLong(BlotterColumns.location_id.ordinal());
         String location = getLocationTitle(cursor, locationId);
         long categoryId = cursor.getLong(BlotterColumns.category_id.ordinal());
         String category = getCategoryTitle(cursor, categoryId);
-        String text = generateTransactionTitle(sb, payee, note, location, categoryId, category);
+        String text = generateTransactionTitle(sb, note, location, categoryId, category);
         noteView.setText(text);
         noteView.setTextColor(textColor);
     }

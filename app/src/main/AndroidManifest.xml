@@ -124,10 +124,6 @@
             android:label="@string/categories" />
 
         <activity
-            android:name=".activity.AttributeListActivity"
-            android:label="@string/attributes" />
-
-        <activity
             android:name=".activity.AccountActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:label="@string/account" />
@@ -141,12 +137,6 @@
             android:name=".activity.CurrencyActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:label="@string/currency" />
-
-        <activity
-            android:name=".activity.AttributeActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="@string/attribute"
-            android:theme="@style/AppTheme.Dialog" />
 
 
         <activity
@@ -228,26 +218,6 @@
         <activity
             android:name=".activity.ProjectListActivity"
             android:label="@string/projects"/>
-
-        <activity
-            android:name=".activity.PayeeActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="@string/payee"
-            android:theme="@style/AppTheme.Dialog" />
-
-        <activity
-            android:name=".activity.PayeeListActivity"
-            android:label="@string/payees" />
-
-        <activity
-            android:name=".activity.TemplatesListActivity"
-            android:label="@string/transaction_templates" />
-
-        <activity
-            android:name=".activity.SelectTemplateActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="@string/transaction_templates"
-            android:theme="@style/AppTheme.Dialog" />
 
         <activity
             android:name=".activity.CsvExportActivity"

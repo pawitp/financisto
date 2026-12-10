@@ -206,7 +206,6 @@ public enum MenuListItem implements SummaryEntityEnum {
         CURRENCIES(R.string.currencies, R.drawable.ic_action_money, CurrencyListActivity.class),
         EXCHANGE_RATES(R.string.exchange_rates, R.drawable.ic_action_line_chart, ExchangeRatesListActivity.class),
         CATEGORIES(R.string.categories, R.drawable.ic_action_category, CategoryListActivity2.class),
-        PAYEES(R.string.payees, R.drawable.ic_action_users, PayeeListActivity.class),
         PROJECTS(R.string.projects, R.drawable.ic_action_gear, ProjectListActivity.class);
 
         private final int titleId;

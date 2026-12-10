@@ -45,16 +45,13 @@ public final class Checker {
         public final Transaction before;
         /** The transaction as it would be, for additions and edits; for an edit refused as changed, only to show. */
         public final Transaction after;
-        /** A payee to create when applying (after.payeeId is then 0), or null. */
-        public final String newPayee;
 
-        private Plan(Change change, String invalid, String detail, Transaction before, Transaction after, String newPayee) {
+        private Plan(Change change, String invalid, String detail, Transaction before, Transaction after) {
             this.change = change;
             this.invalid = invalid;
             this.detail = detail;
             this.before = before;
             this.after = after;
-            this.newPayee = newPayee;
         }
 
         public boolean ok() {
@@ -66,7 +63,6 @@ public final class Checker {
     private final Map<Long, Account> accounts = new HashMap<>();
     private final Map<Long, Category> categories = new HashMap<>();
     private Map<Long, Payee> payeesById;
-    private Map<String, Payee> payeesByName;
     private Map<String, Currency> currencies;
 
     public Checker(DatabaseAdapter db) {
@@ -78,7 +74,7 @@ public final class Checker {
      * when no longer known), saved the transaction as it is now (null for a deletion, or if gone).
      */
     public static Plan applied(Change c, Transaction before, Transaction saved) {
-        return new Plan(c, null, null, before, saved, null);
+        return new Plan(c, null, null, before, saved);
     }
 
     /** Whether a transaction has the same values as before, in every field a suggestion or the form can change. */
@@ -119,11 +115,11 @@ public final class Checker {
             // Refused, but an edit still shows what it would have done to the transaction as it is now.
             Plan proposal = c.op == Op.EDIT && !before.isSplitParent() ? build(c, before, before.clone(), before.isTransfer(), false) : null;
             return proposal != null && proposal.ok()
-                    ? new Plan(c, CHANGED, null, before, proposal.after, proposal.newPayee)
+                    ? new Plan(c, CHANGED, null, before, proposal.after)
                     : invalid(c, CHANGED, null, before);
         }
         if (c.op == Op.DELETE) {
-            return new Plan(c, null, null, before, null, null);
+            return new Plan(c, null, null, before, null);
         }
         if (before.isSplitParent() && !c.set.onlyLabels()) {
             return invalid(c, SPLIT, null, before);
@@ -211,21 +207,13 @@ public final class Checker {
         if (s.datetime != null) {
             t.dateTime = s.datetime;
         }
-        String newPayee = null;
-        if (s.hasPayee) {
-            Payee p = s.payee == null ? null : payee(s.payee);
-            t.payeeId = p != null ? p.id : 0;
-            if (s.payee != null && p == null) {
-                newPayee = s.payee;
-            }
-        }
         if (s.hasNote) {
             t.note = s.note;
         }
         if (s.status != null) {
             t.status = s.status;
         }
-        return new Plan(c, null, null, before, t, newPayee);
+        return new Plan(c, null, null, before, t);
     }
 
     private boolean matches(Expect e, Transaction t) {
@@ -240,7 +228,7 @@ public final class Checker {
     }
 
     private static Plan invalid(Change c, String reason, String detail, Transaction before) {
-        return new Plan(c, reason, detail, before, null, null);
+        return new Plan(c, reason, detail, before, null);
     }
 
     private Account openAccount(Ref ref) {
@@ -273,26 +261,12 @@ public final class Checker {
         return currencies.get(key(name));
     }
 
-    private Payee payee(String name) {
-        loadPayees();
-        return payeesByName.get(key(name));
-    }
-
-    /** A payee created while applying: later changes in the batch use it rather than make another. */
-    void rememberPayee(Payee p) {
-        loadPayees();
-        payeesById.put(p.id, p);
-        payeesByName.putIfAbsent(key(p.title), p);
-    }
-
     private void loadPayees() {
         if (payeesById == null) {
             payeesById = new HashMap<>();
-            payeesByName = new HashMap<>();
             for (Payee p : db.getAllPayeeList()) {
                 if (p.id > 0) {
                     payeesById.put(p.id, p);
-                    payeesByName.putIfAbsent(key(p.title), p);
                 }
             }
         }
@@ -325,7 +299,7 @@ public final class Checker {
         return db.get(Currency.class, id);
     }
 
-    /** The payee's name, or null for none. */
+    /** The payee's name, or null for none. Payees are no longer set, but expect may still name one to check. */
     public String payeeTitle(long id) {
         if (id <= 0) {
             return null;

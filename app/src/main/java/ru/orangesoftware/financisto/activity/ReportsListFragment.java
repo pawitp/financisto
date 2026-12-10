@@ -75,20 +75,12 @@ public class ReportsListFragment extends BaseListFragment {
 		reports.add(ReportType.BY_PERIOD);
 		reports.add(ReportType.BY_CATEGORY);
 
-		if (MyPreferences.isShowPayee(requireContext())) {
-			reports.add(ReportType.BY_PAYEE);
-		}
-
 		if (MyPreferences.isShowProject(requireContext())) {
 			reports.add(ReportType.BY_PROJECT);
 		}
 
 		reports.add(ReportType.BY_ACCOUNT_BY_PERIOD);
 		reports.add(ReportType.BY_CATEGORY_BY_PERIOD);
-
-		if (MyPreferences.isShowPayee(requireContext())) {
-			reports.add(ReportType.BY_PAYEE_BY_PERIOD);
-		}
 
 		if (MyPreferences.isShowProject(requireContext())) {
 			reports.add(ReportType.BY_PROJECT_BY_PERIOD);

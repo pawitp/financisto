@@ -31,7 +31,7 @@ public class SuggestionTest {
     public void parses_each_kind_of_change() throws Exception {
         Suggestion s = Suggestion.parse(batch(
                 "{'op':'add','reason':'Card notification','set':{'account':{'id':3,'name':'Visa'},'amount':-35000,"
-                        + "'datetime':1793682600000,'time_estimated':true,'category':{'id':12,'name':'Food'},'payee':'7-Eleven',"
+                        + "'datetime':1793682600000,'time_estimated':true,'category':{'id':12,'name':'Food'},"
                         + "'original':{'currency':'USD','amount':-1000}}}",
                 "{'op':'edit','transaction':{'id':1234,'expect':{'amount':-120000,'datetime':1793516400000,"
                         + "'account':{'id':3,'name':'Visa'},'payee':null}},'set':{'status':'RC','note':null,'category':null}}",
@@ -51,7 +51,6 @@ public class SuggestionTest {
         assertEquals(1793682600000L, (long) add.set.datetime);
         assertTrue(add.set.timeEstimated);
         assertEquals("Food", add.set.category.name);
-        assertEquals("7-Eleven", add.set.payee);
         assertEquals("USD", add.set.original.currency);
 
         Change edit = s.changes.get(1);
@@ -71,6 +70,18 @@ public class SuggestionTest {
         assertEquals(Op.DELETE, delete.op);
         assertFalse(delete.expect.hasPayee);
         assertNull(delete.set);
+    }
+
+    @Test
+    public void refuses_a_payee_but_still_checks_an_expected_one() throws Exception {
+        Suggestion s = Suggestion.parse(batch(
+                "{'op':'add','set':{'account':{'id':3,'name':'Visa'},'amount':-100,'datetime':1,'payee':'7-Eleven'}}",
+                "{'op':'edit','transaction':{'id':1,'expect':{'amount':1,'datetime':1,'account':{'id':3,'name':'Visa'}}},'set':{'payee':null}}",
+                "{'op':'edit','transaction':{'id':1,'expect':{'amount':1,'datetime':1,'account':{'id':3,'name':'Visa'},'payee':'Grab'}},'set':{'note':'x'}}"));
+        assertEquals("payees are not supported", s.changes.get(0).error);
+        assertEquals("payees are not supported", s.changes.get(1).error);
+        assertNull(s.changes.get(2).error);
+        assertEquals("Grab", s.changes.get(2).expect.payee);
     }
 
     @Test
@@ -96,7 +107,7 @@ public class SuggestionTest {
                 "{'op':'add','set':{'account':{'id':3,'name':'Visa'},'amount':-100,'datetime':1,'project':'x'}}",
                 "{'op':'add','set':{'account':{'id':3,'name':'Visa'},'datetime':1}}",
                 "{'op':'edit','transaction':{'id':1,'expect':{'amount':1,'datetime':1,'account':{'id':3,'name':'Visa'}}},'set':{}}",
-                "{'op':'add','set':{'account':{'id':3,'name':'Visa'},'amount':-100,'datetime':1,'payee':'Shop‮gnp.exe'}}",
+                "{'op':'add','set':{'account':{'id':3,'name':'Visa'},'amount':-100,'datetime':1,'note':'Shop‮gnp.exe'}}",
                 "{'op':'add','set':{'account':{'id':3,'name':'Visa'},'amount':-100,'datetime':1,'status':'XX'}}",
                 "{'op':'delete','transaction':{'id':0,'expect':{'amount':1,'datetime':1,'account':{'id':3,'name':'Visa'}}}}",
                 "{'op':'delete','transaction':{'id':5,'expect':{'amount':1,'datetime':1,'account':{'id':3,'name':'Visa'}}}}"));
@@ -111,7 +122,7 @@ public class SuggestionTest {
     public void allows_new_lines_only_in_notes() throws Exception {
         Suggestion s = Suggestion.parse(batch(
                 "{'op':'add','set':{'account':{'id':3,'name':'Visa'},'amount':-100,'datetime':1,'note':'one\\ntwo'}}",
-                "{'op':'add','set':{'account':{'id':3,'name':'Visa'},'amount':-100,'datetime':1,'payee':'one\\ntwo'}}"));
+                "{'op':'add','set':{'account':{'id':3,'name':'Visa'},'amount':-100,'datetime':1,'category':{'id':12,'name':'one\\ntwo'}}}"));
         assertNull(s.changes.get(0).error);
         assertEquals("one\ntwo", s.changes.get(0).set.note);
         assertNotNull(s.changes.get(1).error);

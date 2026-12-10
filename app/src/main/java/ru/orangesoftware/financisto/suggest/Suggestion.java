@@ -107,20 +107,18 @@ public final class Suggestion {
         public boolean hasCategory;
         /** Null for no category (when {@link #hasCategory}). */
         public Ref category;
-        public boolean hasPayee;
-        public String payee;
         public boolean hasNote;
         public String note;
         public TransactionStatus status;
 
-        /** Only fields that do not move money: status, note and payee. */
+        /** Only fields that do not move money: status and note. */
         public boolean onlyLabels() {
             return account == null && toAccount == null && amount == null && toAmount == null
                     && original == null && datetime == null && !hasCategory;
         }
 
         boolean isEmpty() {
-            return onlyLabels() && !hasPayee && !hasNote && status == null;
+            return onlyLabels() && !hasNote && status == null;
         }
     }
 
@@ -270,8 +268,12 @@ public final class Suggestion {
     }
 
     private static Fields fields(JSONObject o) throws Invalid {
+        if (o.has("payee")) {
+            // Payees are not used any more; expect may still carry one to check against.
+            throw new Invalid("payees are not supported");
+        }
         only(o, "account", "to_account", "amount", "to_amount", "original", "datetime", "time_estimated",
-                "category", "payee", "note", "status");
+                "category", "note", "status");
         Fields f = new Fields();
         f.account = ref(o, "account", false);
         f.toAccount = ref(o, "to_account", false);
@@ -302,10 +304,6 @@ public final class Suggestion {
         if (o.has("category")) {
             f.hasCategory = true;
             f.category = o.isNull("category") ? null : ref(o, "category", true);
-        }
-        if (o.has("payee")) {
-            f.hasPayee = true;
-            f.payee = string(o, "payee", MAX_NAME, false);
         }
         if (o.has("note")) {
             f.hasNote = true;

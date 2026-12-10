@@ -36,7 +36,6 @@ import ru.orangesoftware.financisto.model.Category;
 import ru.orangesoftware.financisto.model.MyLocation;
 import ru.orangesoftware.financisto.model.Project;
 import ru.orangesoftware.financisto.model.Transaction;
-import ru.orangesoftware.financisto.model.TransactionAttributeInfo;
 import ru.orangesoftware.financisto.model.TransactionInfo;
 import ru.orangesoftware.financisto.model.TransactionStatus;
 import ru.orangesoftware.financisto.utils.MyPreferences;
@@ -95,9 +94,6 @@ public class TransactionInfoDialog {
         Account fromAccount = ti.fromAccount;
         AccountType formAccountType = AccountType.valueOf(ti.fromAccount.type);
         add(layout, R.string.account, ti.fromAccount.title, formAccountType);
-        if (ti.payee != null) {
-            add(layout, R.string.payee, ti.payee.title);
-        }
         add(layout, R.string.category, ti.category.title);
         if (ti.originalCurrency != null) {
             TextView amount = add(layout, R.string.original_amount, "");
@@ -146,23 +142,12 @@ public class TransactionInfoDialog {
         add(layout, R.string.account_to, ti.toAccount.title, toAccountType);
         amountView = add(layout, R.string.amount_to, "");
         u.setAmountText(amountView, ti.toAccount.currency, ti.toAmount, true);
-        if (MyPreferences.isShowPayeeInTransfers(context)) {
-            add(layout, R.string.payee, ti.payee != null ? ti.payee.title : "");
-        }
         if (MyPreferences.isShowCategoryInTransferScreen(context)) {
             add(layout, R.string.category, ti.category != null ? ti.category.title : "");
         }
     }
 
     private void createAdditionalInfoNodes(TransactionInfo ti, LinearLayout layout) {
-        List<TransactionAttributeInfo> attributes = db.getAttributesForTransaction(ti.id);
-        for (TransactionAttributeInfo tai : attributes) {
-            String value = tai.getValue(context);
-            if (isNotEmpty(value)) {
-                add(layout, tai.name, value);
-            }
-        }
-
         Project project = ti.project;
         if (project != null && project.id > 0) {
             add(layout, R.string.project, project.title);
@@ -185,16 +170,12 @@ public class TransactionInfoDialog {
         TextView titleLabel = title.label;
         TextView titleData = title.data;
         ImageView titleIcon = title.icon;
-        if (ti.isTemplate()) {
-            titleLabel.setText(ti.templateName);
-        } else {
-            int titleId = ti.isSplitParent()
-                    ? R.string.split
-                    : (ti.toAccount == null ? R.string.transaction : R.string.transfer);
-            titleLabel.setText(titleId);
-            add(layout, R.string.date, DateUtils.formatDateTime(context, ti.dateTime,
-                    DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_TIME | DateUtils.FORMAT_SHOW_YEAR));
-        }
+        int titleId = ti.isSplitParent()
+                ? R.string.split
+                : (ti.toAccount == null ? R.string.transaction : R.string.transfer);
+        titleLabel.setText(titleId);
+        add(layout, R.string.date, DateUtils.formatDateTime(context, ti.dateTime,
+                DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_TIME | DateUtils.FORMAT_SHOW_YEAR));
         TransactionStatus status = ti.status;
         titleData.setText(context.getString(status.titleId));
         titleIcon.setImageResource(status.iconId);

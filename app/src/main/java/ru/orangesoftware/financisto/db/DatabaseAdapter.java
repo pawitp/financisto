@@ -573,6 +573,15 @@ public class DatabaseAdapter extends MyEntityManager {
     // ===================================================================
 
     public long insertOrUpdate(Category category, List<Attribute> attributes) {
+        return insertOrUpdate(category, attributes, true);
+    }
+
+    /** Saves the category and leaves its attributes as they are (the UI no longer edits them). */
+    public long insertOrUpdate(Category category) {
+        return insertOrUpdate(category, null, false);
+    }
+
+    private long insertOrUpdate(Category category, List<Attribute> attributes, boolean replaceAttributes) {
         SQLiteDatabase db = db();
         db.beginTransaction();
         try {
@@ -583,7 +592,9 @@ public class DatabaseAdapter extends MyEntityManager {
                 updateCategory(category);
                 id = category.id;
             }
-            addAttributes(id, attributes);
+            if (replaceAttributes) {
+                addAttributes(id, attributes);
+            }
             category.id = id;
             db.setTransactionSuccessful();
             return id;
@@ -1655,8 +1666,7 @@ public class DatabaseAdapter extends MyEntityManager {
         newTransaction.fromAccountId = account.id;
         newTransaction.dateTime = DateUtils.atDayEnd(nearestTransaction.dateTime);
         newTransaction.fromAmount = balance;
-        Payee payee = findOrInsertEntityByTitle(Payee.class, context.getString(R.string.purge_account_payee));
-        newTransaction.payeeId = payee != null ? payee.id : 0;
+        newTransaction.note = context.getString(R.string.purge_account_note);
         newTransaction.status = TransactionStatus.RC;
         return newTransaction;
     }

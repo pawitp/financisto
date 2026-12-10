@@ -74,11 +74,6 @@ public class TransactionActivity extends AbstractTransactionActivity {
                 currentBalance = intent.getLongExtra(AMOUNT_EXTRA, 0);
             }
         }
-        if (transaction.isTemplate()) {
-            setTitle(R.string.transaction_template);
-            dateText.setEnabled(false);
-            timeText.setEnabled(false);
-        }
         prepareUnsplitActions();
         currencyAsAccount.name = getString(R.string.original_currency_as_account);
     }
@@ -162,11 +157,6 @@ public class TransactionActivity extends AbstractTransactionActivity {
     protected void createListNodes(LinearLayout layout) {
         //account
         accountText = x.addListNode(layout, R.id.account, R.string.account, R.string.select_account);
-        //payee
-        isShowPayee = MyPreferences.isShowPayee(this);
-        if (isShowPayee) {
-            createPayeeNode(layout);
-        }
         //category
         categorySelector.createNode(layout, TRANSACTION);
         //amount
@@ -197,13 +187,6 @@ public class TransactionActivity extends AbstractTransactionActivity {
             }
             createSplitsLayout(layout);
             rateView.setAmountFromChangeListener((oldAmount, newAmount) -> updateUnsplitAmount());
-        }
-    }
-
-    private void selectLastCategoryForPayee(long id) {
-        Payee p = db.get(Payee.class, id);
-        if (p != null) {
-            categorySelector.selectCategory(p.lastCategoryId);
         }
     }
 
@@ -303,7 +286,6 @@ public class TransactionActivity extends AbstractTransactionActivity {
         commonEditTransaction(transaction);
         selectCurrency(transaction);
         fetchSplits();
-        selectPayee(transaction.payeeId);
     }
 
     private void selectCurrency(Transaction transaction) {
@@ -365,7 +347,7 @@ public class TransactionActivity extends AbstractTransactionActivity {
     protected Account selectAccount(long accountId, boolean selectLast) {
         Account a = super.selectAccount(accountId, selectLast);
         if (a != null) {
-            if (selectLast && !isShowPayee && isRememberLastCategory) {
+            if (selectLast && isRememberLastCategory) {
                 categorySelector.selectCategory(a.lastCategoryId);
             }
         }
@@ -407,24 +389,10 @@ public class TransactionActivity extends AbstractTransactionActivity {
     }
 
     @Override
-    public void onSelectedPos(int id, int selectedPos) {
-        super.onSelectedPos(id, selectedPos);
-        if (id == R.id.payee) {
-            if (isRememberLastCategory) {
-                selectLastCategoryForPayee(payeeSelector.getSelectedEntityId());
-            }
-        }
-    }
-
-    @Override
     public void onSelectedId(int id, long selectedId) {
         super.onSelectedId(id, selectedId);
         if (id == R.id.currency) {
             selectOriginalCurrency(selectedId);
-        } else if (id == R.id.payee) {
-            if (isRememberLastCategory) {
-                selectLastCategoryForPayee(selectedId);
-            }
         }
     }
 

@@ -87,22 +87,13 @@ public class AccountInfoDialog {
         }
         add(layout, R.string.currency, a.currency.title);
 
-        if (type.isCreditCard && a.limitAmount != 0) {
-            long limitAmount = Math.abs(a.limitAmount);
-            long balance = limitAmount + a.totalAmount;
-            TextView amountView = add(layout, R.string.amount, "");
-            u.setAmountText(amountView, a.currency, a.totalAmount, true);
-            TextView limitAmountView = add(layout, R.string.balance, "");
-            u.setAmountText(limitAmountView, a.currency, balance, true);
-        } else {
-            TextView amountView = add(layout, R.string.balance, "");
-            u.setAmountText(amountView, a.currency, a.totalAmount, true);
-        }
+        TextView amountView = add(layout, R.string.balance, "");
+        u.setAmountText(amountView, a.currency, a.totalAmount, true);
         add(layout, R.string.note, a.note);
     }
 
     private String issuerTitle(Account a) {
-        return (isNotEmpty(a.issuer) ? a.issuer : "")+" "+(isNotEmpty(a.number) ? "#"+a.number : "");
+        return isNotEmpty(a.issuer) ? a.issuer : "";
     }
 
     private void showDialog(final InfoDialogBinding v, View titleView) {

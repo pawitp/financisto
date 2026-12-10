@@ -25,11 +25,10 @@ that Financisto can tell which app is asking. A request that is not for a result
     {"op": "add", "reason": "Card notification, 3 Nov 12:10",
      "set": {"account": {"id": 3, "name": "KBank Visa"}, "amount": -35000,
              "datetime": 1793682600000, "category": {"id": 12, "name": "Food"},
-             "payee": "7-Eleven"}},
+             "note": "7-Eleven"}},
     {"op": "edit", "reason": "On the statement",
      "transaction": {"id": 1234, "expect": {"amount": -120000, "datetime": 1793516400000,
-                                            "account": {"id": 3, "name": "KBank Visa"},
-                                            "payee": "Grab"}},
+                                            "account": {"id": 3, "name": "KBank Visa"}}},
      "set": {"status": "RC"}},
     {"op": "delete", "reason": "Entered twice",
      "transaction": {"id": 1240, "expect": {"amount": -35000, "datetime": 1793682600000,
@@ -68,7 +67,6 @@ Amounts are in hundredths of the currency unit, signed as Financisto stores them
 | `datetime` | required | | Milliseconds since the epoch |
 | `time_estimated` | | | `true` when the time is a guess; the review screen marks it |
 | `category` | | not transfers | `{"id", "name"}`, or `null` for no category. Not the split category |
-| `payee` | | | A payee's name, or `null` for none, at most 200 characters. It matches an existing payee ignoring case; a new name creates the payee when the change is applied |
 | `note` | | | Text, or `null` for none, at most 1000 characters |
 | `status` | | | `"UR"` (unreconciled) or `"RC"` (reconciled) |
 
@@ -76,23 +74,26 @@ An account or category is used only if its `id` exists and its `name` (its own t
 path of its parents) matches, ignoring case and surrounding spaces, so an id from an old copy
 of the database cannot pick the wrong one. Accounts must be open.
 
+Financisto no longer uses payees: a change whose `set` has `payee` (even `null`) is refused as
+not understood. Put a shop's name in `note` instead.
+
 ### Edits and deletions
 
 `expect` holds `amount`, `datetime` and `account` (`{"id", "name"}`), and optionally `payee`
-(a name or `null`). The change applies only if the transaction still has exactly those values;
+(a name or `null`: older transactions can still have one in the database, and it is checked). The change applies only if the transaction still has exactly those values;
 otherwise it is shown as changed, with the values the caller saw, and cannot be selected (an
 edit can still be opened in the form, to make it by hand). Financisto checks again just before
 writing.
 
 Templates, scheduled transactions and the parts of a split cannot be edited or deleted. A split
-transaction can be deleted, and its `status`, `note` and `payee` can be edited.
+transaction can be deleted, and its `status` and `note` can be edited.
 
 ## Review
 
-The screen lists every change as one row with a checkbox, by date: who or what, the date, the
-amount. Changes that fail the checks come last, marked "can't apply". Tapping a row opens the
+The screen lists every change as one row with a checkbox, by date: the category (or the account,
+or "Transfer"), the date, the amount. Changes that fail the checks come last, marked "can't apply". Tapping a row opens the
 change's page, and swiping moves between pages. A page shows the date and time, the account (or
-both accounts of a transfer), the category, payee, note and status, with an edit's old values
+both accounts of a transfer), the category, note and status, with an edit's old values
 struck through before the new ones, and the change's `reason`. From a page, an addition or edit
 can be opened in the transaction form, adjusted and saved on its own. **Apply** writes the
 selected changes in one database transaction; if any of them fails the checks at that moment,

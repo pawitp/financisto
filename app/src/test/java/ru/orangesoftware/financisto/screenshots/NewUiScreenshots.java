@@ -140,8 +140,7 @@ public class NewUiScreenshots {
                 .add(R.drawable.ic_action_double_tick, R.string.reconcile));
         popup(host, theme + "_popup_add", button, new ActionPopup(host)
                 .add(R.drawable.ic_action_add, R.string.transaction)
-                .add(R.drawable.ic_action_transfer, R.string.transfer)
-                .add(R.drawable.ic_action_template, R.string.template));
+                .add(R.drawable.ic_action_transfer, R.string.transfer));
         popup(host, theme + "_popup_unsplit", row, new ActionPopup(host)
                 .add(R.drawable.ic_action_add, R.string.transaction)
                 .add(R.drawable.ic_action_transfer, R.string.transfer)

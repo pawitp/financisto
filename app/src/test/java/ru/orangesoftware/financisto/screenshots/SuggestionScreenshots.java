@@ -119,9 +119,9 @@ public class SuggestionScreenshots extends AbstractDbTest {
         return DateTime.date(2026, 11, day).at(hour, minute, 0, 0).asLong();
     }
 
-    private Transaction expense(long amount, int day, int hour, int minute, String payee, Category category) {
+    private Transaction expense(long amount, int day, int hour, int minute, String note, Category category) {
         return TransactionBuilder.withDb(db).account(visa).amount(amount).dateTime(DateTime.fromTimestamp(at(day, hour, minute)))
-                .payee(payee).category(category).create();
+                .note(note).category(category).create();
     }
 
     private String ref(Account a) {
@@ -139,9 +139,9 @@ public class SuggestionScreenshots extends AbstractDbTest {
     private String statement() {
         String[] changes = {
                 "{'op':'add','reason':'Card notification 3 Nov 12:10','set':{'account':" + ref(visa) + ",'amount':-8500,'datetime':"
-                        + at(3, 12, 10) + ",'category':" + ref(food) + ",'payee':'7-Eleven'}}",
+                        + at(3, 12, 10) + ",'category':" + ref(food) + ",'note':'7-Eleven'}}",
                 "{'op':'add','reason':'Charged in US dollars; the statement gives no time','set':{'account':" + ref(visa) + ",'amount':-129900,'datetime':"
-                        + at(4, 12, 0) + ",'time_estimated':true,'payee':'Shopee','original':{'currency':'USD','amount':-3600}}}",
+                        + at(4, 12, 0) + ",'time_estimated':true,'note':'Shopee','original':{'currency':'USD','amount':-3600}}}",
                 "{'op':'add','reason':'Card payment from savings','set':{'account':" + ref(bank) + ",'to_account':" + ref(visa)
                         + ",'amount':-500000,'datetime':" + at(5, 9, 0) + "}}",
                 "{'op':'edit','reason':'Matches the statement','transaction':" + target(grab, grab.fromAmount) + ",'set':{'status':'RC'}}",
@@ -265,12 +265,8 @@ public class SuggestionScreenshots extends AbstractDbTest {
         Activity formActivity = formController.setup().get();
         ShadowLooper.idleMainLooper();
         save(formActivity, theme + "_form");
-        // Saved as the form saves it, creating the new payee.
-        SuggestionDrafts.Draft draft = SuggestionDrafts.get(key);
-        Transaction saved = draft.transaction;
-        if (draft.newPayee != null) {
-            saved.payeeId = db.findOrInsertEntityByTitle(ru.orangesoftware.financisto.model.Payee.class, draft.newPayee).id;
-        }
+        // Saved as the form saves it.
+        Transaction saved = SuggestionDrafts.get(key).transaction;
         long id = db.insertOrUpdate(saved);
         shadowOf(activity).receiveResult(form, Activity.RESULT_OK, new Intent().putExtra(TransactionColumns._id.name(), id));
         ShadowLooper.idleMainLooper();
