@@ -195,8 +195,17 @@ public abstract class MyEntityManager extends EntityManager {
         return getAllAccounts(false);
     }
 
+    /**
+     * Open accounts, and closed accounts that still hold money: a closed account with nothing
+     * left in it is left out.
+     */
+    public Cursor getAllAccountsExceptClosedEmpty() {
+        Query<Account> q = createQuery(Account.class);
+        q.where(Expressions.or(Expressions.eq("isActive", 1), Expressions.neq("totalAmount", 0)));
+        return sortAccounts(q);
+    }
+
     private Cursor getAllAccounts(boolean isActiveOnly, long... includeAccounts) {
-        AccountSortOrder sortOrder = MyPreferences.getAccountSortOrder(context);
         Query<Account> q = createQuery(Account.class);
         if (isActiveOnly) {
             int count = includeAccounts.length;
@@ -211,6 +220,11 @@ public abstract class MyEntityManager extends EntityManager {
                 q.where(Expressions.eq("isActive", 1));
             }
         }
+        return sortAccounts(q);
+    }
+
+    private Cursor sortAccounts(Query<Account> q) {
+        AccountSortOrder sortOrder = MyPreferences.getAccountSortOrder(context);
         q.desc("isActive");
         if (sortOrder.asc) {
             q.asc(sortOrder.property);

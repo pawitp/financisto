@@ -54,11 +54,6 @@
                 android:key="sort_accounts"
                 android:summary="@string/sort_accounts_summary"
                 android:title="@string/sort_accounts" />
-            <CheckBoxPreference
-                android:defaultValue="false"
-                android:key="hide_closed_accounts"
-                android:summary="@string/hide_closed_accounts_summary"
-                android:title="@string/hide_closed_accounts" />
         </PreferenceScreen>
         <PreferenceScreen
             android:key="blotter_screen"

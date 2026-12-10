@@ -45,6 +45,7 @@
         <item name="android:textColorPrimary">@color/ui_text</item>
         <item name="android:textColorSecondary">@color/ui_text_secondary</item>
         <item name="android:textColorHint">@color/ui_text_secondary</item>
+        <item name="android:popupMenuStyle">@style/AppPopupMenu</item>
         <!-- a compact title bar: Material 3's is 64dp with a 22sp title, which crowds the forms -->
         <item name="actionBarSize">48dp</item>
         <item name="actionBarStyle">@style/AppActionBar</item>
@@ -134,6 +135,10 @@
         <item name="android:background">@drawable/ui_spinner_bg</item>
         <item name="android:popupBackground">@color/ui_surface</item>
         <item name="android:paddingEnd">28dp</item>
+    </style>
+
+    <style name="AppPopupMenu" parent="android:Widget.Material.PopupMenu">
+        <item name="android:popupBackground">@drawable/ui_popup_menu_bg</item>
     </style>
 
     <style name="AppTheme.NoActionBar">

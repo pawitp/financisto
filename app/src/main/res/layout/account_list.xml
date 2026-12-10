@@ -43,6 +43,11 @@
             android:id="@+id/bAdd"
             style="@style/BottomBarButton"
             android:src="@drawable/actionbar_add_big" />
+        <ImageButton
+            android:id="@+id/bMore"
+            style="@style/BottomBarButton"
+            android:contentDescription="@string/more_options"
+            android:src="@drawable/ic_more_vert" />
         <include layout="@layout/total_text" />
     </LinearLayout>
 </LinearLayout>

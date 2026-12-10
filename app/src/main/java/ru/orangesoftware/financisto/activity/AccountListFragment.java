@@ -23,6 +23,7 @@ import android.database.Cursor;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.PopupMenu;
@@ -46,7 +47,6 @@ import ru.orangesoftware.financisto.model.Total;
 import ru.orangesoftware.financisto.utils.IntegrityCheckAutobackup;
 import ru.orangesoftware.financisto.utils.IntegrityCheckSync;
 import ru.orangesoftware.financisto.utils.MenuItemInfo;
-import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.view.NodeInflater;
 
 import static ru.orangesoftware.financisto.utils.MyPreferences.isQuickMenuEnabledForAccount;
@@ -90,6 +90,43 @@ public class AccountListFragment extends AbstractListFragment {
 
     private void setupUi() {
         binding.integrityError.setOnClickListener(v -> v.setVisibility(View.GONE));
+        binding.bMore.setOnClickListener(this::showMoreMenu);
+    }
+
+    private static final String SHOW_ALL_CLOSED_ACCOUNTS = "showAllClosedAccounts";
+
+    /**
+     * Whether the list shows every closed account. Off, it leaves out closed accounts with
+     * nothing left in them. Not kept in the settings: the app starts without them each time, but
+     * the choice lasts while Android rebuilds the page (a far tab, a theme or font change).
+     */
+    private boolean showAllClosedAccounts;
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            showAllClosedAccounts = savedInstanceState.getBoolean(SHOW_ALL_CLOSED_ACCOUNTS);
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(SHOW_ALL_CLOSED_ACCOUNTS, showAllClosedAccounts);
+    }
+
+    private void showMoreMenu(View anchor) {
+        PopupMenu popup = new PopupMenu(requireContext(), anchor);
+        MenuItem showClosed = popup.getMenu().add(R.string.show_all_closed_accounts);
+        showClosed.setCheckable(true);
+        showClosed.setChecked(showAllClosedAccounts);
+        popup.setOnMenuItemClickListener(item -> {
+            showAllClosedAccounts = !showAllClosedAccounts;
+            recreateCursor();
+            return true;
+        });
+        popup.show();
     }
 
     @Override
@@ -212,10 +249,10 @@ public class AccountListFragment extends AbstractListFragment {
 
     @Override
     protected Cursor createCursor() {
-        if (MyPreferences.isHideClosedAccounts(requireContext())) {
-            return db.getAllActiveAccounts();
-        } else {
+        if (showAllClosedAccounts) {
             return db.getAllAccounts();
+        } else {
+            return db.getAllAccountsExceptClosedEmpty();
         }
     }
 

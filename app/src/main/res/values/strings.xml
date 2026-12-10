@@ -515,8 +515,8 @@
     <string name="accounts_list_screen_summary">Preferences for accounts list screen</string>
     <string name="blotter_screen">Blotter</string>
     <string name="blotter_screen_summary">Preferences for blotter screen</string>
-    <string name="hide_closed_accounts">Hide closed accounts</string>
-    <string name="hide_closed_accounts_summary">Hide or show closed accounts in the accounts list (requires restart)</string>
+    <string name="more_options">More options</string>
+    <string name="show_all_closed_accounts">Show all closed accounts</string>
     <string name="startup_screen">Startup screen</string>
     <string name="startup_screen_summary">Select tab which will be selected on startup</string>
     <string-array name="startup_screen_entities">
