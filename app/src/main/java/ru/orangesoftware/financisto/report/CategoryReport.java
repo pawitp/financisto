@@ -61,10 +61,6 @@ public class CategoryReport extends Report {
 		if (c != null) {
 			filter.put(c);
 		}
-		c = parentFilter.get(BlotterFilter.PAYEE_ID);
-		if (c != null) {
-			filter.put(c);
-		}
 
         filterTransfers(filter);
         Category category = db.getCategoryWithParent(id);

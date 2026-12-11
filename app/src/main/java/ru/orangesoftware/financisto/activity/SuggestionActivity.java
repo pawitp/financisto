@@ -683,7 +683,7 @@ public class SuggestionActivity extends AbstractActivity {
         b.kind.setImageTintList(ColorStateList.valueOf(getColor(R.color.ui_text_secondary)));
         b.date.setText(rowStatus(i, describer.shortDate(plan)));
         b.date.setTextColor(getColor(enabled ? R.color.ui_text_secondary : R.color.suggestion_warning_text));
-        String headline = describer.headline(plan);
+        String headline = describer.rowTitle(plan);
         b.headline.setText(headline);
         b.headline.setTextColor(getColor(enabled ? R.color.ui_text : R.color.ui_text_secondary));
         strike(b.headline, plan.change.op == Op.DELETE);

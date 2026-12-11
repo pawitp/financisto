@@ -155,7 +155,7 @@
         <item>By Last Transaction (Desc)</item>
     </string-array>
     <string name="sort_budgets">Sort budgets</string>
-    <string name="sort_budgets_summary">Define sort order for templates list</string>
+    <string name="sort_budgets_summary">Define sort order for the budgets list</string>
     <string-array name="sort_budgets_entities">
         <item>By Start Date</item>
         <item>By Name</item>
@@ -431,7 +431,7 @@
     <string name="rate_not_available_on_date_error" formatted="false">No exchange rate specified on %s to calculate between %s and %s</string>
 
     <string name="collapse_blotter_buttons">Collapse Blotter buttons</string>
-    <string name="collapse_blotter_buttons_summary">Group New Transaction/Transfer/Template buttons together (requires restart)</string>
+    <string name="collapse_blotter_buttons_summary">Group the New Transaction and Transfer buttons together (requires restart)</string>
 
     <string name="is_active">Is active</string>
 
@@ -521,7 +521,7 @@
     <string name="delete_account">Delete account</string>
 
     <string name="preferences_summary">Change application settings</string>
-    <string name="entities_summary">Modify categories, payees, projects, etc</string>
+    <string name="entities_summary">Currencies, exchange rates, categories and projects</string>
     <string name="backup_database_summary">Backup database to the local storage</string>
     <string name="restore_database_summary">Restore database from the local storage</string>
     <string name="backup_database_online_dropbox_summary">Backup database to Dropbox</string>

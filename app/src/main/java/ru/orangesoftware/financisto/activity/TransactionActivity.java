@@ -347,7 +347,8 @@ public class TransactionActivity extends AbstractTransactionActivity {
     protected Account selectAccount(long accountId, boolean selectLast) {
         Account a = super.selectAccount(accountId, selectLast);
         if (a != null) {
-            if (selectLast && isRememberLastCategory) {
+            if (selectLast && isRememberLastCategory && isBlankNewTransaction()
+                    && categorySelector.getSelectedCategoryId() == Category.NO_CATEGORY_ID) {
                 categorySelector.selectCategory(a.lastCategoryId);
             }
         }

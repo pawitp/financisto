@@ -256,7 +256,11 @@ public class WhereFilter {
 			for (int i=0; i<count; i++) {
 				String criteria = preferences.getString(FILTER_CRITERIA_PREF+i, "");
 				if (criteria.length() > 0) {
-					filter.put(Criteria.fromStringExtra(criteria));
+					Criteria c = Criteria.fromStringExtra(criteria);
+					// payees are no longer shown, so a saved payee filter could not be seen or cleared
+					if (!BlotterFilter.PAYEE_ID.equals(c.columnName)) {
+						filter.put(c);
+					}
 				}
 			}
 		}

@@ -163,6 +163,17 @@ class SuggestionDescriber {
         return c.expect.account.name;
     }
 
+    /** The list row's title: the headline with the note after it, as the blotter shows a transaction. */
+    String rowTitle(Checker.Plan plan) {
+        String headline = headline(plan);
+        if (plan.change.error != null) {
+            return headline;
+        }
+        Transaction t = shown(plan);
+        String note = t != null ? t.note : plan.change.set != null ? plan.change.set.note : null;
+        return notEmpty(note) ? headline + " (" + note + ")" : headline;
+    }
+
     /** The amount in the account's currency, or null when it is not known. */
     String amount(Checker.Plan plan) {
         Transaction t = shown(plan);

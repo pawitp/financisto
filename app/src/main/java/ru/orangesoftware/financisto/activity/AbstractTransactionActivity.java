@@ -346,6 +346,11 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         status.setImageResource(transactionStatus.iconId);
     }
 
+    /** A transaction typed in from scratch: not an edit, a duplicate or a suggested change. */
+    protected boolean isBlankNewTransaction() {
+        return transaction.id == -1 && draftKey == null && !isDuplicate;
+    }
+
     protected Account selectAccount(long accountId) {
         return selectAccount(accountId, true);
     }
