@@ -50,10 +50,6 @@ public class RateLayoutView implements RateNodeOwner {
         this.amountFromChangeListener = amountFromChangeListener;
     }
 
-    public void setAmountToChangeListener(AmountInput.OnAmountChangedListener amountToChangeListener) {
-        this.amountToChangeListener = amountToChangeListener;
-    }
-
     private void createUI(int fromAmountTitleId, int toAmountTitleId) {
         //amount from
         amountInputFrom = AmountInput.build(activity);
@@ -224,10 +220,6 @@ public class RateLayoutView implements RateNodeOwner {
         amountInputTo.setAmount(amountTo);
         rateNode.updateRateInfo();
         amountInputTo.setOnAmountChangedListener(onAmountToChangedListener);
-    }
-
-    public void openFromAmountCalculator() {
-        amountInputFrom.openCalculator();
     }
 
     @Override

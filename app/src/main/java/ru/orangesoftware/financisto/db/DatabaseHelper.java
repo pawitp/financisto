@@ -276,23 +276,6 @@ public class DatabaseHelper extends DatabaseSchemaEvolution {
         public static final String CATEGORY_ID = "category_id";
     }
 
-    public enum SmsTemplateColumns {
-        _id,
-        title,
-        template,
-        category_id,
-        account_id,
-        is_income,
-        sort_order;
-
-        public static final String[] NORMAL_PROJECTION = EnumUtils.asStringArray(SmsTemplateColumns.values());
-    }
-
-    public enum SmsTemplateListColumns {
-        cat_name,
-        cat_level
-    }
-
     public static class TransactionAttributeColumns {
         public static final String ATTRIBUTE_ID = "attribute_id";
         public static final String TRANSACTION_ID = "transaction_id";

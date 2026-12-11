@@ -58,13 +58,8 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     protected Button timeText;
 
     protected EditText noteText;
-    protected TextView recurText;
-    protected TextView notificationText;
 
     protected Account selectedAccount;
-
-    protected String recurrence;
-    protected String notificationOptions;
 
     protected boolean isDuplicate = false;
 

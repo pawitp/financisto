@@ -297,18 +297,6 @@ public abstract class MyEntitySelector<T extends MyEntity, A extends AbstractAct
         }
     }
 
-    /**
-     * Shows a name that is not an entity yet, as if typed into the filter: saving the form
-     * creates it ({@link #createNewEntity()}).
-     */
-    public void selectNewTitle(String title) {
-        if (isShow && filterNode != null && !isMultiSelect) {
-            clearSelection();
-            initAutoCompleteFilter();
-            filterNode.showFilterWithText(title);
-        }
-    }
-
     public void onResult(int requestCode, int resultCode, Intent data) {
         if (resultCode == Activity.RESULT_OK && requestCode == actBtnId) {
             onNewEntity(data);

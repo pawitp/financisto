@@ -120,10 +120,6 @@ public class Criteria {
         return values.length > 0 ? values[0] : "";
     }
 
-    public int getIntValue() {
-        return values.length > 0 ? Integer.parseInt(values[0]) : -1;
-    }
-
     public long getLongValue1() {
         return values.length > 0 ? Long.parseLong(values[0]) : -1;
     }

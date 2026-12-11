@@ -36,7 +36,6 @@ import ru.orangesoftware.financisto.db.DatabaseUtils;
 import ru.orangesoftware.financisto.model.MyEntity;
 import ru.orangesoftware.financisto.model.SortableEntity;
 
-import static ru.orangesoftware.financisto.db.DatabaseHelper.SmsTemplateColumns.sort_order;
 
 public abstract class EntityManager {
 
@@ -311,45 +310,4 @@ public abstract class EntityManager {
         return new Query<>(this, clazz);
     }
 
-    public <T extends SortableEntity> long getNextByOrder(Class<T> entityClass, long itemId) {
-        final EntityDefinition ed = getEntityDefinitionOrThrow(entityClass);
-        final T item = get(entityClass, itemId);
-        long res = -1;
-        if (item != null) {
-            res = DatabaseUtils.rawFetchLong(db(),
-                    String.format("select %1$s from %2$s where %3$s > ? order by %3$s asc limit 1", DEF_ID_COL, ed.tableName, DEF_SORT_COL),
-                    new String[]{String.valueOf(item.getSortOrder())}, res);
-        }
-        return res;
-    }
-
-    public <T extends SortableEntity> boolean moveItemByChangingOrder(Class<T> entityClass, long movedId, long targetId) {
-        if (movedId > 0 && targetId > 0 && movedId != targetId) {
-            final EntityDefinition ed = getEntityDefinitionOrThrow(entityClass);
-
-            final T sourceItem = load(entityClass, movedId);
-            final long srcOrder = sourceItem.getSortOrder();
-            final long targetOrder = load(entityClass, targetId).getSortOrder();
-            final SQLiteDatabase db = db();
-            db.beginTransaction();
-            try {
-                if (srcOrder > targetOrder) {
-                    db.execSQL(String.format("update %1$s set %2$s = %2$s + 1 where %2$s >= ? and %2$s < ? ", ed.tableName, sort_order),
-                            new String[]{"" + targetOrder, "" + srcOrder});
-                } else if (srcOrder < targetOrder) {
-                    db.execSQL(String.format("update %1$s set %2$s = %2$s - 1 where %2$s > ? and %2$s <= ? ", ed.tableName, sort_order),
-                            new String[]{"" + srcOrder, "" + targetOrder});
-                }
-                final ContentValues cv = new ContentValues(1);
-                cv.put(DEF_SORT_COL, targetOrder);
-                db.update(ed.tableName, cv, DEF_ID_COL + "=?", new String[]{movedId + ""});
-
-                db.setTransactionSuccessful();
-                return true;
-            } finally {
-                db.endTransaction();
-            }
-        }
-        return false;
-    }
 }

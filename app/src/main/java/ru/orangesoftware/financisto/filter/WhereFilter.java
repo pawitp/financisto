@@ -286,21 +286,6 @@ public class WhereFilter {
 		return c != null ? c.getLongValue1() : -1;
 	}
 
-	public int getIsTemplate() {
-		Criteria c = get(BlotterFilter.IS_TEMPLATE);
-		return c != null ? c.getIntValue() : 0;
-	}
-
-	public boolean isTemplate() {
-		Criteria c = get(BlotterFilter.IS_TEMPLATE);
-		return c != null && c.getLongValue1() == 1;
-	}
-	
-	public boolean isSchedule() {
-		Criteria c = get(BlotterFilter.IS_TEMPLATE);
-		return c != null && c.getLongValue1() == 2;
-	}
-
 	public String getTitle() {
 		return title;
 	}

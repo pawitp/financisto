@@ -29,52 +29,21 @@ public class TransactionUtils {
 				new String[]{"e_"+AccountColumns.TITLE}, new int[]{android.R.id.text1}, 0);		
 	}
 
-    public static ListAdapter createAccountMultiChoiceAdapter(Context context, Cursor accountCursor) {
-        return new SimpleCursorAdapter(context, android.R.layout.simple_list_item_multiple_choice, accountCursor,
-                new String[]{"e_"+AccountColumns.TITLE}, new int[]{android.R.id.text1}, 0);
-    }
-
 	public static SimpleCursorAdapter createCurrencyAdapter(Context context, Cursor currencyCursor) {
 		return new SimpleCursorAdapter(context, R.layout.select_dialog_singlechoice_item, currencyCursor, 
 				new String[]{"e_name"}, new int[]{android.R.id.text1}, 0);		
 	}
 
 	public static ListAdapter createCategoryAdapter(DatabaseAdapter db, Context context, Cursor categoryCursor) {
-		return new CategoryListAdapter(db, context, R.layout.select_dialog_singlechoice_item, categoryCursor);
-	}
-
-	public static ListAdapter createCategoryMultiChoiceAdapter(DatabaseAdapter db, Context context, Cursor categoryCursor) {
-		return new CategoryListAdapter(db, context, android.R.layout.simple_list_item_multiple_choice, categoryCursor);
+		return new CategoryListAdapter(context, R.layout.select_dialog_singlechoice_item, categoryCursor);
 	}
 
 	public static ListAdapter createProjectAdapter(Context context, List<Project> projects) {
 		return new MyEntityAdapter<>(context, R.layout.select_dialog_singlechoice_item, android.R.id.text1, projects);
 	}
 
-    public static ListAdapter createPayeeAdapter(Context context, List<Payee> payees) {
-        return new MyEntityAdapter<>(context, R.layout.select_dialog_singlechoice_item, android.R.id.text1, payees);
-    }
-
     public static ListAdapter createCurrencyAdapter(Context context, List<Currency> currencies) {
         return new MyEntityAdapter<>(context, R.layout.select_dialog_singlechoice_item, android.R.id.text1, currencies);
-    }
-
-    public static SimpleCursorAdapter createPayeeAutoCompleteAdapter(Context context, final MyEntityManager db) {
-        return new FilterSimpleCursorAdapter<MyEntityManager, Payee>(context, db, Payee.class) {
-            @Override
-            Cursor filterRows(CharSequence constraint) {
-                return db.filterActiveEntities(Payee.class, constraint.toString());
-            }
-
-            @Override
-            Cursor getAllRows() {
-                return db.filterActiveEntities(Payee.class, null);
-            }
-        };
-    }
-
-    public static SimpleCursorAdapter createProjectAutoCompleteAdapter(Context context, final MyEntityManager db) {
-        return new FilterSimpleCursorAdapter<>(context, db, Project.class);
     }
 
     public static SimpleCursorAdapter createCategoryFilterAdapter(Context context, final DatabaseAdapter db) {
@@ -129,10 +98,6 @@ public class TransactionUtils {
         Cursor getAllRows() {
             return db.filterActiveEntities(entityClass, null);
         }
-    }
-
-    public static FilterEntityAdapter<Payee> payeeFilterAdapter(Context context, MyEntityManager em) {
-	    return new FilterEntityAdapter<>(context, em.getAllActivePayeeList());
     }
 
     public static FilterEntityAdapter<Project> projectFilterAdapter(Context context, MyEntityManager em) {

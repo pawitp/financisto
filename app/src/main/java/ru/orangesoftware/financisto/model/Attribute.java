@@ -56,19 +56,6 @@ public class Attribute extends MyEntity implements SortableEntity {
     public Attribute() {
     }
 
-    public String getDefaultValue() {
-        if (type == TYPE_CHECKBOX) {
-            String[] values = listValues != null ? listValues.split(";") : null;
-            boolean checked = Boolean.valueOf(defaultValue);
-            if (values != null && values.length > 1) {
-                return values[checked ? 0 : 1];
-            }
-            return String.valueOf(checked);
-        } else {
-            return defaultValue;
-        }
-    }
-
     public static Attribute fromCursor(Cursor c) {
         Attribute a = new Attribute();
         a.id = c.getLong(AttributeColumns.Indicies.ID);

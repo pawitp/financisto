@@ -83,13 +83,6 @@ public abstract class Export {
         return FILENAME_FORMAT.format(LocalDateTime.now()) + getExtension();
     }
 
-    public byte[] generateBackupBytes() throws Exception {
-        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-        OutputStream out = new BufferedOutputStream(new GZIPOutputStream(outputStream));
-        generateBackup(out);
-        return outputStream.toByteArray();
-    }
-
     private void generateBackup(OutputStream outputStream) throws Exception {
         OutputStreamWriter osw = new OutputStreamWriter(outputStream, StandardCharsets.UTF_8);
         try (BufferedWriter bw = new BufferedWriter(osw, 65536)) {

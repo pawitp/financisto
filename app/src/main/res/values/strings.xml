@@ -73,10 +73,7 @@
     <string name="about">About</string>
     <string name="menu">Menu</string>
     <string name="actions">Actions</string>
-    <string name="location">Location</string>
     <string name="calculator">Calculator</string>
-    <string name="checkbox_values_yes">Yes</string>
-    <string name="checkbox_values_no">No</string>
     <string name="note">Note</string>
     <string name="note_text_containing">Note text containing</string>
     <string name="note_text_containing_value">Containing \"%1$s\"</string>
@@ -318,7 +315,6 @@
     <string name="transaction_status">Status</string>
     <string name="transaction_status_unreconciled">Unreconciled</string>
     <string name="transaction_status_reconciled">Reconciled</string>
-    <string name="system_attribute_delete_after_expired">Delete after expired</string>
     <string name="no_transaction_found">No transaction found, please restart Financisto…</string>
     <string name="include_credit">Include credits</string>
     <string name="include_credit_summary">Include credits (income or returns) into budget total</string>

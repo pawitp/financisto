@@ -51,7 +51,6 @@ public class CategorySelectorFragment extends AbstractListFragment {
     private int expenseColor;
 
     private CategoryTreeNavigator navigator;
-    private Map<Long, String> attributes;
 
     private Button bBack;
 
@@ -73,7 +72,6 @@ public class CategorySelectorFragment extends AbstractListFragment {
         if (MyPreferences.isSeparateIncomeExpense(requireContext())) {
             navigator.separateIncomeAndExpense();
         }
-        attributes = db.getAllAttributesMap();
 
         bBack = binding.bBack;
         bBack.setOnClickListener(view -> {
@@ -192,12 +190,7 @@ public class CategorySelectorFragment extends AbstractListFragment {
             v.indicator.setBackgroundColor(c.isIncome() ? incomeColor : expenseColor);
             v.rightCenterView.setVisibility(View.INVISIBLE);
             v.iconView.setVisibility(View.INVISIBLE);
-            if (attributes != null && attributes.containsKey(c.id)) {
-                v.rightView.setText(attributes.get(c.id));
-                v.rightView.setVisibility(View.VISIBLE);
-            } else {
-                v.rightView.setVisibility(View.GONE);
-            }
+            v.rightView.setVisibility(View.GONE);
             v.topView.setVisibility(View.INVISIBLE);
             if (navigator.isSelected(c.id)) {
                 v.layout.setBackgroundResource(R.color.ui_button_pressed);

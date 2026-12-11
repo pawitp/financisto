@@ -45,11 +45,6 @@ public class ActivityLayout {
         return b.withLabel(label).withNoDivider().create();
     }
 
-    public void addListNodeSingle(LinearLayout layout, int id, int labelId) {
-        Builder b = inflater.new Builder(layout, R.layout.select_entry_simple_list);
-        b.withId(id, listener).withLabel(labelId).create();
-    }
-
     public void addInfoNodeSingle(LinearLayout layout, int id, int labelId) {
         Builder b = inflater.new Builder(layout, R.layout.select_entry_single);
         b.withId(id, listener).withLabel(labelId).create();
@@ -129,23 +124,6 @@ public class ActivityLayout {
         CheckBoxBuilder b = inflater.new CheckBoxBuilder(layout);
         View v = b.withCheckbox(checked).withLabel(labelId).withId(id, listener).withData(dataId).create();
         return (CheckBox) v.findViewById(R.id.checkbox);
-    }
-
-    public void addInfoNodePlus(LinearLayout layout, int id, int plusId, int labelId) {
-        ListBuilder b = inflater.new ListBuilder(layout, R.layout.select_entry_simple_plus);
-        b.withButtonId(plusId, listener).withLabel(labelId).withId(id, listener).create();
-    }
-
-    public TextView addListNodePlusWithoutDivider(LinearLayout layout, int id, int plusId, int labelId, int defaultValueResId) {
-        ListBuilder b = inflater.new ListBuilder(layout, R.layout.select_entry_plus);
-        View v = b.withButtonId(plusId, listener).withId(id, listener).withLabel(labelId).withData(defaultValueResId).withNoDivider().create();
-        return (TextView) v.findViewById(R.id.data);
-    }
-
-    public TextView addListNodePlusWithoutLabel(LinearLayout layout, int id, int plusId, int defaultValueResId) {
-        ListBuilder b = inflater.new ListBuilder(layout, R.layout.select_entry_plus_no_label);
-        View v = b.withButtonId(plusId, listener).withId(id, listener).withData(defaultValueResId).create();
-        return (TextView) v.findViewById(R.id.data);
     }
 
     public TextView addListNodePlus(LinearLayout layout, int id, int plusId, int labelId, int defaultValueResId) {
@@ -294,11 +272,6 @@ public class ActivityLayout {
         ImageView plusImageView = v.findViewById(btnId);
         plusImageView.setVisibility(View.GONE);
         return plusImageView;
-    }
-
-    private void showButton(View v, int btnId) {
-        ImageView plusImageView = v.findViewById(btnId);
-        plusImageView.setVisibility(View.VISIBLE);
     }
 
     public View addEditNode(LinearLayout layout, int labelId, View view) {

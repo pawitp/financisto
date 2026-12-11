@@ -36,8 +36,4 @@ public class SingleCategoryCriteria extends Criteria {
         return new SingleCategoryCriteria(Long.parseLong(a[2]));
     }
 
-    public long getCategoryId() {
-        return categoryId;
-    }
-
 }

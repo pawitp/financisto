@@ -39,16 +39,6 @@ public class HttpClientWrapper {
         return response.body().string();
     }
 
-    public String getAsStringIfOk(String url) throws Exception {
-        Response response = get(url);
-        String s = response.body().string();
-        if (response.isSuccessful()) {
-            return s;
-        } else {
-            throw new RuntimeException(s);
-        }
-    }
-
     protected Response get(String url) throws IOException {
         Request request = new Request.Builder()
                 .url(url)

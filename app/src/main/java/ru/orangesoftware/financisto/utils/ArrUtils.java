@@ -6,13 +6,6 @@ import java.util.List;
 public abstract class ArrUtils {
     private ArrUtils() {}
 
-    @SuppressWarnings("unchecked")
-    public static <T> T[] listToArr(List<T> list, Class<T> clazz) {
-        if (list == null) return null;
-        T[] res = (T[]) Array.newInstance(clazz, list.size());
-        return list.toArray(res);
-    }
-
     public static String[] strListToArr(List<String> list) {
         if (list == null || list.isEmpty()) return new String[0];
         
@@ -33,7 +26,4 @@ public abstract class ArrUtils {
         return arr == null || arr.length == 0;
     }
 
-    public static <T> T[] asArr(T... vals) {
-        return vals;
-    }
 }

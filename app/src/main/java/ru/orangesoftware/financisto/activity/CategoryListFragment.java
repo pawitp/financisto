@@ -180,10 +180,6 @@ public class CategoryListFragment extends AbstractListFragment {
         ((CategoryListAdapter2) adapter).refresh();
     }
 
-    protected void notifyDataSetInvalidated() {
-        ((CategoryListAdapter2) adapter).refresh();
-    }
-
     private abstract class PositionAction {
         final int icon;
         final int title;

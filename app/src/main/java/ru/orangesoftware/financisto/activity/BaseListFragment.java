@@ -173,10 +173,6 @@ public abstract class BaseListFragment extends Fragment implements ResultStarter
         requireActivity().finish();
     }
 
-    protected boolean isHostedInTabs() {
-        return requireActivity() instanceof MainActivity;
-    }
-
     protected static final int RESULT_OK = Activity.RESULT_OK;
     protected static final int RESULT_CANCELED = Activity.RESULT_CANCELED;
     protected static final int RESULT_FIRST_USER = Activity.RESULT_FIRST_USER;

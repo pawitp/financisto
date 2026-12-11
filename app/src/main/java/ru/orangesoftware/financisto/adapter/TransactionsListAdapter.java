@@ -33,11 +33,6 @@ public class TransactionsListAdapter extends BlotterListAdapter {
     protected void bindView(BlotterViewHolder v, Context context, Cursor cursor) {
         long toAccountId = cursor.getLong(BlotterColumns.to_account_id.ordinal());
         String note = cursor.getString(BlotterColumns.note.ordinal());
-        long locationId = cursor.getLong(BlotterColumns.location_id.ordinal());
-        String location = "";
-        if (locationId > 0) {
-            location = cursor.getString(BlotterColumns.location.ordinal());
-        }
         String toAccount = cursor.getString(BlotterColumns.to_account_title.ordinal());
         long fromAmount = cursor.getLong(BlotterColumns.from_amount.ordinal());
         if (toAccountId > 0) {
@@ -58,7 +53,7 @@ public class TransactionsListAdapter extends BlotterListAdapter {
         if (categoryId != 0) {
             category = cursor.getString(BlotterColumns.category_title.ordinal());
         }
-        String text = generateTransactionTitle(sb, note, location, categoryId, category);
+        String text = generateTransactionTitle(sb, note, categoryId, category);
         v.centerView.setText(text);
         sb.setLength(0);
 

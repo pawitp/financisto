@@ -278,36 +278,19 @@ public class TransactionTest extends AbstractDbTest {
     }
 
     @Test
-    public void should_duplicate_splits_with_original_currency_with_multiplier() {
-        Transaction t = TransactionBuilder.withDb(db).account(a1).category(CategoryBuilder.split(db))
-                .amount(120).originalAmount(a2.currency, 100)
-                .withSplit(categories.get("A1"), 60)
-                .withSplit(categories.get("A2"), 40)
-                .create();
-        long newId = db.duplicateTransactionWithMultiplier(t.id, 2);
-        Transaction duplicate = db.getTransaction(newId);
-        assertEquals(240, duplicate.fromAmount);
-        assertEquals(200, duplicate.originalFromAmount);
-        List<Transaction> splits = db.getSplitsForTransaction(newId);
-        assertEquals(2, splits.size());
-        assertSplit(splits.get(0), t.originalCurrencyId, 120, 144);
-        assertSplit(splits.get(1), t.originalCurrencyId, 80, 96);
-    }
-
-    @Test
-    public void should_duplicate_transfer_splits_with_multiplier() {
+    public void should_duplicate_transfer_splits() {
         Transaction t = TransactionBuilder.withDb(db).account(a1).amount(-150).category(CategoryBuilder.split(db))
                 .withSplit(categories.get("A1"), -100)
                 .withTransferSplit(a2, -50, 40)
                 .create();
-        long newId = db.duplicateTransactionWithMultiplier(t.id, 3);
+        long newId = db.duplicateTransaction(t.id);
         List<Transaction> splits = db.getSplitsForTransaction(newId);
         assertEquals(2, splits.size());
         Transaction transfer = splits.get(1);
         assertEquals(a2.id, transfer.toAccountId);
-        assertEquals(-150, transfer.fromAmount);
-        assertEquals(120, transfer.toAmount);
-        assertAccountTotal(a2, 40 + 120);
+        assertEquals(-50, transfer.fromAmount);
+        assertEquals(40, transfer.toAmount);
+        assertAccountTotal(a2, 40 + 40);
     }
 
     private void assertSplit(Transaction split, long originalCurrencyId, long originalAmount, long accountAmount) {

@@ -221,7 +221,6 @@ public class Csv {
         private String removeLeadingSpaces(String s) { return s.replaceFirst(" +", ""); }
 
         public Reader delimiter(char delimiter) { this.delimiter = delimiter; return this; }
-        public Reader preserveSpaces(boolean preserveSpaces) { this.preserveSpaces = preserveSpaces; return this; }
         public Reader ignoreEmptyLines(boolean ignoreEmptyLines) { this.ignoreEmptyLines = ignoreEmptyLines; return this; }
         public Reader ignoreComments(boolean ignoreComments) { this.ignoreComments = ignoreComments; return this; }
     }

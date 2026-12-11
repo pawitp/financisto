@@ -1,6 +1,5 @@
 package ru.orangesoftware.financisto.db;
 
-import android.database.Cursor;
 
 import org.junit.Test;
 
@@ -13,7 +12,6 @@ import ru.orangesoftware.financisto.model.Category;
 import ru.orangesoftware.financisto.model.Currency;
 import ru.orangesoftware.financisto.model.MyEntity;
 import ru.orangesoftware.financisto.model.MyLocation;
-import ru.orangesoftware.financisto.model.Payee;
 import ru.orangesoftware.financisto.model.Project;
 import ru.orangesoftware.financisto.model.Transaction;
 import ru.orangesoftware.financisto.model.TransactionStatus;
@@ -23,7 +21,6 @@ import ru.orangesoftware.financisto.test.CurrencyBuilder;
 import ru.orangesoftware.financisto.test.DateTime;
 import ru.orangesoftware.financisto.test.TransactionBuilder;
 import ru.orangesoftware.financisto.test.TransferBuilder;
-import ru.orangesoftware.orb.EntityManager;
 
 import static org.junit.Assert.*;
 
@@ -38,32 +35,6 @@ public class DatabaseAdapterTest extends AbstractDbTest {
         super.setUp();
         a1 = AccountBuilder.createDefault(db);
         categoriesMap = CategoryBuilder.createDefaultHierarchy(db);
-    }
-
-    @Test
-    public void should_remember_last_used_transaction_for_the_payee() {
-        //when
-        TransactionBuilder.withDb(db).account(a1).amount(1000).payee("Payee1").category(categoriesMap.get("A1")).create();
-        //then
-        Payee p = db.findEntityByTitle(Payee.class, "Payee1");
-        assertEquals(categoriesMap.get("A1").id, p.lastCategoryId);
-    }
-
-    @Test
-    public void should_search_payee_with_or_without_first_letter_capitalized() {
-        // given
-        db.findOrInsertEntityByTitle(Payee.class, "Парковка");
-        db.findOrInsertEntityByTitle(Payee.class, "parking");
-
-        //then
-        assertEquals("parking", fetchFirstPayee("P"));
-        assertEquals("parking", fetchFirstPayee("p"));
-        assertEquals("parking", fetchFirstPayee("Pa"));
-        assertEquals("parking", fetchFirstPayee("par"));
-        assertEquals("Парковка", fetchFirstPayee("П"));
-        assertEquals("Парковка", fetchFirstPayee("п"));
-        assertEquals("Парковка", fetchFirstPayee("Па"));
-        assertEquals("Парковка", fetchFirstPayee("пар"));
     }
 
     @Test
@@ -276,16 +247,6 @@ public class DatabaseAdapterTest extends AbstractDbTest {
         // Assert
         Transaction updated = db.getTransaction(t.id);
         assertEquals(TransactionStatus.UR, updated.status);
-    }
-
-    private String fetchFirstPayee(String s) {
-        try (Cursor c = db.getAllPayeesLike(s)) {
-            if (c.moveToFirst()) {
-                Payee p = EntityManager.loadFromCursor(c, Payee.class);
-                return p.title;
-            }
-            return null;
-        }
     }
 
 }

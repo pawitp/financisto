@@ -58,10 +58,6 @@ public class DatabaseSchemaEvolution extends SQLiteOpenHelper {
 		this.assetManager = context.getAssets();
 	}
 	
-	public boolean isAutoDropViews() {
-		return autoDropViews;
-	}
-
 	public void setAutoDropViews(boolean autoDropViews) {
 		this.autoDropViews = autoDropViews;
 	}

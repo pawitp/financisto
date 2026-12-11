@@ -77,17 +77,9 @@ public abstract class TransactionBase implements Serializable, Cloneable {
 	@Column(name = "remote_key")
 	public String remoteKey ;		
 
-	public boolean isTemplate() {
-		return isTemplate == 1;
-	}
-
     public void setAsTemplate() {
         this.isTemplate = 1;
     }
-
-    public boolean isScheduled() {
-		return isTemplate == 2;
-	}
 
     public void setAsScheduled() {
         this.isTemplate = 2;
@@ -99,14 +91,6 @@ public abstract class TransactionBase implements Serializable, Cloneable {
 
 	public boolean isNotTemplateLike() {
 		return isTemplate == 0;
-	}
-
-    public boolean isCreatedFromTemlate() {
-        return !isTemplate() && templateName != null && templateName.length() > 0;
-    }
-
-	public boolean isCreditCardPayment() {
-		return isCCardPayment == 1;
 	}
 
     public boolean isSplitChild() {

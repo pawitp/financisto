@@ -87,10 +87,6 @@ public class CategorySelector<A extends AbstractActivity> {
         this.emptyResId = emptyResId;
     }
 
-    public int getEmptyResId() {
-        return emptyResId;
-    }
-
     public List<Category> getCategories() {
         return categories;
     }
@@ -101,10 +97,6 @@ public class CategorySelector<A extends AbstractActivity> {
 
     public String getCheckedIdsAsStr() {
         return MyEntitySelector.getCheckedIdsAsStr(categories);
-    }
-
-    public String[] getCheckedCategoryIds() {
-        return MyEntitySelector.getCheckedIds(categories);
     }
 
     public String[] getCheckedCategoryLeafs() {

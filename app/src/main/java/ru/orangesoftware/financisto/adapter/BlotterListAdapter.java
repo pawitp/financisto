@@ -182,11 +182,9 @@ public class BlotterListAdapter extends CursorItemAdapter<BlotterListAdapter.Blo
     private void setTransactionTitleText(Cursor cursor, TextView noteView) {
         sb.setLength(0);
         String note = cursor.getString(BlotterColumns.note.ordinal());
-        long locationId = cursor.getLong(BlotterColumns.location_id.ordinal());
-        String location = getLocationTitle(cursor, locationId);
         long categoryId = cursor.getLong(BlotterColumns.category_id.ordinal());
         String category = getCategoryTitle(cursor, categoryId);
-        String text = generateTransactionTitle(sb, note, location, categoryId, category);
+        String text = generateTransactionTitle(sb, note, categoryId, category);
         noteView.setText(text);
         noteView.setTextColor(textColor);
     }
@@ -197,14 +195,6 @@ public class BlotterListAdapter extends CursorItemAdapter<BlotterListAdapter.Blo
             category = cursor.getString(BlotterColumns.category_title.ordinal());
         }
         return category;
-    }
-
-    private String getLocationTitle(Cursor cursor, long locationId) {
-        String location = "";
-        if (locationId > 0) {
-            location = cursor.getString(BlotterColumns.location.ordinal());
-        }
-        return location;
     }
 
     void removeRightViewIfNeeded(BlotterViewHolder v) {

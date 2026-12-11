@@ -134,11 +134,4 @@ public class Report2DPoint {
 		}
 	}
 	
-	/**
-	 * @return The result value in modulus.
-	 */
-	public double getAbsoluteValue() {
-		return Math.abs(pointData.getValue());
-	}
-	
 }

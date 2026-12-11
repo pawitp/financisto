@@ -38,13 +38,6 @@ public class PeriodValue {
 	}
 
 
-	/**
-	 * @return The reference month in time milliseconds.
-	 */
-	public long getMonthTimeInMillis() {
-		return DateUtils.startOfDay(month.atDay(1));
-	}
-
 
 	/**
 	 * @return The monthly result value.

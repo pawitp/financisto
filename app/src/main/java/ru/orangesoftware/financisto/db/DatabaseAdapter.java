@@ -92,7 +92,6 @@ public class DatabaseAdapter extends MyEntityManager {
     public Transaction getTransaction(long id) {
         Transaction t = get(Transaction.class, id);
         if (t != null) {
-            t.systemAttributes = getSystemAttributesForTransaction(id);
             if (t.isSplitParent()) {
                 t.splits = getSplitsForTransaction(t.id);
             }
@@ -148,18 +147,6 @@ public class DatabaseAdapter extends MyEntityManager {
         return sortOrder;
     }
 
-    public Cursor getAllTemplates(WhereFilter filter, String sortBy) {
-        long t0 = System.currentTimeMillis();
-        try {
-            return db().query(V_ALL_TRANSACTIONS, BlotterColumns.NORMAL_PROJECTION,
-                    filter.getSelection(), filter.getSelectionArgs(), null, null,
-                    sortBy);
-        } finally {
-            long t1 = System.currentTimeMillis();
-            Log.i("DB", "getBlotter " + (t1 - t0) + "ms");
-        }
-    }
-
     public Cursor getBlotterWithSplits(String where) {
         return db().query(V_BLOTTER_FOR_ACCOUNT_WITH_SPLITS, BlotterColumns.NORMAL_PROJECTION, where, null, null, null,
                 BlotterColumns.datetime + " DESC");
@@ -180,12 +167,6 @@ public class DatabaseAdapter extends MyEntityManager {
             + " SET " + AccountColumns.LAST_ACCOUNT_ID + "=? "
             + " WHERE " + AccountColumns.ID + "=?";
 
-    private static final String PAYEE_LAST_CATEGORY_UPDATE = "UPDATE " + PAYEE_TABLE
-            + " SET last_category_id=(?) WHERE _id=?";
-
-    private static final String CATEGORY_LAST_LOCATION_UPDATE = "UPDATE " + CATEGORY_TABLE
-            + " SET last_location_id=(?) WHERE _id=?";
-
     private static final String CATEGORY_LAST_PROJECT_UPDATE = "UPDATE " + CATEGORY_TABLE
             + " SET last_project_id=(?) WHERE _id=?";
 
@@ -195,24 +176,10 @@ public class DatabaseAdapter extends MyEntityManager {
             db.execSQL(ACCOUNT_LAST_ACCOUNT_UPDATE, new Object[]{t.toAccountId, t.fromAccountId});
         }
         db.execSQL(ACCOUNT_LAST_CATEGORY_UPDATE, new Object[]{t.categoryId, t.fromAccountId});
-        db.execSQL(PAYEE_LAST_CATEGORY_UPDATE, new Object[]{t.categoryId, t.payeeId});
-        db.execSQL(CATEGORY_LAST_LOCATION_UPDATE, new Object[]{t.locationId, t.categoryId});
         db.execSQL(CATEGORY_LAST_PROJECT_UPDATE, new Object[]{t.projectId, t.categoryId});
     }
 
     public long duplicateTransaction(long id) {
-        return duplicateTransaction(id, 0, 1);
-    }
-
-    public long duplicateTransactionWithMultiplier(long id, int multiplier) {
-        return duplicateTransaction(id, 0, multiplier);
-    }
-
-    public long duplicateTransactionAsTemplate(long id) {
-        return duplicateTransaction(id, 1, 1);
-    }
-
-    private long duplicateTransaction(long id, int isTemplate, int multiplier) {
         SQLiteDatabase db = db();
         db.beginTransaction();
         try {
@@ -225,18 +192,11 @@ public class DatabaseAdapter extends MyEntityManager {
             transaction.lastRecurrence = now;
             updateTransaction(transaction);
             transaction.id = -1;
-            transaction.isTemplate = isTemplate;
+            transaction.isTemplate = 0;
             transaction.dateTime = now;
             transaction.remoteKey = null;
-            if (isTemplate == 0) {
-                transaction.recurrence = null;
-                transaction.notificationOptions = null;
-            }
-            if (multiplier > 1) {
-                transaction.fromAmount *= multiplier;
-                transaction.toAmount *= multiplier;
-                transaction.originalFromAmount *= multiplier;
-            }
+            transaction.recurrence = null;
+            transaction.notificationOptions = null;
             long transactionId = insertTransaction(transaction);
             Map<Long, String> attributesMap = getAllAttributesForTransaction(id);
             LinkedList<TransactionAttribute> attributes = new LinkedList<TransactionAttribute>();
@@ -250,13 +210,6 @@ public class DatabaseAdapter extends MyEntityManager {
                 insertAttributes(transactionId, attributes);
             }
             List<Transaction> splits = getSplitsForReinsert(id, transaction.originalCurrencyId > 0);
-            if (multiplier > 1) {
-                for (Transaction split : splits) {
-                    split.fromAmount *= multiplier;
-                    split.toAmount *= multiplier;
-                    split.remoteKey = null;
-                }
-            }
             transaction.id = transactionId;
             transaction.splits = splits;
             insertSplits(transaction);
@@ -720,18 +673,6 @@ public class DatabaseAdapter extends MyEntityManager {
         return res;
     }
     
-    public Category getCategoryByLeft(long left) {
-        SQLiteDatabase db = db();
-        try (Cursor c = db.query(V_CATEGORY, CategoryViewColumns.NORMAL_PROJECTION,
-            CategoryViewColumns.left + "=?", new String[]{String.valueOf(left)}, null, null, null)) {
-            if (c.moveToNext()) {
-                return Category.formCursor(c);
-            } else {
-                return new Category(-1);
-            }
-        }
-    }
-
     public CategoryTree<Category> getCategoriesTreeWithoutSubTree(long excludingTreeId, boolean includeNoCategory) {
         try (Cursor c = excludingTreeId > 0
             ? getCategoriesWithoutSubtree(excludingTreeId, includeNoCategory) : getCategories(includeNoCategory)) {
@@ -957,12 +898,6 @@ public class DatabaseAdapter extends MyEntityManager {
         db().update(CATEGORY_TABLE, values, CategoryColumns._id + "=?", new String[]{String.valueOf(id)});
     }
 
-    public void insertCategoryTreeInTransaction(CategoryTree<Category> tree) {
-        db().delete("category", "_id > 0", null);
-        insertCategoryInTransaction(tree);
-        updateCategoryTreeInTransaction(tree);
-    }
-
     private void insertCategoryInTransaction(CategoryTree<Category> tree) {
         for (Category category : tree) {
             reInsertEntity(category);
@@ -1043,12 +978,6 @@ public class DatabaseAdapter extends MyEntityManager {
         }
     }
 
-    public Attribute getSystemAttribute(SystemAttribute a) {
-        Attribute sa = getAttribute(a.id);
-        sa.title = context.getString(a.titleId);
-        return sa;
-    }
-
     public Attribute getAttribute(long id) {
         try (Cursor c = db().query(ATTRIBUTES_TABLE, AttributeColumns.NORMAL_PROJECTION,
                 AttributeColumns.ID + "=?", new String[]{String.valueOf(id)},
@@ -1062,69 +991,10 @@ public class DatabaseAdapter extends MyEntityManager {
 
     public long insertOrUpdate(Attribute attribute) {
         if (attribute.id == -1) {
-            return insertAttribute(attribute);
+            return db().insert(ATTRIBUTES_TABLE, null, attribute.toValues());
         } else {
-            updateAttribute(attribute);
+            db().update(ATTRIBUTES_TABLE, attribute.toValues(), AttributeColumns.ID + "=?", new String[]{String.valueOf(attribute.id)});
             return attribute.id;
-        }
-    }
-
-    public void deleteAttribute(long id) {
-        SQLiteDatabase db = db();
-        db.beginTransaction();
-        try {
-            Attribute attr = getAttribute(id);
-            String[] p = new String[]{String.valueOf(id)};
-            db.delete(ATTRIBUTES_TABLE, AttributeColumns.ID + "=?", p);
-            db.delete(CATEGORY_ATTRIBUTE_TABLE, CategoryAttributeColumns.ATTRIBUTE_ID + "=?", p);
-            db.delete(TRANSACTION_ATTRIBUTE_TABLE, TransactionAttributeColumns.ATTRIBUTE_ID + "=?", p);
-            db.setTransactionSuccessful();
-        } finally {
-            db.endTransaction();
-        }
-    }
-
-    private long insertAttribute(Attribute attribute) {
-        return db().insert(ATTRIBUTES_TABLE, null, attribute.toValues());
-    }
-
-    private void updateAttribute(Attribute attribute) {
-        db().update(ATTRIBUTES_TABLE, attribute.toValues(), AttributeColumns.ID + "=?", new String[]{String.valueOf(attribute.id)});
-    }
-
-    public Cursor getAllAttributes() {
-        return db().query(ATTRIBUTES_TABLE, AttributeColumns.NORMAL_PROJECTION,
-                AttributeColumns.ID + ">0", null, null, null, AttributeColumns.TITLE);
-    }
-
-    public Map<Long, String> getAllAttributesMap() {
-        try (Cursor c = db().query(V_ATTRIBUTES, AttributeViewColumns.NORMAL_PROJECTION, null, null, null, null,
-                AttributeViewColumns.CATEGORY_ID + ", " + AttributeViewColumns.TITLE)) {
-            HashMap<Long, String> attributes = new HashMap<Long, String>();
-            StringBuilder sb = null;
-            long prevCategoryId = -1;
-            while (c.moveToNext()) {
-                long categoryId = c.getLong(AttributeViewColumns.Indicies.CATEGORY_ID);
-                String name = c.getString(AttributeViewColumns.Indicies.NAME);
-                if (prevCategoryId != categoryId) {
-                    if (sb != null) {
-                        attributes.put(prevCategoryId, sb.append("]").toString());
-                        sb.setLength(1);
-                    } else {
-                        sb = new StringBuilder();
-                        sb.append("[");
-                    }
-                    prevCategoryId = categoryId;
-                }
-                if (sb.length() > 1) {
-                    sb.append(", ");
-                }
-                sb.append(name);
-            }
-            if (sb != null) {
-                attributes.put(prevCategoryId, sb.append("]").toString());
-            }
-            return attributes;
         }
     }
 
@@ -1139,24 +1009,6 @@ public class DatabaseAdapter extends MyEntityManager {
                 long attributeId = c.getLong(TransactionAttributeColumns.Indicies.ATTRIBUTE_ID);
                 String value = c.getString(TransactionAttributeColumns.Indicies.VALUE);
                 attributes.put(attributeId, value);
-            }
-            return attributes;
-        } finally {
-            c.close();
-        }
-    }
-
-    public EnumMap<SystemAttribute, String> getSystemAttributesForTransaction(long transactionId) {
-        Cursor c = db().query(TRANSACTION_ATTRIBUTE_TABLE, TransactionAttributeColumns.NORMAL_PROJECTION,
-                TransactionAttributeColumns.TRANSACTION_ID + "=? AND " + TransactionAttributeColumns.ATTRIBUTE_ID + "<0",
-                new String[]{String.valueOf(transactionId)},
-                null, null, null);
-        try {
-            EnumMap<SystemAttribute, String> attributes = new EnumMap<SystemAttribute, String>(SystemAttribute.class);
-            while (c.moveToNext()) {
-                long attributeId = c.getLong(TransactionAttributeColumns.Indicies.ATTRIBUTE_ID);
-                String value = c.getString(TransactionAttributeColumns.Indicies.VALUE);
-                attributes.put(SystemAttribute.forId(attributeId), value);
             }
             return attributes;
         } finally {
@@ -1230,62 +1082,6 @@ public class DatabaseAdapter extends MyEntityManager {
         return sb.toString();
     }
 
-    /**
-     * @param accountId
-     * @param period
-     * @return
-     */
-    public int getCustomClosingDay(long accountId, int period) {
-        String where = CreditCardClosingDateColumns.ACCOUNT_ID + "=? AND " +
-                CreditCardClosingDateColumns.PERIOD + "=?";
-
-        Cursor c = db().query(CCARD_CLOSING_DATE_TABLE, new String[]{CreditCardClosingDateColumns.CLOSING_DAY},
-                where, new String[]{Long.toString(accountId), Integer.toString(period)}, null, null, null);
-
-        int res = 0;
-        try {
-            if (c != null) {
-                if (c.getCount() > 0) {
-                    c.moveToFirst();
-                    res = c.getInt(0);
-                } else {
-                    res = 0;
-                }
-            } else {
-                // there is no custom closing day in database for the given account id an period
-                res = 0;
-            }
-        } catch (SQLiteException e) {
-            res = 0;
-        } finally {
-            c.close();
-        }
-        return res;
-    }
-
-
-    public void setCustomClosingDay(long accountId, int period, int closingDay) {
-        ContentValues values = new ContentValues();
-        values.put(CreditCardClosingDateColumns.ACCOUNT_ID, Long.toString(accountId));
-        values.put(CreditCardClosingDateColumns.PERIOD, Integer.toString(period));
-        values.put(CreditCardClosingDateColumns.CLOSING_DAY, Integer.toString(closingDay));
-        db().insert(CCARD_CLOSING_DATE_TABLE, null, values);
-    }
-
-    public void deleteCustomClosingDay(long accountId, int period) {
-        String where = CreditCardClosingDateColumns.ACCOUNT_ID + "=? AND " +
-                CreditCardClosingDateColumns.PERIOD + "=?";
-        String[] args = new String[]{Long.toString(accountId), Integer.toString(period)};
-        db().delete(CCARD_CLOSING_DATE_TABLE, where, args);
-    }
-
-    public void updateCustomClosingDay(long accountId, int period, int closingDay) {
-        // delete previous content
-        deleteCustomClosingDay(accountId, period);
-
-        // save new value
-        setCustomClosingDay(accountId, period, closingDay);
-    }
 
     /**
      * Re-populates running_balance table for all accounts
@@ -1398,17 +1194,6 @@ public class DatabaseAdapter extends MyEntityManager {
         values.put(AccountColumns.TOTAL_AMOUNT, total.balance);
         db().update(ACCOUNT_TABLE, values, AccountColumns.ID + "=?", new String[]{String.valueOf(accountId)});
         Log.i("DatabaseImport", "Recalculating amount for " + accountId);
-    }
-
-    private long fetchAccountBalance(long accountId) {
-        try (Cursor c = db().query(V_BLOTTER_FOR_ACCOUNT_WITH_SPLITS, new String[]{"SUM(" + BlotterColumns.from_amount + ")"},
-                BlotterColumns.from_account_id + "=? and (" + BlotterColumns.parent_id + "=0 or " + BlotterColumns.is_transfer + "=-1)",
-                new String[]{String.valueOf(accountId)}, null, null, null)) {
-            if (c.moveToFirst()) {
-                return c.getLong(0);
-            }
-            return 0;
-        }
     }
 
     public void saveRate(ExchangeRate r) {

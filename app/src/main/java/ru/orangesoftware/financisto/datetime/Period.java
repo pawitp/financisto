@@ -25,10 +25,6 @@ public class Period {
         this.end = end;
     }
 
-    public boolean isSame(long start, long end) {
-        return this.start == start && this.end == end;
-    }
-
     public boolean isCustom() {
         return type == PeriodType.CUSTOM;
     }

@@ -7,7 +7,6 @@ import android.content.pm.PackageManager.NameNotFoundException;
 import android.content.res.Resources;
 import android.database.Cursor;
 import android.graphics.drawable.Drawable;
-import android.location.Location;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.style.TextAppearanceSpan;
@@ -138,10 +137,6 @@ public class Utils {
         view.setTextColor(amount == 0 ? zeroColor : (amount > 0 ? positiveColor : negativeColor));
     }
 
-    public int getAmountColor(long amount) {
-        return amount == 0 ? zeroColor : (amount > 0 ? positiveColor : negativeColor);
-    }
-
     public static TextAppearanceSpan getAmountSpan(Context context, long amount) {
         return new TextAppearanceSpan(context,
                 amount == 0
@@ -159,23 +154,6 @@ public class Utils {
             } while (cursor.moveToNext());
         }
         return -1;
-    }
-
-    public static String locationToText(String provider, double latitude, double longitude, float accuracy, String resolvedAddress) {
-        StringBuilder sb = new StringBuilder();
-        sb.append(provider).append(" (");
-        if (resolvedAddress != null) {
-            sb.append(resolvedAddress);
-        } else {
-            sb.append("Lat: ").append(Location.convert(latitude, Location.FORMAT_DEGREES)).append(", ");
-            sb.append("Lon: ").append(Location.convert(longitude, Location.FORMAT_DEGREES));
-            if (accuracy > 0) {
-                sb.append(", ");
-                sb.append("±").append(String.format("%.2f", accuracy)).append("m");
-            }
-        }
-        sb.append(")");
-        return sb.toString();
     }
 
     public static void setEnabled(ViewGroup layout, boolean enabled) {
@@ -254,14 +232,6 @@ public class Utils {
 
     public void setTransferTextColor(TextView textView) {
         textView.setTextColor(transferColor);
-    }
-
-    public void setNegativeColor(TextView textView) {
-        textView.setTextColor(negativeColor);
-    }
-
-    public void setPositiveColor(TextView textView) {
-        textView.setTextColor(positiveColor);
     }
 
     public void setTotal(TextView totalText, Total total) {

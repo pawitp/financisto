@@ -12,7 +12,6 @@ import ru.orangesoftware.financisto.model.*;
 import ru.orangesoftware.financisto.model.Currency;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.utils.MyPreferences.AccountSortOrder;
-import ru.orangesoftware.financisto.utils.MyPreferences.LocationsSortOrder;
 import ru.orangesoftware.financisto.utils.RecurUtils;
 import ru.orangesoftware.financisto.utils.RecurUtils.Recur;
 import ru.orangesoftware.financisto.utils.StringUtil;
@@ -91,44 +90,12 @@ public abstract class MyEntityManager extends EntityManager {
         return getAllEntitiesList(MyLocation.class, includeNoLocation, false, locationSort());
     }
 
-    public ArrayList<MyLocation> getAllActiveLocationsList() {
-        return getAllEntitiesList(MyLocation.class, true, false, locationSort());
-    }
-
-    public ArrayList<MyLocation> getActiveLocationsList(boolean includeNoLocation) {
-        return getAllEntitiesList(MyLocation.class, includeNoLocation, true, locationSort());
-    }
-
     private Sort[] locationSort() {
-        List<Sort> sort = new ArrayList<>();
-        LocationsSortOrder sortOrder = MyPreferences.getLocationsSortOrder(context);
-        sort.add(new Sort(sortOrder.property, sortOrder.asc));
-        if (sortOrder != LocationsSortOrder.TITLE) {
-            sort.add(new Sort(LocationsSortOrder.TITLE.property, sortOrder.asc));
-        }
-        return sort.toArray(new Sort[0]);
+        return new Sort[]{new Sort("title", true)};
     }
 
     public Map<Long, MyLocation> getAllLocationsByIdMap(boolean includeNoLocation) {
         return entitiesAsIdMap(getAllLocationsList(includeNoLocation));
-    }
-
-    public void deleteLocation(long id) {
-        SQLiteDatabase db = db();
-        db.beginTransaction();
-        try {
-            delete(MyLocation.class, id);
-            ContentValues values = new ContentValues();
-            values.put("location_id", 0);
-            db.update("transactions", values, "location_id=?", new String[]{String.valueOf(id)});
-            db.setTransactionSuccessful();
-        } finally {
-            db.endTransaction();
-        }
-    }
-
-    public long saveLocation(MyLocation location) {
-        return saveOrUpdate(location);
     }
 
     /* ===============================================
@@ -137,46 +104,6 @@ public abstract class MyEntityManager extends EntityManager {
 
     public TransactionInfo getTransactionInfo(long transactionId) {
         return get(TransactionInfo.class, transactionId);
-    }
-
-    public List<TransactionAttributeInfo> getAttributesForTransaction(long transactionId) {
-        Query<TransactionAttributeInfo> q = createQuery(TransactionAttributeInfo.class).asc("name");
-        q.where(Expressions.and(
-                Expressions.eq("transactionId", transactionId),
-                Expressions.gte("attributeId", 0)
-        ));
-        try (Cursor c = q.execute()) {
-            List<TransactionAttributeInfo> list = new LinkedList<>();
-            while (c.moveToNext()) {
-                TransactionAttributeInfo ti = loadFromCursor(c, TransactionAttributeInfo.class);
-                list.add(ti);
-            }
-            return list;
-        }
-
-    }
-
-    public TransactionAttributeInfo getSystemAttributeForTransaction(SystemAttribute sa, long transactionId) {
-        Query<TransactionAttributeInfo> q = createQuery(TransactionAttributeInfo.class);
-        q.where(Expressions.and(
-                Expressions.eq("transactionId", transactionId),
-                Expressions.eq("attributeId", sa.id)
-        ));
-        try (Cursor c = q.execute()) {
-            if (c.moveToFirst()) {
-                return loadFromCursor(c, TransactionAttributeInfo.class);
-            }
-            return null;
-        }
-    }
-
-    /* ===============================================
-     * ACCOUNT
-     * =============================================== */
-    public Cursor getAccountByNumber(String numberEnding) {
-        Query<Account> q = createQuery(Account.class);
-        q.where(Expressions.like(AccountColumns.NUMBER, "%" + numberEnding));
-        return q.execute();
     }
 
     public Account getAccount(long id) {
@@ -300,10 +227,6 @@ public abstract class MyEntityManager extends EntityManager {
         return q.desc("isDefault").asc(sortBy).list();
     }
 
-    public Map<String, Currency> getAllCurrenciesByTtitleMap() {
-        return entitiesAsTitleMap(getAllCurrenciesList("name"));
-    }
-
     /* ===============================================
      * TRANSACTIONS
      * =============================================== */
@@ -345,10 +268,6 @@ public abstract class MyEntityManager extends EntityManager {
         } else {
             list.add(0, zeroEntity);
         }
-    }
-
-    public Map<String, Project> getAllProjectsByTitleMap(boolean includeNoProject) {
-        return entitiesAsTitleMap(getAllProjectsList(includeNoProject));
     }
 
     public Map<Long, Project> getAllProjectsByIdMap(boolean includeNoProject) {
@@ -442,14 +361,6 @@ public abstract class MyEntityManager extends EntityManager {
         }
     }
 
-    public ArrayList<TransactionInfo> getAllScheduledTransactions() {
-        Query<TransactionInfo> q = createQuery(TransactionInfo.class);
-        q.where(Expressions.and(
-                Expressions.eq("isTemplate", 2),
-                Expressions.eq("parentId", 0)));
-        return (ArrayList<TransactionInfo>) q.list();
-    }
-
     public Category getCategory(long id) {
         return get(Category.class, id);
     }
@@ -494,38 +405,16 @@ public abstract class MyEntityManager extends EntityManager {
         return getAllEntitiesList(Payee.class, true, false, payeeSort());
     }
 
-    public List<Payee> getAllActivePayeeList() {
-        return getAllEntitiesList(Payee.class, true, true, payeeSort());
-    }
-
     private Sort payeeSort() {
         return new Sort("title", true);
-    }
-
-    public Map<String, Payee> getAllPayeeByTitleMap() {
-        return entitiesAsTitleMap(getAllPayeeList());
     }
 
     public Map<Long, Payee> getAllPayeeByIdMap() {
         return entitiesAsIdMap(getAllPayeeList());
     }
 
-    public Cursor getAllPayeesLike(String constraint) {
-        return filterAllEntities(Payee.class, constraint);
-    }
-
-    public <T extends MyEntity> Cursor filterAllEntities(Class<T> entityClass, String titleFilter) {
-        return queryEntities(entityClass, StringUtil.emptyIfNull(titleFilter), false, false);
-    }
-
     public List<Transaction> getSplitsForTransaction(long transactionId) {
         Query<Transaction> q = createQuery(Transaction.class);
-        q.where(Expressions.eq("parentId", transactionId));
-        return q.list();
-    }
-
-    public List<TransactionInfo> getSplitsInfoForTransaction(long transactionId) {
-        Query<TransactionInfo> q = createQuery(TransactionInfo.class);
         q.where(Expressions.eq("parentId", transactionId));
         return q.list();
     }
@@ -554,14 +443,6 @@ public abstract class MyEntityManager extends EntityManager {
             homeCurrency = Currency.EMPTY;
         }
         return homeCurrency;
-    }
-
-    private static <T extends MyEntity> Map<String, T> entitiesAsTitleMap(List<T> entities) {
-        Map<String, T> map = new HashMap<>();
-        for (T e : entities) {
-            map.put(e.title, e);
-        }
-        return map;
     }
 
     private static <T extends MyEntity> Map<Long, T> entitiesAsIdMap(List<T> entities) {

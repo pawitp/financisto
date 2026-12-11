@@ -31,10 +31,6 @@ public abstract class CursorItemAdapter<VH extends RecyclerView.ViewHolder> exte
         notifyDataSetChanged();
     }
 
-    public Cursor getCursor() {
-        return cursor;
-    }
-
     @Override
     public int getItemCount() {
         return cursor == null || cursor.isClosed() ? 0 : cursor.getCount();

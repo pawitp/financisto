@@ -212,16 +212,6 @@ public abstract class Report2DChart {
     public abstract void setFilterIds();
 
     /**
-     * Required when displaying a chart and its sub-elements.
-     * Ex.: Category - level 0 (root). Sub-categories - level 1..n (children charts).
-     *
-     * @return The Chart level.
-     */
-    public int getLevel() {
-        return level;
-    }
-
-    /**
      * Access to query results, such as min, max, mean and sum.
      *
      * @return Object on which the data is stored

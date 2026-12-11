@@ -47,19 +47,6 @@ public abstract class EnumUtils {
 		return adapter;
 	}
 
-    public static <V, T extends ExecutableEntityEnum<? super V>> void showPickOneDialog(Context context, int titleId, final T[] items, final V value) {
-        ListAdapter adapter = EnumUtils.createEntityEnumAdapter(context, items);
-        AlertDialog dialog = new MaterialAlertDialogBuilder(context)
-                .setAdapter(adapter, (dialog1, which) -> {
-                    dialog1.dismiss();
-                    T e = items[which];
-                    e.execute(value);
-                })
-                .create();
-        dialog.setTitle(titleId);
-        dialog.show();
-    }
-
     public static String[] asStringArray(Enum[] values) {
         int count = values.length;
         String[] a = new String[count];

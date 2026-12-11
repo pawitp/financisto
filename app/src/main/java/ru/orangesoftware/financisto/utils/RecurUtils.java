@@ -321,10 +321,6 @@ public class RecurUtils {
 			}
 		}
 
-		public boolean isSet(DayOfWeek d) {
-			return days.contains(d);
-		}
-		
 		public void set(DayOfWeek d) {
 			days.add(d);
 		}

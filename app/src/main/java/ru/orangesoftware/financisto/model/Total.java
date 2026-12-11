@@ -18,15 +18,6 @@ public class Total {
 	
 	public static final Total ZERO = new Total(Currency.EMPTY);
 
-    public static Total asIncomeExpense(Currency currency, long income, long expense) {
-        Total total = new Total(currency);
-        total.showIncomeExpense = true;
-        total.income = income;
-        total.expenses = expense;
-        total.balance = income+expense;
-        return total;
-    }
-
 	public final Currency currency;
 	public final boolean showAmount;
     public final TotalError error;

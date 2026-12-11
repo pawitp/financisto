@@ -41,32 +41,5 @@ public class DatabaseUtils {
         return defaultValue;
     }
 
-    public static String generateSelectClause(String[] fields, String prefix) {
-        StringBuilder res = new StringBuilder();
-        for (String f : fields) {
-            if (res.length() > 0) {
-                res.append(", ");
-            }
-            if (Utils.isNotEmpty(prefix)) {
-                res.append(prefix).append(".");
-            }
-            res.append(f);
-        }
-        return res.toString();
-    }
-
-    public static <T extends MyEntity> List<T> cursorToList(Cursor c, EntitySupplier<T> f) {
-        // todo.mb: consider implementing limit here, e.g. 1000 items max to prevent memory issues
-        List<T> res = new ArrayList<>(c.getCount());
-        while (c.moveToNext()) {
-            T a = f.fromCursor(c);
-            res.add(a);
-        }
-        return res;
-    }
-
-    public interface EntitySupplier<T> {
-        T fromCursor(Cursor c);
-    }
 
 }

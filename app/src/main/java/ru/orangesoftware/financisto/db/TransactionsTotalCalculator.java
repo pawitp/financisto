@@ -144,31 +144,6 @@ public class TransactionsTotalCalculator {
         return balance.longValue();
     }
 
-    public static Total calculateTotalFromListInHomeCurrency(DatabaseAdapter db, List<TransactionInfo> list) {
-        try {
-            Currency toCurrency = db.getHomeCurrency();
-            long[] balance = calculateTotalFromList(db, list, toCurrency);
-            return Total.asIncomeExpense(toCurrency, balance[0], balance[1]);
-        } catch (UnableToCalculateRateException e) {
-            return new Total(e.toCurrency, TotalError.atDateRateError(e.fromCurrency, e.datetime));
-        }
-    }
-
-    public static long[] calculateTotalFromList(DatabaseAdapter db, List<TransactionInfo> list, Currency toCurrency) throws UnableToCalculateRateException {
-        ExchangeRateProvider rates = db.getHistoryRates();
-        BigDecimal income = BigDecimal.ZERO;
-        BigDecimal expenses = BigDecimal.ZERO;
-        for (TransactionInfo t : list) {
-            BigDecimal amount = getAmountFromTransaction(db, t, toCurrency, rates);
-            if (amount.signum() > 0) {
-                income = income.add(amount);
-            } else {
-                expenses = expenses.add(amount);
-            }
-        }
-        return new long[]{income.longValue(),expenses.longValue()};
-    }
-
     public static BigDecimal getAmountFromCursor(MyEntityManager em, Cursor c, Currency toCurrency, ExchangeRateProvider rates, int index) throws UnableToCalculateRateException {
         long datetime = c.getLong(index++);
         long fromCurrencyId = c.getLong(index++);

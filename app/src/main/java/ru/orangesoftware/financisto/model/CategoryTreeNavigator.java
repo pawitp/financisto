@@ -167,7 +167,4 @@ public class CategoryTreeNavigator {
         categories = newCategories;
     }
 
-    public long getExcludedTreeId() {
-        return excludedTreeId;
-    }
 }

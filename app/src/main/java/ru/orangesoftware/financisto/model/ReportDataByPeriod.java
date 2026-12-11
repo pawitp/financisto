@@ -490,18 +490,4 @@ public class ReportDataByPeriod {
 		return sum;
 	}	
 
-	/**
-	 * @return The number of months in the report period
-	 */
-	public int getPeriodLength() {
-		return this.periodLength;
-	}
-
-	/**
-	 * @return The first month of the report period.
-	 */
-	public YearMonth getStartPeriod() {
-		return this.startDate;
-	}
-
 }

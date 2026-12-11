@@ -37,19 +37,6 @@ public class MyPreferences {
         }
     }
 
-    public enum LocationsSortOrder {
-        FREQUENCY("count", false),
-        TITLE("title", true);
-
-        public final String property;
-        public final boolean asc;
-
-        LocationsSortOrder(String property, boolean asc) {
-            this.property = property;
-            this.asc = asc;
-        }
-    }
-
     public enum BudgetsSortOrder {
         DATE("startDate", false),
         NAME("title", true),
@@ -81,15 +68,6 @@ public class MyPreferences {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         String sortOrder = sharedPreferences.getString("sort_accounts", AccountSortOrder.SORT_ORDER_DESC.name());
         return AccountSortOrder.valueOf(sortOrder);
-    }
-
-    public static LocationsSortOrder getLocationsSortOrder(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        String sortOrder = sharedPreferences.getString("sort_locations", LocationsSortOrder.TITLE.name());
-        if ("NAME".equals(sortOrder)) {
-            sortOrder = "TITLE";
-        }
-        return LocationsSortOrder.valueOf(sortOrder);
     }
 
     public static BudgetsSortOrder getBudgetsSortOrder(Context context) {
@@ -145,30 +123,6 @@ public class MyPreferences {
     public static boolean isProjectSelectorList(Context context) {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         return ENTITY_SELECTOR_LIST.equals(sharedPreferences.getString("project_selector", ENTITY_SELECTOR_FILTER));
-    }
-
-    /**
-     * Get google docs user login registered on preferences
-     */
-    public static String getUserLogin(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return sharedPreferences.getString("user_login", null);
-    }
-
-    /**
-     * Get google docs user password registered on preferences
-     */
-    public static String getUserPassword(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return sharedPreferences.getString("user_password", null);
-    }
-
-    /**
-     * Get google docs backup folder registered on preferences
-     */
-    public static String getBackupFolder(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return sharedPreferences.getString("backup_folder", null);
     }
 
     /**
@@ -389,16 +343,6 @@ public class MyPreferences {
             sharedPreferences.edit().putBoolean(name, false).commit();
         }
         return result;
-    }
-
-    public static String getDatabaseBackupFolder(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return sharedPreferences.getString("database_backup_folder", "");
-    }
-
-    public static void setDatabaseBackupFolder(Context context, String databaseBackupFolder) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        sharedPreferences.edit().putString("database_backup_folder", databaseBackupFolder).commit();
     }
 
     public static String getDatabaseBackupFolderUri(Context context) {

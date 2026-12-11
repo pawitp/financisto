@@ -1,10 +1,7 @@
 <resources>
     <color name="colorPrimary">@color/material_blue_gray</color>
     <color name="holo_gray_light">#33999999</color>
-    <color name="holo_blue_dark">#ff0099cc</color>
     <color name="holo_green_dark">#ff669900</color>
-    <color name="holo_red_dark">#ffcc0000</color>
-    <color name="holo_orange_dark">#ffff9800</color>
     <color name="material_blue_gray">#546E7A</color>
     <!--
       UI palette. This file is the light theme; values-night/colors.xml has the

@@ -33,7 +33,6 @@ import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.AccountType;
 import ru.orangesoftware.financisto.model.Category;
-import ru.orangesoftware.financisto.model.MyLocation;
 import ru.orangesoftware.financisto.model.Project;
 import ru.orangesoftware.financisto.model.Transaction;
 import ru.orangesoftware.financisto.model.TransactionInfo;
@@ -155,13 +154,6 @@ public class TransactionInfoDialog {
 
         if (!Utils.isEmpty(ti.note)) {
             add(layout, R.string.note, ti.note);
-        }
-
-        MyLocation location = ti.location;
-        String locationName;
-        if (location != null && location.id > 0) {
-            locationName = location.title + (location.resolvedAddress != null ? " (" + location.resolvedAddress + ")" : "");
-            add(layout, R.string.location, locationName);
         }
     }
 

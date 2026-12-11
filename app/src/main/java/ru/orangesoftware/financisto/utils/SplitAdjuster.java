@@ -29,13 +29,6 @@ public class SplitAdjuster {
         }
     }
 
-    public static void adjustLast(List<Transaction> splits, long unsplitAmount) {
-        if (noSplits(splits)) {
-            return;
-        }
-        adjustSplit(splits.get(splits.size()-1), unsplitAmount);
-    }
-
     public static void adjustSplit(Transaction split, long unsplitAmount) {
         split.fromAmount += unsplitAmount;
     }

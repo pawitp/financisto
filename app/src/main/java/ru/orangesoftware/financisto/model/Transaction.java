@@ -57,9 +57,6 @@ public class Transaction extends TransactionBase {
     public long originalCurrencyId;
 
     @Transient
-    public EnumMap<SystemAttribute, String> systemAttributes;
-
-    @Transient
     public Map<Long, String> categoryAttributes;
 
     @Transient
@@ -160,10 +157,6 @@ public class Transaction extends TransactionBase {
             }
         }
         return false;
-    }
-
-    public String getSystemAttribute(SystemAttribute sa) {
-        return systemAttributes != null ? systemAttributes.get(sa) : null;
     }
 
     @Override
