@@ -32,7 +32,6 @@ import ru.orangesoftware.financisto.model.CategoryEntity;
 import ru.orangesoftware.financisto.model.Currency;
 import ru.orangesoftware.financisto.model.TransactionStatus;
 import ru.orangesoftware.financisto.utils.CurrencyCache;
-import ru.orangesoftware.financisto.utils.MyPreferences;
 import static ru.orangesoftware.financisto.utils.TransactionTitleUtils.generateTransactionTitle;
 
 import ru.orangesoftware.financisto.utils.StringUtil;
@@ -52,8 +51,6 @@ public class BlotterListAdapter extends CursorItemAdapter<BlotterListAdapter.Blo
     private final int colors[];
     private final int textColor;
 
-    private boolean showRunningBalance;
-
     private final int layoutId;
 
     public BlotterListAdapter(Context context, DatabaseAdapter db, Cursor c) {
@@ -70,7 +67,6 @@ public class BlotterListAdapter extends CursorItemAdapter<BlotterListAdapter.Blo
         this.u = new Utils(context);
         this.colors = initializeColors(context);
         this.textColor = context.getColor(R.color.ui_text);
-        this.showRunningBalance = MyPreferences.isShowRunningBalance(context);
         this.db = db;
     }
 
@@ -83,10 +79,6 @@ public class BlotterListAdapter extends CursorItemAdapter<BlotterListAdapter.Blo
             colors[i] = r.getColor(statuses[i].colorId, null);
         }
         return colors;
-    }
-
-    protected boolean isShowRunningBalance() {
-        return showRunningBalance;
     }
 
     @Override
@@ -176,7 +168,6 @@ public class BlotterListAdapter extends CursorItemAdapter<BlotterListAdapter.Blo
         } else {
             v.bottomView.setTextColor(v.topView.getTextColors().getDefaultColor());
         }
-        removeRightViewIfNeeded(v);
     }
 
     private void setTransactionTitleText(Cursor cursor, TextView noteView) {
@@ -195,12 +186,6 @@ public class BlotterListAdapter extends CursorItemAdapter<BlotterListAdapter.Blo
             category = cursor.getString(BlotterColumns.category_title.ordinal());
         }
         return category;
-    }
-
-    void removeRightViewIfNeeded(BlotterViewHolder v) {
-        if (v.rightView != null && !isShowRunningBalance()) {
-            v.rightView.setVisibility(View.GONE);
-        }
     }
 
     void setIndicatorColor(BlotterViewHolder v, Cursor cursor) {

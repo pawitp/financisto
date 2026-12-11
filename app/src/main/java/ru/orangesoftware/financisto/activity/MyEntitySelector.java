@@ -128,11 +128,7 @@ public abstract class MyEntitySelector<T extends MyEntity, A extends AbstractAct
 
     public void onClick(int id) {
         if (id == layoutId) {
-            if (isListPick()) {
-                pickEntity();
-            } else {
-                showFilter();
-            }
+            pickEntity();
         } else if (id == actBtnId) {
             createEntity();
         } else if (id == showListId) {
@@ -155,12 +151,6 @@ public abstract class MyEntitySelector<T extends MyEntity, A extends AbstractAct
         initAutoCompleteFilter();
         filterNode.showFilter();
     }
-
-    protected boolean isListPick() {
-        return isListPickConfigured();
-    }
-
-    protected abstract boolean isListPickConfigured();
 
     private void clearSelection() {
         selectedEntityId = 0;

@@ -86,7 +86,6 @@ public class TransactionsListAdapter extends BlotterListAdapter {
 
         long balance = cursor.getLong(BlotterColumns.from_account_balance.ordinal());
         v.rightView.setText(Utils.amountToString(c, balance, false));
-        removeRightViewIfNeeded(v);
         setIndicatorColor(v, cursor);
     }
 

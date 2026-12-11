@@ -49,7 +49,6 @@ import ru.orangesoftware.financisto.utils.IntegrityCheckSync;
 import ru.orangesoftware.financisto.utils.MenuItemInfo;
 import ru.orangesoftware.financisto.view.NodeInflater;
 
-import static ru.orangesoftware.financisto.utils.MyPreferences.isQuickMenuEnabledForAccount;
 
 public class AccountListFragment extends AbstractListFragment {
 
@@ -319,13 +318,9 @@ public class AccountListFragment extends AbstractListFragment {
 
     @Override
     protected void onItemClick(View v, int position, long id) {
-        if (isQuickMenuEnabledForAccount(requireContext())) {
-            selectedId = id;
-            prepareAccountActions();
-            accountActions.show(v);
-        } else {
-            showAccountTransactions(id);
-        }
+        selectedId = id;
+        prepareAccountActions();
+        accountActions.show(v);
     }
 
     @Override

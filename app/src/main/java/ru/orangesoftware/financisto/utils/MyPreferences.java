@@ -18,38 +18,6 @@ public class MyPreferences {
 
     private static final String DROPBOX_AUTH_TOKEN = "dropbox_auth_token";
     private static final String DROPBOX_AUTHORIZE = "dropbox_authorize";
-    private static final String ENTITY_SELECTOR_LIST = "list";
-    private static final String ENTITY_SELECTOR_FILTER = "filter";
-
-    public enum AccountSortOrder {
-        SORT_ORDER_ASC("sortOrder", true),
-        SORT_ORDER_DESC("sortOrder", false),
-        NAME("title", true),
-        LAST_TRANSACTION_ASC("lastTransactionDate", true),
-        LAST_TRANSACTION_DESC("lastTransactionDate", false);
-
-        public final String property;
-        public final boolean asc;
-
-        AccountSortOrder(String property, boolean asc) {
-            this.property = property;
-            this.asc = asc;
-        }
-    }
-
-    public enum BudgetsSortOrder {
-        DATE("startDate", false),
-        NAME("title", true),
-        AMOUNT("amount", false);
-
-        public final String property;
-        public final boolean asc;
-
-        BudgetsSortOrder(String property, boolean asc) {
-            this.property = property;
-            this.asc = asc;
-        }
-    }
 
     public enum StartupScreen {
         ACCOUNTS("accounts"),
@@ -62,18 +30,6 @@ public class MyPreferences {
         StartupScreen(String tag) {
             this.tag = tag;
         }
-    }
-
-    public static AccountSortOrder getAccountSortOrder(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        String sortOrder = sharedPreferences.getString("sort_accounts", AccountSortOrder.SORT_ORDER_DESC.name());
-        return AccountSortOrder.valueOf(sortOrder);
-    }
-
-    public static BudgetsSortOrder getBudgetsSortOrder(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        String sortOrder = sharedPreferences.getString("sort_budgets", BudgetsSortOrder.DATE.name());
-        return BudgetsSortOrder.valueOf(sortOrder);
     }
 
     public static long getLastAccount(Context context) {
@@ -118,11 +74,6 @@ public class MyPreferences {
 
     public static boolean isSetFocusOnAmountField(Context context) {
         return PreferenceManager.getDefaultSharedPreferences(context).getBoolean("ntsl_set_focus_on_amount_field", false);
-    }
-
-    public static boolean isProjectSelectorList(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return ENTITY_SELECTOR_LIST.equals(sharedPreferences.getString("project_selector", ENTITY_SELECTOR_FILTER));
     }
 
     /**
@@ -253,11 +204,6 @@ public class MyPreferences {
         return sharedPreferences.getBoolean("include_transfers_into_reports", false);
     }
 
-    public static boolean isShowRunningBalance(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return sharedPreferences.getBoolean("show_running_balance", true);
-    }
-
     private static final String DEFAULT = "default";
 
     /** Night mode for AppCompatDelegate from the "ui_theme" preference; dark unless chosen otherwise. */
@@ -316,11 +262,6 @@ public class MyPreferences {
         return sharedPreferences.getInt("auto_backup_time", 600);
     }
 
-    public static boolean isCollapseBlotterButtons(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return sharedPreferences.getBoolean("collapse_blotter_buttons", false);
-    }
-
     public static boolean shouldRebuildRunningBalance(Context context) {
         // bump the suffix to force one more rebuild after fixing a bug which corrupted running balances
         // (2: reconciling a split transaction added running balance rows for its splits;
@@ -367,14 +308,6 @@ public class MyPreferences {
         return preferences;
     }
 
-    public static boolean isQuickMenuEnabledForAccount(Context context) {
-        return getBoolean(context, "quick_menu_account_enabled", true);
-    }
-
-    public static boolean isQuickMenuEnabledForTransaction(Context context) {
-        return getBoolean(context, "quick_menu_transaction_enabled", true);
-    }
-
     public static String getDropboxAuthToken(Context context) {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         return sharedPreferences.getString(DROPBOX_AUTH_TOKEN, null);
@@ -418,10 +351,6 @@ public class MyPreferences {
 
     public static boolean isSeparateIncomeExpense(Context context) {
         return getBoolean(context, "hierarchical_category_selector_income_expense", false);
-    }
-
-    public static boolean isShowAccountLastTransactionDate(Context context) {
-        return getBoolean(context, "show_account_last_transaction_date", true);
     }
 
     public static boolean isPinHapticFeedbackEnabled(Context context) {

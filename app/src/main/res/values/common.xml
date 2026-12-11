@@ -102,18 +102,6 @@
 		<item>zh-CN</item>
 		<item>zh-TW</item>
 	</string-array>
-	<string-array name="sort_accounts_values">
-		<item>SORT_ORDER_ASC</item>
-		<item>SORT_ORDER_DESC</item>
-		<item>NAME</item>
-        <item>LAST_TRANSACTION_ASC</item>
-        <item>LAST_TRANSACTION_DESC</item>
-    </string-array>
-	<string-array name="sort_budgets_values">
-		<item>DATE</item>
-		<item>NAME</item>
-		<item>AMOUNT</item>
-	</string-array>
 	<string-array name="report_reference_period_values">
 		<item>3</item>
 		<item>6</item>

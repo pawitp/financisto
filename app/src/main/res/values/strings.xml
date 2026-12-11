@@ -145,22 +145,6 @@
     <string name="sort_order">Sort Order</string>
     <string name="whats_new">What\'s new</string>
     <string name="user_interface">User interface</string>
-    <string name="sort_accounts">Sort accounts</string>
-    <string name="sort_accounts_summary">Define sort order for accounts list (requires restart)</string>
-    <string-array name="sort_accounts_entities">
-        <item>By Sort Order (Asc)</item>
-        <item>By Sort Order (Desc)</item>
-        <item>By Name</item>
-        <item>By Last Transaction (Asc)</item>
-        <item>By Last Transaction (Desc)</item>
-    </string-array>
-    <string name="sort_budgets">Sort budgets</string>
-    <string name="sort_budgets_summary">Define sort order for the budgets list</string>
-    <string-array name="sort_budgets_entities">
-        <item>By Start Date</item>
-        <item>By Name</item>
-        <item>By Amount</item>
-    </string-array>
     <string-array name="sort_blotter_entries">
         <item>Newer to Older</item>
         <item>Older to Newer</item>
@@ -336,8 +320,6 @@
 
     <string name="empty_report">Empty report</string>
 
-    <string name="show_running_balance">Show running balance</string>
-    <string name="show_running_balance_summary">Show account running balance in the blotter (requires restart)</string>
 
     <string name="new_currency">New currency…</string>
 
@@ -384,10 +366,6 @@
 
     <string name="license">License</string>
 
-    <string name="quick_menu_account_enabled">Accounts quick-menu</string>
-    <string name="quick_menu_account_enabled_summary">Enable one-tap menu in the Accounts</string>
-    <string name="quick_menu_transaction_enabled">Blotter quick-menu</string>
-    <string name="quick_menu_transaction_enabled_summary">Enable one-tap menu in the Blotter</string>
 
     <string name="dropbox">Dropbox</string>
     <string name="dropbox_authorize">Authorize</string>
@@ -430,8 +408,6 @@
     <string name="not_available">N/A</string>
     <string name="rate_not_available_on_date_error" formatted="false">No exchange rate specified on %s to calculate between %s and %s</string>
 
-    <string name="collapse_blotter_buttons">Collapse Blotter buttons</string>
-    <string name="collapse_blotter_buttons_summary">Group the New Transaction and Transfer buttons together (requires restart)</string>
 
     <string name="is_active">Is active</string>
 
@@ -449,12 +425,6 @@
     <string name="purge_account_in_progress">Deleting old transactions…</string>
     <string name="purge_account_unable_to_do_backup">Unable to do database backup, aborting…</string>
 
-    <string name="show_account_last_transaction_date">Last transaction date</string>
-    <string name="show_account_last_transaction_date_summary">Show last transaction date for on accounts list screen (requires restart)</string>
-    <string name="accounts_list_screen">Accounts List</string>
-    <string name="accounts_list_screen_summary">Preferences for accounts list screen</string>
-    <string name="blotter_screen">Blotter</string>
-    <string name="blotter_screen_summary">Preferences for blotter screen</string>
     <string name="more_options">More options</string>
     <string name="show_all_closed_accounts">Show all closed accounts</string>
     <string name="startup_screen">Startup screen</string>
@@ -542,15 +512,8 @@
     <string name="set_focus_on_amount_field_summary">Automatically set focus on amount field for new transactions</string>
     <string name="inactive">Inactive</string>
 
-    <string name="entity_selector">Entity Selector</string>
-    <string name="project_selector_title">Project selector</string>
-    <string name="entity_selector_summary">Show list or filter on tap</string>
 
 
-    <string-array name="entity_selector_entities">
-        <item>Show Filter</item>
-        <item>Show List</item>
-    </string-array>
 
     <!-- Sync to server -->
     <string name="sync_category">Sync to server</string>

@@ -50,9 +50,4 @@ public class ProjectSelector<A extends AbstractActivity> extends MyEntitySelecto
         return TransactionUtils.projectFilterAdapter(activity, em);
     }
 
-    @Override
-    protected boolean isListPickConfigured() {
-        return MyPreferences.isProjectSelectorList(activity);
-    }
-
 }

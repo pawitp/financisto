@@ -34,48 +34,6 @@
             android:summary="@string/startup_screen_summary"
             android:title="@string/startup_screen" />
         <PreferenceScreen
-            android:key="accounts_list_screen"
-            android:summary="@string/accounts_list_screen_summary"
-            android:title="@string/accounts_list_screen">
-            <CheckBoxPreference
-                android:defaultValue="true"
-                android:key="quick_menu_account_enabled"
-                android:summary="@string/quick_menu_account_enabled_summary"
-                android:title="@string/quick_menu_account_enabled" />
-            <CheckBoxPreference
-                android:defaultValue="true"
-                android:key="show_account_last_transaction_date"
-                android:summary="@string/show_account_last_transaction_date_summary"
-                android:title="@string/show_account_last_transaction_date" />
-            <ListPreference
-                android:defaultValue="SORT_ORDER_DESC"
-                android:entries="@array/sort_accounts_entities"
-                android:entryValues="@array/sort_accounts_values"
-                android:key="sort_accounts"
-                android:summary="@string/sort_accounts_summary"
-                android:title="@string/sort_accounts" />
-        </PreferenceScreen>
-        <PreferenceScreen
-            android:key="blotter_screen"
-            android:summary="@string/blotter_screen_summary"
-            android:title="@string/blotter_screen">
-            <CheckBoxPreference
-                android:defaultValue="true"
-                android:key="quick_menu_transaction_enabled"
-                android:summary="@string/quick_menu_transaction_enabled_summary"
-                android:title="@string/quick_menu_transaction_enabled" />
-            <CheckBoxPreference
-                android:defaultValue="false"
-                android:key="collapse_blotter_buttons"
-                android:summary="@string/collapse_blotter_buttons_summary"
-                android:title="@string/collapse_blotter_buttons" />
-            <CheckBoxPreference
-                android:defaultValue="true"
-                android:key="show_running_balance"
-                android:summary="@string/show_running_balance_summary"
-                android:title="@string/show_running_balance" />
-        </PreferenceScreen>
-        <PreferenceScreen
             android:key="transaction_screen"
             android:summary="@string/transaction_screen_summary"
             android:title="@string/transaction_screen">
@@ -256,26 +214,6 @@
             android:key="openexchangerates_app_id"
             android:summary="@string/openexchangerates_app_id_summary"
             android:title="@string/openexchangerates_app_id" />
-    </PreferenceCategory>
-
-    <PreferenceCategory android:title="@string/entity_selector">
-        <ListPreference
-            android:defaultValue="filter"
-            android:entries="@array/entity_selector_entities"
-            android:entryValues="@array/entity_selector_values"
-            android:key="project_selector"
-            android:summary="@string/entity_selector_summary"
-            android:title="@string/project_selector_title" />
-    </PreferenceCategory>
-
-    <PreferenceCategory android:title="@string/sort_order">
-        <ListPreference
-            android:defaultValue="DATE"
-            android:entries="@array/sort_budgets_entities"
-            android:entryValues="@array/sort_budgets_values"
-            android:key="sort_budgets"
-            android:summary="@string/sort_budgets_summary"
-            android:title="@string/sort_budgets" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/other">

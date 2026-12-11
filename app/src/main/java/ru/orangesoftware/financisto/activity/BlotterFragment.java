@@ -35,10 +35,8 @@ import ru.orangesoftware.financisto.filter.WhereFilter;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.utils.IntegrityCheckRunningBalance;
 import ru.orangesoftware.financisto.utils.MenuItemInfo;
-import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.view.NodeInflater;
 
-import static ru.orangesoftware.financisto.utils.MyPreferences.isQuickMenuEnabledForTransaction;
 
 public class BlotterFragment extends AbstractListFragment {
 
@@ -135,7 +133,7 @@ public class BlotterFragment extends AbstractListFragment {
             blotterFilter = WhereFilter.fromSharedPreferences(getFilterPreferences());
         }
 
-        showAllBlotterButtons = !isAccountBlotter && !MyPreferences.isCollapseBlotterButtons(requireContext());
+        showAllBlotterButtons = !isAccountBlotter;
 
         if (showAllBlotterButtons) {
             bTransfer = findViewById(R.id.bTransfer);
@@ -427,12 +425,8 @@ public class BlotterFragment extends AbstractListFragment {
 
     @Override
     protected void onItemClick(View v, int position, long id) {
-        if (isQuickMenuEnabledForTransaction(requireContext())) {
-            selectedId = id;
-            transactionActions.show(v);
-        } else {
-            showTransactionInfo(id);
-        }
+        selectedId = id;
+        transactionActions.show(v);
     }
 
     @Override

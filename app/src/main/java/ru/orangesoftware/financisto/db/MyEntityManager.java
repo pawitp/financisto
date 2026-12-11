@@ -10,8 +10,6 @@ import ru.orangesoftware.financisto.filter.Criteria;
 import ru.orangesoftware.financisto.filter.WhereFilter;
 import ru.orangesoftware.financisto.model.*;
 import ru.orangesoftware.financisto.model.Currency;
-import ru.orangesoftware.financisto.utils.MyPreferences;
-import ru.orangesoftware.financisto.utils.MyPreferences.AccountSortOrder;
 import ru.orangesoftware.financisto.utils.RecurUtils;
 import ru.orangesoftware.financisto.utils.RecurUtils.Recur;
 import ru.orangesoftware.financisto.utils.StringUtil;
@@ -151,13 +149,8 @@ public abstract class MyEntityManager extends EntityManager {
     }
 
     private Cursor sortAccounts(Query<Account> q) {
-        AccountSortOrder sortOrder = MyPreferences.getAccountSortOrder(context);
         q.desc("isActive");
-        if (sortOrder.asc) {
-            q.asc(sortOrder.property);
-        } else {
-            q.desc(sortOrder.property);
-        }
+        q.desc("sortOrder");
         return q.asc("title").execute();
     }
 
@@ -323,19 +316,7 @@ public abstract class MyEntityManager extends EntityManager {
             long end = c.getLongValue2();
             q.where(Expressions.and(Expressions.lte("startDate", end), Expressions.gte("endDate", start)));
 
-            switch (MyPreferences.getBudgetsSortOrder(context)) {
-                case DATE:
-                    q.desc("startDate");
-                    break;
-
-                case NAME:
-                    q.asc("title");
-                    break;
-
-                case AMOUNT:
-                    q.desc("amount");
-                    break;
-            }
+            q.desc("startDate");
         }
         try (Cursor cursor = q.execute()) {
             ArrayList<Budget> list = new ArrayList<>();

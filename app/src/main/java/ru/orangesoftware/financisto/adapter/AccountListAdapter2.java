@@ -29,7 +29,6 @@ import ru.orangesoftware.financisto.model.AccountType;
 import ru.orangesoftware.financisto.model.CardIssuer;
 import ru.orangesoftware.financisto.datetime.DateUtils;
 import ru.orangesoftware.financisto.model.ElectronicPaymentType;
-import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.utils.Utils;
 import ru.orangesoftware.orb.EntityManager;
 
@@ -38,13 +37,11 @@ public class AccountListAdapter2 extends CursorItemAdapter<AccountListAdapter2.A
 
     private final Utils u;
     private DateTimeFormatter df;
-    private boolean isShowAccountLastTransactionDate;
 
     public AccountListAdapter2(Context context, Cursor c) {
         super(context, c);
         this.u = new Utils(context);
         this.df = DateUtils.getShortDateFormat(context);
-        this.isShowAccountLastTransactionDate = MyPreferences.isShowAccountLastTransactionDate(context);
     }
 
     @Override
@@ -86,7 +83,7 @@ public class AccountListAdapter2 extends CursorItemAdapter<AccountListAdapter2.A
         v.topView.setText(sb.toString());
 
         long date = a.creationDate;
-        if (isShowAccountLastTransactionDate && a.lastTransactionDate > 0) {
+        if (a.lastTransactionDate > 0) {
             date = a.lastTransactionDate;
         }
         v.bottomView.setText(DateUtils.format(df, date));
