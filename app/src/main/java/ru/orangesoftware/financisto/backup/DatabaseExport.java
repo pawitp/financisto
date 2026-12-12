@@ -55,13 +55,19 @@ public class DatabaseExport extends Export {
         bw.write("DATABASE_VERSION:");
         bw.write(String.valueOf(db.getVersion()));
         bw.write("\n");
-        bw.write("#START\n");
+        bw.write("FORMAT:2\n#START\n");
     }
 
     @Override
     protected void writeBody(BufferedWriter bw) throws IOException {
-        for (String tableName : BACKUP_TABLES) {
-            exportTable(bw, tableName);
+        db.beginTransactionNonExclusive();
+        try {
+            for (String tableName : BACKUP_TABLES) {
+                exportTable(bw, tableName);
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
         }
     }
 
@@ -91,7 +97,7 @@ public class DatabaseExport extends Export {
                         if (value != null) {
                             bw.write(colName);
                             bw.write(":");
-                            bw.write(removeNewLine(value));
+                            bw.write(escape(value));
                             bw.write("\n");
                         }
                     }
@@ -101,8 +107,8 @@ public class DatabaseExport extends Export {
         }
     }
 
-    private static String removeNewLine(String value) {
-        return value.replace('\n', ' ');
+    private static String escape(String value) {
+        return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A");
     }
 
 }

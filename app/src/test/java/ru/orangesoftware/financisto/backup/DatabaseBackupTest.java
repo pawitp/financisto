@@ -117,6 +117,41 @@ public class DatabaseBackupTest extends AbstractImportExportTest {
         assertExistingTransaction();
     }
 
+    @Test
+    public void rejectsMalformedBackupsWithoutReplacingData() throws Exception {
+        String header = "PACKAGE:" + getContext().getPackageName() + "\n#START\n";
+        for (String content : new String[]{"#END", header + "#END",
+                header + "$ENTITY:running_balance\n_id:1\n$$\n#END",
+                header + "$ENTITY:account\n_id:1\n$ENTITY:account\n_id:2\n$$\n#END"}) {
+            Files.writeString(backupFolder.getRoot().toPath().resolve("bad.backup"), content);
+            assertThrows(IOException.class, () -> restoreDatabase("bad.backup"));
+            assertExistingTransaction();
+        }
+    }
+
+    @Test
+    public void rollsBackDuplicateRows() throws Exception {
+        String name = backupDatabase(false);
+        String backup = fileAsString(name);
+        String account = backup.substring(backup.indexOf("$ENTITY:account"), backup.indexOf("$$") + 2);
+        Files.writeString(backupFolder.getRoot().toPath().resolve(name), backup.replace("#END", account + "\n#END"));
+        Account added = createSecondAccount();
+        assertThrows(android.database.sqlite.SQLiteException.class, () -> restoreDatabase(name));
+        assertNotNull(db.getAccount(added.id));
+        assertExistingTransaction();
+    }
+
+    @Test
+    public void rollsBackFailedBalanceRebuild() throws Exception {
+        String name = backupDatabase(false);
+        Account added = createSecondAccount();
+        db.db().execSQL("CREATE TEMP TRIGGER fail_rebuild BEFORE INSERT ON running_balance " +
+                "BEGIN SELECT RAISE(ABORT, 'repair failed'); END");
+        assertThrows(android.database.sqlite.SQLiteException.class, () -> restoreDatabase(name));
+        assertNotNull(db.getAccount(added.id));
+        assertExistingTransaction();
+    }
+
     private void assertExistingTransaction() {
         assertEquals("My Cash Account", db.getAccount(a1.id).title);
         List<TransactionInfo> transactions = db.getTransactionsForAccount(a1.id);
@@ -143,6 +178,7 @@ public class DatabaseBackupTest extends AbstractImportExportTest {
             assertEquals("VERSION_CODE:" + pi.getLongVersionCode(), br.readLine());
             assertEquals("VERSION_NAME:" + pi.versionName, br.readLine());
             assertEquals("DATABASE_VERSION:" + db.db().getVersion(), br.readLine());
+            assertEquals("FORMAT:2", br.readLine());
             assertEquals("#START", br.readLine());
         }
 
@@ -162,7 +198,7 @@ public class DatabaseBackupTest extends AbstractImportExportTest {
         List<Account> accounts = db.getAllAccountsList();
         assertEquals(1, accounts.size());
         assertEquals("My Cash Account", accounts.get(0).title);
-        assertEquals("AAA BBB:CCC", accounts.get(0).note);
+        assertEquals("AAA\nBBB:CCC", accounts.get(0).note);
     }
 
     private String fileAsString(String backupFile) throws IOException {

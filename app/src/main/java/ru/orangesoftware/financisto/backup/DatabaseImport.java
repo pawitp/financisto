@@ -101,15 +101,26 @@ public class DatabaseImport extends FullDatabaseImport {
     }
 
     private void recoverDatabase(BufferedReader br) throws IOException {
-        boolean insideEntity = false;
-        ContentValues values = new ContentValues();
+        if (!("PACKAGE:" + context.getPackageName()).equals(br.readLine())) {
+            throw new IOException("Invalid backup package");
+        }
+        boolean escaped = false;
         String line;
-        String tableName = null;
+        while (!"#START".equals(line = br.readLine())) {
+            if ("FORMAT:2".equals(line)) {
+                escaped = true;
+            } else if (line == null || !(line.startsWith("VERSION_CODE:") ||
+                    line.startsWith("VERSION_NAME:") || line.startsWith("DATABASE_VERSION:"))) {
+                throw new IOException("Invalid backup header");
+            }
+        }
+
         long rowNum = 0;
+        boolean restored = false;
         while ((line = br.readLine()) != null) {
             if ("#END".equals(line)) {
-                if (insideEntity) {
-                    throw new IOException("Backup ends with an incomplete record");
+                if (!restored) {
+                    throw new IOException("Empty backup");
                 }
                 // Read through EOF so gzip verifies its trailer before the restore commits.
                 while ((line = br.readLine()) != null) {
@@ -119,43 +130,49 @@ public class DatabaseImport extends FullDatabaseImport {
                 }
                 return;
             }
-            if (line.startsWith("$")) {
-                if ("$$".equals(line)) {
-                    if (tableName != null && values.size() > 0) {
-                        if (shouldRestoreTable(tableName)) {
-                            cleanupValues(tableName, values);
-                            if (values.size() > 0) {
-                                // if old dump format - then just adding sequential default order
-                                if (tableHasOrder(tableName) && !values.containsKey(DEF_SORT_COL)) {
-                                    values.put(DEF_SORT_COL, ++rowNum);
-                                }
-                                db.insert(tableName, null, values);
-                            }
-                        }
-                        tableName = null;
-                        insideEntity = false;
-
-                    }
-                } else {
-                    int i = line.indexOf(":");
-                    if (i > 0) {
-                        tableName = line.substring(i + 1);
-                        insideEntity = true;
-                        values.clear();
-                    }
-                }
-            } else {
-                if (insideEntity) {
-                    int i = line.indexOf(":");
-                    if (i > 0) {
-                        String columnName = line.substring(0, i);
-                        String value = line.substring(i + 1);
-                        values.put(columnName, value);
-                    }
-                }
+            if (!line.startsWith("$ENTITY:")) {
+                throw new IOException("Expected backup record");
             }
+            String tableName = line.substring("$ENTITY:".length());
+            if (!Arrays.asList(Backup.BACKUP_TABLES).contains(tableName)) {
+                throw new IOException("Unknown backup table");
+            }
+            ContentValues values = readRecord(br, escaped);
+            cleanupValues(tableName, values);
+            if (values.size() == 0) {
+                continue; // Legacy system entities are recreated during the integrity repair.
+            }
+            if (tableHasOrder(tableName) && !values.containsKey(DEF_SORT_COL)) {
+                values.put(DEF_SORT_COL, ++rowNum);
+            }
+            db.insertOrThrow(tableName, null, values);
+            restored = true;
         }
         throw new EOFException("Backup is incomplete: missing #END marker");
+    }
+
+    private ContentValues readRecord(BufferedReader br, boolean escaped) throws IOException {
+        ContentValues values = new ContentValues();
+        String line;
+        while ((line = br.readLine()) != null) {
+            if ("$$".equals(line) && values.size() > 0) {
+                return values;
+            }
+            int separator = line.indexOf(':');
+            if (separator <= 0 || line.startsWith("$") || line.startsWith("#")) {
+                throw new IOException("Invalid backup field");
+            }
+            String column = line.substring(0, separator);
+            if (values.containsKey(column)) {
+                throw new IOException("Duplicate backup field");
+            }
+            String value = line.substring(separator + 1);
+            if (escaped) {
+                value = value.replace("%0A", "\n").replace("%0D", "\r").replace("%25", "%");
+            }
+            values.put(column, value);
+        }
+        throw new EOFException("Incomplete backup record");
     }
 
     private void runRestoreAlterscripts() throws IOException {
@@ -164,13 +181,9 @@ public class DatabaseImport extends FullDatabaseImport {
         }
     }
 
-    private boolean shouldRestoreTable(String tableName) {
-        return true;
-    }
-
     private void cleanupValues(String tableName, ContentValues values) {
         // remove system entities
-        Integer id = values.getAsInteger("_id");
+        Long id = values.getAsLong("_id");
         if (id != null && id <= 0) {
             Log.w("Financisto", "Removing system entity: " + values);
             values.clear();
@@ -195,17 +208,6 @@ public class DatabaseImport extends FullDatabaseImport {
             final String[] columnNames = c.getColumnNames();
             removeUnknownColumns(values, columnNames, tableName);
         }
-
-        /*
-        if ("account".equals(tableName)) {
-            values.remove("sort_order");
-            String type = values.getAsString("type");
-            if ("PAYPAL".equals(type)) {
-                values.put("type", AccountType.ELECTRONIC.name());
-                values.put("card_issuer", ElectronicPaymentType.PAYPAL.name());
-            }
-        }
-        */
     }
 
     private void removeUnknownColumns(ContentValues values, String[] columnNames, String tableName) {

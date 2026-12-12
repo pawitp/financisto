@@ -1375,7 +1375,7 @@ public class DatabaseAdapter extends MyEntityManager {
                     if (rate == ExchangeRate.NA) {
                         return new Total(homeCurrency, TotalError.lastRateError(account.currency));
                     } else {
-                        total = total.add(BigDecimal.valueOf(rate.rate * account.totalAmount));
+                        total = total.add(BigDecimal.valueOf(rate.rate).multiply(BigDecimal.valueOf(account.totalAmount)));
                     }
                 }
             }
@@ -1524,8 +1524,6 @@ public class DatabaseAdapter extends MyEntityManager {
             restoreProjects();
             restoreLocations();
             db.setTransactionSuccessful();
-        } catch (Exception e) {
-            Log.e("Financisto", "Unable to restore system entities", e);
         } finally {
             db.endTransaction();
         }

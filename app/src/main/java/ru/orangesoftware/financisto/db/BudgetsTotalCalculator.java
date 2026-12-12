@@ -135,7 +135,7 @@ public class BudgetsTotalCalculator {
     }
 
     private BigDecimal convert(ExchangeRate r, long spent) {
-        return BigDecimal.valueOf(r.rate*spent);
+        return BigDecimal.valueOf(r.rate).multiply(BigDecimal.valueOf(spent));
     }
 
     private <T extends MyEntity> String getChecked(Map<Long, T> entities, String s) {

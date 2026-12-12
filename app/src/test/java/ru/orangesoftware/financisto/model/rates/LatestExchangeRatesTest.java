@@ -65,6 +65,12 @@ public class LatestExchangeRatesTest extends AbstractDbTest {
         assertTrue(ExchangeRate.NA == rate);
     }
 
+    @Test public void preservesRatePrecisionInAccountTotals() {
+        AccountBuilder.withDb(db).title("Cash").currency(c1).total(10000).create();
+        RateBuilder.withDb(db).from(c1).to(c2).at(DateTime.date(2012, 1, 17)).rate(0.9).create();
+        assertEquals(9000, db.getAccountsTotal(c2).balance);
+    }
+
     @Test public void should_calculate_accounts_total_in_home_currency() {
         AccountBuilder.withDb(db).title("Cash").currency(c1).total(500).create();
         AccountBuilder.withDb(db).title("Bank").currency(c2).total(1200).create();
