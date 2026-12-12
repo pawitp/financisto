@@ -31,6 +31,7 @@ public class AboutActivity extends BaseActivity {
             "file:///android_asset/about.htm",
     };
     private static final int[] TITLES = {R.string.whats_new, R.string.privacy_policy, R.string.license, R.string.about};
+    private static final int[] ICONS = {R.drawable.ic_about_whats_new, R.drawable.ic_about_privacy, R.drawable.ic_about_license, R.drawable.ic_about_info};
 
     private WebView webView;
 
@@ -42,8 +43,8 @@ public class AboutActivity extends BaseActivity {
         binding = AboutBinding.inflate(getLayoutInflater(), findViewById(android.R.id.content), false);
         setContentView(binding.getRoot());
         TabLayout tabs = binding.tabs;
-        for (int titleId : TITLES) {
-            tabs.addTab(tabs.newTab().setText(titleId).setIcon(R.drawable.ic_tab_about));
+        for (int i = 0; i < TITLES.length; i++) {
+            tabs.addTab(tabs.newTab().setText(TITLES[i]).setIcon(ICONS[i]));
         }
         webView = binding.webView;
         webView.setBackgroundColor(getColor(R.color.ui_background));

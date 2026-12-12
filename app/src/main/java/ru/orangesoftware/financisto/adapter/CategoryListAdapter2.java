@@ -104,7 +104,10 @@ public class CategoryListAdapter2 extends ItemListAdapter<CategoryListAdapter2.H
 		title.setText(c.title);
         int padding  = levelPadding*(c.level-1);
 		if (c.hasChildren()) {
-			span.setImageDrawable(state.contains(c.id) ? expandedDrawable : collapsedDrawable);
+			boolean expanded = state.contains(c.id);
+			span.setImageDrawable(expanded ? expandedDrawable : collapsedDrawable);
+			span.setContentDescription(c.title);
+			span.setStateDescription(span.getContext().getString(expanded ? R.string.expanded : R.string.collapsed));
 			span.setClickable(true);
 			span.setOnClickListener(new OnClickListener(){
 				@Override

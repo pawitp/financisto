@@ -10,6 +10,7 @@
       Denis Solonenko - initial API and implementation
 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-  <item android:id="@android:id/background" android:drawable="@android:drawable/btn_default" />
-  <item android:id="@android:id/toggle" android:drawable="@drawable/btn_toggle_income_expense" />
+  <item android:id="@android:id/background" android:drawable="@drawable/ui_button_bg" />
+  <!-- Centred at its own size; the vector would otherwise stretch to the button. -->
+  <item android:id="@android:id/toggle" android:gravity="center" android:drawable="@drawable/btn_toggle_income_expense" />
 </layer-list>

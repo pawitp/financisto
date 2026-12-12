@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transaction status "reconciled": a disc in the status colour with a white tick. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/status_reconciled_icon"
+        android:pathData="M12,1.5a10.5,10.5 0,1 1,0 21a10.5,10.5 0,1 1,0 -21z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M9.9,16.6L5.4,12.1l1.6,-1.6 2.9,2.9 7.1,-7.1 1.6,1.6z" />
+</vector>

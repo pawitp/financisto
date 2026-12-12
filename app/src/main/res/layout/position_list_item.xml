@@ -15,10 +15,8 @@
 	
 	<ImageView android:id="@+id/icon" android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:layout_alignParentTop="true"
-		android:layout_alignWithParentIfMissing="true"
-		android:layout_marginTop="8dip" 
-		android:layout_marginLeft="11dip"	android:layout_alignParentBottom="true"/>
+		android:layout_centerVertical="true"
+		android:layout_marginLeft="24dp"/>
 
 	<TextView android:id="@+id/line1" android:layout_width="wrap_content"
 		android:layout_height="wrap_content" android:layout_toRightOf="@id/icon"
@@ -26,6 +24,6 @@
 		android:layout_alignWithParentIfMissing="true"
 		android:textAppearance="?android:attr/textAppearanceLarge"
 		android:maxLines="1" android:gravity="center_vertical"
-		android:layout_marginLeft="11dip"
+		android:layout_marginLeft="16dp"
 		android:ellipsize="end" android:textColor="@color/ui_text" android:text="line1"/>
 </RelativeLayout>

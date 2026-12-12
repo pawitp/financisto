@@ -51,4 +51,7 @@
     <!-- the banner on a suggested change that can't be applied -->
     <color name="suggestion_warning_background">#FFF0DC</color>
     <color name="suggestion_warning_text">#5A2D00</color>
+    <!-- Transaction status icon discs: lighter in the dark theme so they stand out on dark buttons. -->
+    <color name="status_reconciled_icon">#006A25</color>
+    <color name="status_unreconciled_icon">#737373</color>
 </resources>

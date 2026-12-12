@@ -296,6 +296,7 @@
     <string name="other">Other</string>
     <string name="expanded">Expanded</string>
     <string name="collapsed">Collapsed</string>
+    <string name="pie_chart">Pie chart</string>
     <string name="transaction_status">Status</string>
     <string name="transaction_status_unreconciled">Unreconciled</string>
     <string name="transaction_status_reconciled">Reconciled</string>

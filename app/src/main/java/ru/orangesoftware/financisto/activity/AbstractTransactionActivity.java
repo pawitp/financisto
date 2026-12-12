@@ -344,6 +344,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     private void selectStatus(TransactionStatus transactionStatus) {
         transaction.status = transactionStatus;
         status.setImageResource(transactionStatus.iconId);
+        status.setStateDescription(getString(transactionStatus.titleId));
     }
 
     /** A transaction typed in from scratch: not an edit, a duplicate or a suggested change. */

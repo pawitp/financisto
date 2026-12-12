@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- selected state -->
-    <item android:drawable="@drawable/ic_tab_reports_selected"
-          android:state_selected="true"
-          android:state_pressed="false" />
-    <!-- unselected state (default) -->
-    <item android:drawable="@drawable/ic_tab_reports_unselected" />
-</selector>
+<!-- Main tab icon; TabLayout tints it (tabIconTint). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4,6h4v12H4zM10,11h4v7h-4zM16,3h4v15h-4zM3,19.5h18V21H3z" />
+</vector>

@@ -59,6 +59,9 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
         LayoutInflater layoutInflater = LayoutInflater.from(this);
         CategoryTitleBinding title = CategoryTitleBinding.inflate(layoutInflater, titleLayout);
         incomeExpenseButton = title.toggle;
+        // The button shows only a minus or plus; screen readers say the type instead of "on"/"off".
+        incomeExpenseButton.setOnCheckedChangeListener((button, isChecked) -> announceType(isChecked));
+        announceType(incomeExpenseButton.isChecked());
         categoryTitle = title.primary;
         LinearLayout layout = binding.layout;
         x.addEditNode(layout, R.string.title, titleLayout);
@@ -105,6 +108,10 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
                 category.makeThisCategoryExpense();
             }
         }
+    }
+
+    private void announceType(boolean income) {
+        incomeExpenseButton.setStateDescription(getString(income ? R.string.income : R.string.expense));
     }
 
     private void editCategory() {

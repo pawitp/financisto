@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- selected state -->
-    <item android:drawable="@drawable/ic_tab_menu_selected"
-          android:state_selected="true"
-          android:state_pressed="false" />
-    <!-- unselected state (default) -->
-    <item android:drawable="@drawable/ic_tab_menu_unselected" />
-</selector>
+<!-- Main tab icon; TabLayout tints it (tabIconTint). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M3,18h18v-2H3v2zM3,13h18v-2H3v2zM3,6v2h18V6H3z" />
+</vector>

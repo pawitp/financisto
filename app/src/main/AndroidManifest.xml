@@ -56,7 +56,6 @@
             android:name=".activity.TransactionActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="true"
-            android:icon="@drawable/icon_transaction"
             android:label="@string/transaction"
             android:taskAffinity=".TransactionActivity"
             android:windowSoftInputMode="stateAlwaysHidden|adjustResize">
@@ -72,7 +71,6 @@
             android:name=".activity.TransferActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="true"
-            android:icon="@drawable/icon_transfer"
             android:label="@string/transfer"
             android:taskAffinity=".TransferActivity"
             android:windowSoftInputMode="stateAlwaysHidden|adjustResize">
@@ -99,7 +97,6 @@
         <activity
             android:name=".activity.RecurActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:icon="@drawable/icon_transfer"
             android:label="@string/recur"
             android:theme="@style/AppTheme.Dialog" />
 

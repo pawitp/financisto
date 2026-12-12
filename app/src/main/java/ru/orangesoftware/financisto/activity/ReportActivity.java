@@ -133,6 +133,7 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
         String incomeExpenseTitle = getString(incomeExpenseState.getTitleId());
         setTitle(reportTitle+" ("+incomeExpenseTitle+")");
         bToggle.setImageDrawable(getDrawable(incomeExpenseState.getIconId()));
+        bToggle.setContentDescription(incomeExpenseTitle);
     }
 
     private void showPieChart() {

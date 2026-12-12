@@ -192,35 +192,35 @@ public class CategoryListFragment extends AbstractListFragment {
         public abstract boolean execute(CategoryTree<Category> tree, int pos);
     }
 
-    private final PositionAction top = new PositionAction(R.drawable.ic_btn_round_top, R.string.position_move_top) {
+    private final PositionAction top = new PositionAction(R.drawable.ic_position_top, R.string.position_move_top) {
         @Override
         public boolean execute(CategoryTree<Category> tree, int pos) {
             return tree.moveCategoryToTheTop(pos);
         }
     };
 
-    private final PositionAction up = new PositionAction(R.drawable.ic_btn_round_up, R.string.position_move_up) {
+    private final PositionAction up = new PositionAction(R.drawable.ic_position_up, R.string.position_move_up) {
         @Override
         public boolean execute(CategoryTree<Category> tree, int pos) {
             return tree.moveCategoryUp(pos);
         }
     };
 
-    private final PositionAction down = new PositionAction(R.drawable.ic_btn_round_down, R.string.position_move_down) {
+    private final PositionAction down = new PositionAction(R.drawable.ic_position_down, R.string.position_move_down) {
         @Override
         public boolean execute(CategoryTree<Category> tree, int pos) {
             return tree.moveCategoryDown(pos);
         }
     };
 
-    private final PositionAction bottom = new PositionAction(R.drawable.ic_btn_round_bottom, R.string.position_move_bottom) {
+    private final PositionAction bottom = new PositionAction(R.drawable.ic_position_bottom, R.string.position_move_bottom) {
         @Override
         public boolean execute(CategoryTree<Category> tree, int pos) {
             return tree.moveCategoryToTheBottom(pos);
         }
     };
 
-    private final PositionAction sortByTitle = new PositionAction(R.drawable.ic_btn_round_sort_by_title, R.string.sort_by_title) {
+    private final PositionAction sortByTitle = new PositionAction(R.drawable.ic_position_sort_by_title, R.string.sort_by_title) {
         @Override
         public boolean execute(CategoryTree<Category> tree, int pos) {
             return tree.sortByTitle();

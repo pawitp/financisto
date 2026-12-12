@@ -50,7 +50,8 @@
         <ImageButton
             android:id="@+id/bPieChart"
             style="@style/BottomBarButton"
-            android:src="@drawable/ic_tab_budgets" />
+            android:contentDescription="@string/pie_chart"
+            android:src="@drawable/ic_report_pie_chart" />
 
         <include layout="@layout/total_text" />
     </LinearLayout>

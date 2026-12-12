@@ -36,4 +36,6 @@
     <!-- the banner on a suggested change that can't be applied -->
     <color name="suggestion_warning_background">#3B2A12</color>
     <color name="suggestion_warning_text">#FFDDB0</color>
+    <color name="status_reconciled_icon">#2E9E4F</color>
+    <color name="status_unreconciled_icon">#8F979B</color>
 </resources>

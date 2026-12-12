@@ -37,7 +37,7 @@
         android:adjustViewBounds="false"
         android:paddingRight="10dp"
         android:scaleType="fitEnd"
-        android:src="@drawable/ic_blotter_income" />
+        android:src="@drawable/ic_action_arrow_left_bottom" />
 
     <TextView
         android:id="@+id/top"

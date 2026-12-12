@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Income side of the category editor's income/expense toggle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/category_toggle_income"
+        android:pathData="M10.5,5h3v5.5H19v3h-5.5V19h-3v-5.5H5v-3h5.5z" />
+</vector>
