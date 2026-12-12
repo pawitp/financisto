@@ -37,11 +37,11 @@ public abstract class FullDatabaseImport {
         try {
             cleanDatabase();
             restoreDatabase();
+            new IntegrityFix(dbAdapter).fix();
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
         }
-        new IntegrityFix(dbAdapter).fix();
         CurrencyCache.initialize(dbAdapter);
         // Every row was replaced: the sync server gets a full copy rather than the log of it.
         SyncEngine.onDatabaseReplaced(context, db);

@@ -50,7 +50,7 @@ public class RateBuilder {
         return this;
     }
 
-    public RateBuilder rate(float rate) {
+    public RateBuilder rate(double rate) {
         r.rate = rate;
         return this;
     }

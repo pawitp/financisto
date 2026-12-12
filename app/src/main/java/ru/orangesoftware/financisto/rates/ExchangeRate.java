@@ -32,7 +32,7 @@ public class ExchangeRate implements Comparable<ExchangeRate> {
         r.fromCurrencyId = c.getLong(DatabaseHelper.ExchangeRateColumns.from_currency_id.ordinal());
         r.toCurrencyId = c.getLong(DatabaseHelper.ExchangeRateColumns.to_currency_id.ordinal());
         r.date = c.getLong(DatabaseHelper.ExchangeRateColumns.rate_date.ordinal());
-        r.rate = c.getFloat(DatabaseHelper.ExchangeRateColumns.rate.ordinal());
+        r.rate = c.getDouble(DatabaseHelper.ExchangeRateColumns.rate.ordinal());
         return r;
     }
 
