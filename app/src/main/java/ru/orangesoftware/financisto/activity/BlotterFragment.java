@@ -19,8 +19,6 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.util.List;
-
 import ru.orangesoftware.financisto.view.ActionPopup;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.adapter.ItemListAdapter;
@@ -34,7 +32,6 @@ import ru.orangesoftware.financisto.dialog.TransactionInfoDialog;
 import ru.orangesoftware.financisto.filter.WhereFilter;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.utils.IntegrityCheckRunningBalance;
-import ru.orangesoftware.financisto.utils.MenuItemInfo;
 import ru.orangesoftware.financisto.view.NodeInflater;
 
 
@@ -47,7 +44,6 @@ public class BlotterFragment extends AbstractListFragment {
     private static final int NEW_TRANSFER_REQUEST = 3;
 
     protected static final int FILTER_REQUEST = 6;
-    private static final int MENU_DUPLICATE = MENU_ADD + 1;
 
     protected TextView totalText;
     protected ImageButton bFilter;
@@ -294,24 +290,6 @@ public class BlotterFragment extends AbstractListFragment {
         blotterFilter.toBundle(outState);
     }
 
-    @Override
-    protected List<MenuItemInfo> createContextMenus(long id) {
-        List<MenuItemInfo> menus = super.createContextMenus(id);
-        menus.add(new MenuItemInfo(MENU_DUPLICATE, R.string.duplicate));
-        return menus;
-    }
-
-    @Override
-    public boolean onPopupItemSelected(int itemId, View view, int position, long id) {
-        if (!super.onPopupItemSelected(itemId, view, position, id)) {
-            if (itemId == MENU_DUPLICATE) {
-                duplicateTransaction(id);
-                return true;
-            }
-        }
-        return false;
-    }
-
     private void duplicateTransaction(long id) {
         new BlotterOperations(this, db, id).duplicateTransaction();
         Toast.makeText(requireContext(), R.string.duplicate_success, Toast.LENGTH_LONG).show();
@@ -427,6 +405,12 @@ public class BlotterFragment extends AbstractListFragment {
     protected void onItemClick(View v, int position, long id) {
         selectedId = id;
         transactionActions.show(v);
+    }
+
+    @Override
+    protected boolean onListItemLongClick(View v, int position, long id) {
+        onItemClick(v, position, id);
+        return true;
     }
 
     @Override
