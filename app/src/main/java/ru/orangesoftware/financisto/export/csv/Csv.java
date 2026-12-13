@@ -11,45 +11,16 @@
 package ru.orangesoftware.financisto.export.csv;
 
 import java.io.BufferedReader;
-import java.io.Closeable;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.Flushable;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * These Csv.Reader and Csv.Writer implementations are based on the following description
+ * This CSV reader is based on the following description
  * (since there is no formal specification of CSV format yet):
  *  - http://www.creativyst.com/Doc/Articles/CSV/CSV01.htm
  *  - http://tools.ietf.org/html/rfc4180
  *  - http://en.wikipedia.org/wiki/Comma-separated_values
  *  - http://www.csvreader.com/csv_format.php
- *
- * As far as CSV files are generally used by Excel, the default behavior of Csv.Reader and Csv.Writer
- * corresponds to the Excel behaviour.
- * In order to switch to the proper behaviour :) please use the following properties:
- *  - for Csv.Writer: delimiter will set the custom delimiter (default: semicolon)
- *  - for Csv.Reader: delimiter will set the custom delimiter (default: semicolon);
- *                    preserveSpaces will preserve spaces from being trimmed (default: true);
- *                    ignoreEmptyLines will ignore reading of empty lines (default: false);
- *                    ignoreComments will ignore reading of comments (default: false).
- *
- * Examples of usage:
- *
- * Csv.Writer writer = new Csv.Writer("filename").delimiter(',');
- * writer.comment("example of csv").value("a").value("b").newLine().value("c").close();
- *
- * A piece of code shown above will generate the following CSV file:
- * #example of csv
- * a,b
- * c
- *
- * Csv.Reader reader = new Csv.Reader(new FileReader("filename")).delimiter(',').ignoreComments(true);
- * System.out.println(reader.readLine());
- *
- * A piece of code shown above will print to console the following text (using the CSV file generated earlier):
- * [a, b]
  *
  * @author Konstantin Chapyuk aka c0nst
  * @url http://www.javenue.info
@@ -57,87 +28,6 @@ import java.util.List;
  * @see javenue.csv.CsvTestCase
  */
 public class Csv {
-    public static class Writer {
-        private Appendable appendable;
-
-        private char delimiter = ';';
-
-        private boolean first = true;
-
-        public Writer(String fileName) { this(new File(fileName)); }
-        public Writer(File file) {
-            try {
-                appendable = new FileWriter(file);
-            } catch (java.io.IOException e) { throw new IOException(e); }
-        }
-        public Writer(Appendable appendable) { this.appendable = appendable; }
-
-        public Writer value(String value) {
-            if (!first) string("" + delimiter);
-            string(escape(value));
-            first = false;
-            return this;
-        }
-
-        public Writer newLine() {
-            first = true;
-            return string("\n");
-        }
-
-        public Writer comment(String comment) {
-            if (!first) throw new FormatException("invalid csv: misplaced comment");
-            return string("#").string(comment).newLine();
-        }
-
-        public Writer flush() {
-            try {
-                if (appendable instanceof Flushable) {
-                    Flushable flushable = (Flushable) appendable;
-                    flushable.flush();
-                }
-            } catch (java.io.IOException e) { throw new IOException(e); }
-            return this;
-        }
-
-        public void close() {
-            try {
-                if (appendable instanceof Closeable) {
-                    Closeable closeable = (Closeable) appendable;
-                    closeable.close();
-                }
-            } catch (java.io.IOException e) { throw new IOException(e); }
-        }
-
-        private Writer string(String s) {
-            try {
-                appendable.append(s);
-            } catch (java.io.IOException e) { throw new IOException(e); }
-            return this;
-        }
-
-        private String escape(String value) {
-            if (value == null) return "";
-            if (value.length() == 0) return "\"\"";
-
-            boolean needQuoting = value.startsWith(" ") || value.endsWith(" ") || (value.startsWith("#") && first);
-            if (!needQuoting) {
-                for (char ch : new char[]{'\"', '\\', '\r', '\n', '\t', delimiter}) {
-                    if (value.indexOf(ch) != -1) {
-                        needQuoting = true;
-                        break;
-                    }
-                }
-            }
-
-            String result = value.replace("\"", "\"\"");
-            if (needQuoting) result = "\"" + result + "\"";
-            return result;
-        }
-
-        public Writer delimiter(char delimiter) { this.delimiter = delimiter; return this; }
-    }
-
-
     public static class Reader {
         private static final String impossibleString = "$#%^&*!xyxb$#%&*!^";
         private BufferedReader reader;

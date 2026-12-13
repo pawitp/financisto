@@ -16,10 +16,8 @@ import android.os.Bundle;
 import android.view.View;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.adapter.SummaryEntityListAdapter;
-import ru.orangesoftware.financisto.export.csv.CsvExportOptions;
 
 import static ru.orangesoftware.financisto.activity.MenuListItem.ACTIVITY_CHANGE_PREFERENCES;
-import static ru.orangesoftware.financisto.activity.MenuListItem.ACTIVITY_CSV_EXPORT;
 import static ru.orangesoftware.financisto.service.DailyAutoBackupScheduler.scheduleNextAutoBackup;
 
 
@@ -44,20 +42,8 @@ public class MenuListFragment extends BaseListFragment {
     @Override
     protected void onResult(int requestCode, int resultCode, Intent data) {
         super.onResult(requestCode, resultCode, data);
-        switch (requestCode) {
-            case ACTIVITY_CSV_EXPORT:
-                onCsvExportResult(resultCode, data);
-                break;
-            case ACTIVITY_CHANGE_PREFERENCES:
-                onChangePreferences();
-                break;
-        }
-    }
-
-    public void onCsvExportResult(int resultCode, Intent data) {
-        if (resultCode == RESULT_OK) {
-            CsvExportOptions options = CsvExportOptions.fromIntent(data);
-            MenuListItem.doCsvExport(requireActivity(), options);
+        if (requestCode == ACTIVITY_CHANGE_PREFERENCES) {
+            onChangePreferences();
         }
     }
 

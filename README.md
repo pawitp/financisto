@@ -19,7 +19,6 @@ Financisto is an open-source personal finance tracker for Android platform.
 - Filtering and reporting
 - Cloud backup (Dropbox)
 - Automatic daily backups
-- CSV export
 
 ## License
 

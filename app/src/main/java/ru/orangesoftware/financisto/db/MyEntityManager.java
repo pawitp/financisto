@@ -92,10 +92,6 @@ public abstract class MyEntityManager extends EntityManager {
         return new Sort[]{new Sort("title", true)};
     }
 
-    public Map<Long, MyLocation> getAllLocationsByIdMap(boolean includeNoLocation) {
-        return entitiesAsIdMap(getAllLocationsList(includeNoLocation));
-    }
-
     /* ===============================================
      * TRANSACTION INFO
      * =============================================== */
@@ -167,15 +163,6 @@ public abstract class MyEntityManager extends EntityManager {
             }
         }
         return list;
-    }
-
-    public Map<Long, Account> getAllAccountsMap() {
-        Map<Long, Account> accountsMap = new HashMap<>();
-        List<Account> list = getAllAccountsList();
-        for (Account account : list) {
-            accountsMap.put(account.id, account);
-        }
-        return accountsMap;
     }
 
     /* ===============================================
@@ -261,10 +248,6 @@ public abstract class MyEntityManager extends EntityManager {
         } else {
             list.add(0, zeroEntity);
         }
-    }
-
-    public Map<Long, Project> getAllProjectsByIdMap(boolean includeNoProject) {
-        return entitiesAsIdMap(getAllProjectsList(includeNoProject));
     }
 
     public long insertBudget(Budget budget) {
@@ -390,10 +373,6 @@ public abstract class MyEntityManager extends EntityManager {
         return new Sort("title", true);
     }
 
-    public Map<Long, Payee> getAllPayeeByIdMap() {
-        return entitiesAsIdMap(getAllPayeeList());
-    }
-
     public List<Transaction> getSplitsForTransaction(long transactionId) {
         Query<Transaction> q = createQuery(Transaction.class);
         q.where(Expressions.eq("parentId", transactionId));
@@ -424,14 +403,6 @@ public abstract class MyEntityManager extends EntityManager {
             homeCurrency = Currency.EMPTY;
         }
         return homeCurrency;
-    }
-
-    private static <T extends MyEntity> Map<Long, T> entitiesAsIdMap(List<T> entities) {
-        Map<Long, T> map = new HashMap<>();
-        for (T e : entities) {
-            map.put(e.id, e);
-        }
-        return map;
     }
 
 }

@@ -690,10 +690,6 @@ public class DatabaseAdapter extends MyEntityManager {
         }
     }
 
-    public Map<Long, Category> getAllCategoriesMap() {
-        return getAllCategoriesTree().asMap();
-    }
-
     public List<Category> getCategoriesList(boolean includeNoCategory) {
         try (Cursor c = getCategories(includeNoCategory)) {
             return categoriesAsList(c);

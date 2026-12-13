@@ -27,9 +27,6 @@ import java.util.Locale;
  */
 public class DateUtils {
 
-	public static final DateTimeFormatter FORMAT_DATE_ISO_8601 = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-	public static final DateTimeFormatter FORMAT_TIME_ISO_8601 = DateTimeFormatter.ofPattern("HH:mm:ss");
-
     public static Period getPeriod(PeriodType period) {
         return period.calculatePeriod();
 	}

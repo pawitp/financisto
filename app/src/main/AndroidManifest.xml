@@ -217,10 +217,6 @@
             android:label="@string/projects"/>
 
         <activity
-            android:name=".activity.CsvExportActivity"
-            android:label="@string/csv_export" />
-
-        <activity
             android:name=".activity.Report2DChartActivity"
             android:label="@string/report" />
         <activity

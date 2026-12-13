@@ -16,8 +16,6 @@ import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.export.BackupExportTask;
 import ru.orangesoftware.financisto.export.BackupImportTask;
 import ru.orangesoftware.financisto.export.Export;
-import ru.orangesoftware.financisto.export.csv.CsvExportOptions;
-import ru.orangesoftware.financisto.export.csv.CsvExportTask;
 import ru.orangesoftware.financisto.export.dropbox.DropboxBackupTask;
 import ru.orangesoftware.financisto.export.dropbox.DropboxListFilesTask;
 import ru.orangesoftware.financisto.export.dropbox.DropboxRestoreTask;
@@ -135,17 +133,6 @@ public enum MenuListItem implements SummaryEntityEnum {
             t.execute((String[]) null);
         }
     },
-    MENU_IMPORT_EXPORT(R.string.csv_export, R.string.csv_export_summary, R.drawable.actionbar_export) {
-        @Override
-        public void call(Activity activity, ResultStarter starter) {
-            if (!SafStorageHelper.hasDirectoryAccess(activity)) {
-                showSelectFolderMessage(activity);
-                return;
-            }
-            Intent intent = new Intent(activity, CsvExportActivity.class);
-            starter.startForResult(intent, ACTIVITY_CSV_EXPORT);
-        }
-    },
     MENU_INTEGRITY_FIX(R.string.integrity_fix, R.string.integrity_fix_summary, R.drawable.actionbar_flash) {
         @Override
         public void call(Activity activity, ResultStarter starter) {
@@ -184,7 +171,6 @@ public enum MenuListItem implements SummaryEntityEnum {
         return iconId;
     }
 
-    public static final int ACTIVITY_CSV_EXPORT = 2;
     public static final int ACTIVITY_CHANGE_PREFERENCES = 6;
 
     public abstract void call(Activity activity, ResultStarter starter);
@@ -241,11 +227,6 @@ public enum MenuListItem implements SummaryEntityEnum {
         public String[] getPermissions() {
             return permissions;
         }
-    }
-
-    public static void doCsvExport(Activity activity, CsvExportOptions options) {
-        BusyDialog progressDialog = BusyDialog.show(activity, null, activity.getString(R.string.csv_export_inprogress));
-        new CsvExportTask(activity, progressDialog, options).execute();
     }
 
     private static class IntegrityFixTask extends BackgroundTask<Void, Void, Void> {
