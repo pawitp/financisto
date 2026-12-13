@@ -6,6 +6,7 @@ import java.util.List;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.MyEntityManager;
+import ru.orangesoftware.financisto.icons.EntityIcon;
 import ru.orangesoftware.financisto.db.DatabaseHelper.TransactionColumns;
 import ru.orangesoftware.financisto.graph.Report2DChart;
 import ru.orangesoftware.financisto.model.Currency;
@@ -23,6 +24,12 @@ public class ProjectByPeriodReport extends Report2DChart {
 
     public ProjectByPeriodReport(Context context, MyEntityManager em, YearMonth startPeriod, int periodLength, Currency currency) {
         super(context, em, startPeriod, periodLength, currency);
+    }
+
+    @Override
+    public EntityIcon getFilterIcon() {
+        if (filterIds.isEmpty()) return null;
+        return EntityIcon.project(em.getProject(filterIds.get(currentFilterOrder)));
     }
 
     /* (non-Javadoc)

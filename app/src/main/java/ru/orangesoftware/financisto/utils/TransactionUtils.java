@@ -5,7 +5,8 @@ import ru.orangesoftware.financisto.icons.EntityIcon;
 import ru.orangesoftware.financisto.R;
 import android.content.Context;
 import android.database.Cursor;
-import android.widget.ArrayAdapter;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ListAdapter;
 import android.widget.TextView;
 import android.widget.SimpleCursorAdapter;
@@ -45,7 +46,7 @@ public class TransactionUtils {
 	}
 
 	public static ListAdapter createProjectAdapter(Context context, List<Project> projects) {
-		return new MyEntityAdapter<>(context, R.layout.select_dialog_singlechoice_item, android.R.id.text1, projects);
+		return new ProjectAdapter(context, R.layout.select_dialog_singlechoice_item, projects);
 	}
 
     public static ListAdapter createCurrencyAdapter(Context context, List<Currency> currencies) {
@@ -106,13 +107,22 @@ public class TransactionUtils {
         }
     }
 
-    public static FilterEntityAdapter<Project> projectFilterAdapter(Context context, MyEntityManager em) {
-        return new FilterEntityAdapter<>(context, em.getAllActiveProjectsList());
+    public static ProjectAdapter projectFilterAdapter(Context context, MyEntityManager em) {
+        return new ProjectAdapter(context, android.R.layout.simple_dropdown_item_1line, em.getAllActiveProjectsList());
     }
 
-    public static class FilterEntityAdapter<E extends MyEntity> extends ArrayAdapter<E> {
-        FilterEntityAdapter(@NonNull Context context, @NonNull List<E> objects) {
-            super(context, android.R.layout.simple_dropdown_item_1line, android.R.id.text1, objects);
+    public static class ProjectAdapter extends MyEntityAdapter<Project> {
+        ProjectAdapter(Context context, int resource, List<Project> projects) {
+            super(context, resource, android.R.id.text1, projects);
+        }
+
+        @NonNull
+        @Override
+        public View getView(int position, View convertView, @NonNull ViewGroup parent) {
+            View row = super.getView(position, convertView, parent);
+            TextView title = row.findViewById(android.R.id.text1);
+            title.setText(EntityIcon.label(getContext(), EntityIcon.project(getItem(position)), title.getText()));
+            return row;
         }
     }
 }

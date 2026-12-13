@@ -13,7 +13,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 
 import ru.orangesoftware.financisto.R;
+import ru.orangesoftware.financisto.icons.EntityIcon;
 import ru.orangesoftware.financisto.model.MyEntity;
+import ru.orangesoftware.financisto.model.Project;
 
 public class EntityListAdapter<T extends MyEntity> extends ItemListAdapter<EntityListAdapter.Holder> {
 
@@ -53,6 +55,7 @@ public class EntityListAdapter<T extends MyEntity> extends ItemListAdapter<Entit
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         MyEntity e = getItem(position);
         holder.title.setText(e.title);
+        if (e instanceof Project project) EntityIcon.bind(holder.title, EntityIcon.project(project));
         holder.icon.setImageResource(e.isActive ? R.drawable.entity_active_icon : R.drawable.entity_inactive_icon);
     }
 

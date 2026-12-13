@@ -34,6 +34,7 @@ import java.util.zip.GZIPInputStream;
 import ru.orangesoftware.financisto.export.AbstractImportExportTest;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.Category;
+import ru.orangesoftware.financisto.model.Project;
 import ru.orangesoftware.financisto.model.TransactionInfo;
 import ru.orangesoftware.financisto.test.CategoryBuilder;
 import ru.orangesoftware.financisto.test.DateTime;
@@ -70,10 +71,14 @@ public class DatabaseBackupTest extends AbstractImportExportTest {
         Category category = db.getCategoryWithParent(categoriesMap.get("AA1").id);
         category.iconStyle = "train:aqua";
         db.insertOrUpdate(category);
+        Project project = db.getAllProjectsList(false).get(0);
+        project.iconStyle = "flight:orange";
+        db.saveOrUpdate(project);
         String file = backupDatabase(true);
         restoreDatabase(file);
         assertEquals("show_chart:blue", db.getAccount(a1.id).iconStyle);
         assertEquals("train:aqua", db.getCategoryWithParent(category.id).iconStyle);
+        assertEquals("flight:orange", db.getProject(project.id).iconStyle);
     }
 
     @Test

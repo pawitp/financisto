@@ -17,6 +17,7 @@ import ru.orangesoftware.financisto.db.AbstractDbTest;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.Attribute;
 import ru.orangesoftware.financisto.model.Category;
+import ru.orangesoftware.financisto.model.Project;
 import ru.orangesoftware.financisto.model.Transaction;
 import ru.orangesoftware.financisto.model.TransactionStatus;
 import ru.orangesoftware.financisto.test.AccountBuilder;
@@ -110,19 +111,24 @@ public class SyncEngineTest extends AbstractDbTest {
     public void iconChangesAndResetReachServer() throws Exception {
         Account account = AccountBuilder.createDefault(db);
         Category category = CategoryBuilder.createDefaultHierarchy(db).get("A");
+        Project project = db.findOrInsertEntityByTitle(Project.class, "Project A");
         signIn();
         sync();
         assertServerCopyMatches();
         account.iconStyle = "pie_chart:olive";
         category.iconStyle = "restaurant:peach";
+        project.iconStyle = "flight:orange";
         db.saveAccount(account);
         db.insertOrUpdate(category);
+        db.saveOrUpdate(project);
         sync();
         assertServerCopyMatches();
         account.iconStyle = null;
         category.iconStyle = null;
+        project.iconStyle = null;
         db.saveAccount(account);
         db.insertOrUpdate(category);
+        db.saveOrUpdate(project);
         sync();
         assertServerCopyMatches();
     }

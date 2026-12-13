@@ -1,23 +1,23 @@
 package ru.orangesoftware.financisto.activity;
 
 import ru.orangesoftware.financisto.databinding.EntityBinding;
-import android.app.Activity;
-import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 
-import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.db.DatabaseHelper;
+import ru.orangesoftware.financisto.icons.EntityIcon;
+import ru.orangesoftware.financisto.icons.IconPicker;
 import ru.orangesoftware.financisto.model.MyEntity;
-import ru.orangesoftware.financisto.utils.MyPreferences;
+import ru.orangesoftware.financisto.model.Project;
 
 public abstract class MyEntityActivity<T extends MyEntity> extends BaseActivity {
 
     private EntityBinding binding;
+    private IconPicker icons;
 	
 	public static final String ENTITY_ID_EXTRA = "entityId";
 
@@ -53,6 +53,7 @@ public abstract class MyEntityActivity<T extends MyEntity> extends BaseActivity 
 			EditText title = binding.title;
             entity.title = title.getText().toString();
 			entity.isActive = activityCheckBox.isChecked();
+            if (entity instanceof Project project) project.iconStyle = icons.choice();
             long id = db.saveOrUpdate(entity);
             Intent intent = new Intent();
             intent.putExtra(DatabaseHelper.EntityColumns.ID, id);
@@ -74,8 +75,17 @@ public abstract class MyEntityActivity<T extends MyEntity> extends BaseActivity 
 				editEntity();
 			}
 		}
-		
-	}
+        if (entity instanceof Project project) {
+            icons = new IconPicker(binding.iconPicker, binding.title, project.iconStyle, savedInstanceState,
+                    () -> EntityIcon.DEFAULT_PROJECT);
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (icons != null) icons.saveState(outState);
+    }
 
     private void editEntity() {
 		EditText title = binding.title;

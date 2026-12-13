@@ -19,11 +19,13 @@ import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.MyEntityManager;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.Category;
+import ru.orangesoftware.financisto.model.Project;
 import ru.orangesoftware.financisto.utils.Utils;
 
-/** Stored as stable text keys. A null choice follows the account type or category parent. */
+/** Stored as stable text keys. A null choice follows the entity default or category parent. */
 public record EntityIcon(Symbol symbol, IconColor color) {
     public static final EntityIcon DEFAULT_CATEGORY = new EntityIcon(Symbol.LABEL, IconColor.SLATE);
+    public static final EntityIcon DEFAULT_PROJECT = new EntityIcon(Symbol.WORK, IconColor.INDIGO);
 
     private static final Map<String, Symbol> SYMBOLS = new HashMap<>();
     private static final Map<String, IconColor> COLORS = new HashMap<>();
@@ -44,6 +46,10 @@ public record EntityIcon(Symbol symbol, IconColor color) {
         Symbol symbol = SYMBOLS.get(key.substring(0, colon));
         IconColor color = COLORS.get(key.substring(colon + 1));
         return symbol == null || color == null ? fallback : new EntityIcon(symbol, color);
+    }
+
+    public static EntityIcon project(Project project) {
+        return project == null || project.id <= 0 ? null : resolve(project.iconStyle, DEFAULT_PROJECT);
     }
 
     public static EntityIcon account(Account account) {

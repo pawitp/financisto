@@ -18,8 +18,10 @@ import java.util.List;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.DatabaseHelper;
 import ru.orangesoftware.financisto.db.MyEntityManager;
+import ru.orangesoftware.financisto.icons.EntityIcon;
 import ru.orangesoftware.financisto.model.MultiChoiceItem;
 import ru.orangesoftware.financisto.model.MyEntity;
+import ru.orangesoftware.financisto.model.Project;
 import ru.orangesoftware.financisto.utils.ArrUtils;
 import ru.orangesoftware.financisto.utils.Utils;
 
@@ -152,10 +154,15 @@ public abstract class MyEntitySelector<T extends MyEntity, A extends AbstractAct
         filterNode.showFilter();
     }
 
+    private EntityIcon iconFor(MultiChoiceItem item) {
+        return item instanceof Project project ? EntityIcon.project(project) : null;
+    }
+
     private void clearSelection() {
         selectedEntityId = 0;
         if (text != null) {
             text.setText(defaultValueResId);
+            EntityIcon.bind(text, null);
             showHideMinusBtn(false);
         }
         for (MyEntity e : getEntities()) e.setChecked(false);
@@ -168,7 +175,8 @@ public abstract class MyEntitySelector<T extends MyEntity, A extends AbstractAct
 
     private void pickEntity() {
         if (isMultiSelect) {
-            x.selectMultiChoice(activity, layoutId, labelResId, entities);
+            x.selectMultiChoice(activity, layoutId, labelResId, entities,
+                    item -> EntityIcon.label(activity, iconFor(item), item.getTitle()));
         } else {
             int selectedEntityPos = MyEntity.indexOf(entities, selectedEntityId);
             x.selectPosition(activity, layoutId, labelResId, adapter, selectedEntityPos);
@@ -195,6 +203,16 @@ public abstract class MyEntitySelector<T extends MyEntity, A extends AbstractAct
             clearSelection();
         } else {
             text.setText(selectedEntities);
+            T single = null;
+            for (T entity : entities) {
+                if (!entity.checked) continue;
+                if (single != null) {
+                    single = null;
+                    break;
+                }
+                single = entity;
+            }
+            EntityIcon.bind(text, iconFor(single));
             showHideMinusBtn(true);
         }
         if (filterNode != null) {
@@ -273,6 +291,7 @@ public abstract class MyEntitySelector<T extends MyEntity, A extends AbstractAct
                 clearSelection();
             } else {
                 selectedEntityId = e.id;
+                EntityIcon.bind(text, iconFor(e));
                 if (e.id > 0) {
                     text.setText(e.title);
                     showHideMinusBtn(true);

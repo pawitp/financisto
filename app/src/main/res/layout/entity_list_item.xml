@@ -19,10 +19,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignWithParentIfMissing="true"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentBottom="true"
-        android:layout_marginStart="11dip"
-        android:layout_marginTop="8dip" />
+        android:layout_centerVertical="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginStart="11dip" />
     <TextView
         android:id="@+id/line1"
         android:layout_width="wrap_content"
@@ -31,7 +30,8 @@
         android:layout_alignParentBottom="true"
         android:layout_alignParentTop="true"
         android:layout_marginStart="11dip"
-        android:layout_toEndOf="@id/icon"
+        android:layout_alignParentStart="true"
+        android:layout_toStartOf="@id/icon"
         android:ellipsize="end"
         android:gravity="center_vertical"
         android:maxLines="1"

@@ -32,6 +32,7 @@ import ru.orangesoftware.financisto.icons.EntityIcon;
 import ru.orangesoftware.financisto.icons.IconColor;
 import ru.orangesoftware.financisto.icons.IconPicker;
 import ru.orangesoftware.financisto.model.Currency;
+import ru.orangesoftware.financisto.model.Project;
 import ru.orangesoftware.financisto.model.TransactionStatus;
 import ru.orangesoftware.financisto.utils.EnumUtils;
 import ru.orangesoftware.financisto.utils.TransactionUtils;
@@ -61,6 +62,23 @@ public class PickerRowTest {
     @Before
     public void setUp() {
         activity = Robolectric.buildActivity(ThemedActivity.class).setup().get();
+    }
+
+    @Test
+    public void project_picker_keeps_radio_and_clears_icon_on_no_project() {
+        Project project = new Project();
+        project.id = 1;
+        project.title = "Project A";
+        project.iconStyle = "flight:orange";
+        ListAdapter adapter = TransactionUtils.createProjectAdapter(activity, Arrays.asList(project, Project.noProject()));
+        ListView parent = new ListView(activity);
+        CheckedTextView row = (CheckedTextView) adapter.getView(0, null, parent);
+        assertNotNull(row.getCompoundDrawablesRelative()[0]);
+        Spanned text = (Spanned) row.getText();
+        assertEquals(1, text.getSpans(0, text.length(), ImageSpan.class).length);
+        row = (CheckedTextView) adapter.getView(1, row, parent);
+        assertEquals(Project.noProject().title, row.getText().toString());
+        assertNotNull(row.getCompoundDrawablesRelative()[0]);
     }
 
     @Test

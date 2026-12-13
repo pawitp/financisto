@@ -10,8 +10,6 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
-import ru.orangesoftware.financisto.icons.EntityIcon;
-
 import ru.orangesoftware.financisto.databinding.ReportBinding;
 import ru.orangesoftware.financisto.databinding.TotalTextBinding;
 import ru.orangesoftware.financisto.utils.BackgroundTask;
@@ -45,6 +43,8 @@ import ru.orangesoftware.financisto.db.DatabaseHelper.ReportColumns;
 import ru.orangesoftware.financisto.filter.Criteria;
 import ru.orangesoftware.financisto.filter.WhereFilter;
 import ru.orangesoftware.financisto.graph.GraphUnit;
+import ru.orangesoftware.financisto.icons.EntityIcon;
+import ru.orangesoftware.financisto.model.Project;
 import ru.orangesoftware.financisto.model.Total;
 import ru.orangesoftware.financisto.report.IncomeExpense;
 import ru.orangesoftware.financisto.report.PeriodReport;
@@ -291,7 +291,7 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
         protected ReportData doInBackground(Void...voids) {
             report.setIncomeExpense(incomeExpense);
             ReportData data = report.getReport(db, WhereFilter.copyOf(filter));
-            assignCategoryIcons(report, data);
+            assignReportIcons(report, data);
             return data;
         }
 
@@ -309,11 +309,17 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
 
     }
 
-    private void assignCategoryIcons(Report source, ReportData data) {
+    private void assignReportIcons(Report source, ReportData data) {
+        android.util.LongSparseArray<EntityIcon> icons;
         if (source.reportType == ReportType.BY_CATEGORY || source.reportType == ReportType.BY_SUB_CATEGORY) {
-            android.util.LongSparseArray<EntityIcon> icons = EntityIcon.categories(db);
-            for (GraphUnit unit : data.units) unit.icon = icons.get(unit.id);
+            icons = EntityIcon.categories(db);
+        } else if (source.reportType == ReportType.BY_PROJECT) {
+            icons = new android.util.LongSparseArray<>();
+            for (Project project : db.getAllProjectsList(false)) icons.put(project.id, EntityIcon.project(project));
+        } else {
+            return;
         }
+        for (GraphUnit unit : data.units) unit.icon = icons.get(unit.id);
     }
 
     private class PieChartGeneratorTask extends BackgroundTask<Void, Void, Intent> {
@@ -336,7 +342,7 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
 
         private Intent createPieChart() {
             ReportData report = currentReport.getReportForChart(db, WhereFilter.copyOf(filter));
-            assignCategoryIcons(currentReport, report);
+            assignReportIcons(currentReport, report);
             List<String> icons = new ArrayList<>();
             List<String> names = new ArrayList<>();
             List<Long> amounts = new ArrayList<>();

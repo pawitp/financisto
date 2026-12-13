@@ -21,6 +21,9 @@ import static ru.orangesoftware.orb.EntityManager.DEF_SORT_COL;
 @Table(name = PROJECT_TABLE)
 public class Project extends MyEntity implements SortableEntity {
 
+    @Column(name = "icon_style")
+    public String iconStyle;
+
     @Column(name = DEF_SORT_COL)
     public long sortOrder;
 

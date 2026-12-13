@@ -152,7 +152,7 @@ public class TransactionInfoDialog {
     private void createAdditionalInfoNodes(TransactionInfo ti, LinearLayout layout) {
         Project project = ti.project;
         if (project != null && project.id > 0) {
-            add(layout, R.string.project, project.title);
+            EntityIcon.bind(add(layout, R.string.project, project.title), EntityIcon.project(project));
         }
 
         if (!Utils.isEmpty(ti.note)) {

@@ -1,12 +1,18 @@
 package ru.orangesoftware.financisto.db;
 
+import android.app.Dialog;
 import android.content.Intent;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 
 import org.junit.Test;
 import org.robolectric.Robolectric;
+import org.robolectric.shadows.ShadowDialog;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.activity.AccountActivity;
+import ru.orangesoftware.financisto.activity.ProjectActivity;
+import ru.orangesoftware.financisto.model.Project;
 
 import ru.orangesoftware.financisto.icons.EntityIcon;
 import ru.orangesoftware.financisto.icons.IconColor;
@@ -18,6 +24,33 @@ import ru.orangesoftware.financisto.test.AccountBuilder;
 import static org.junit.Assert.*;
 
 public class EntityIconTest extends AbstractDbTest {
+    @Test
+    public void projectChoiceIsOnlySavedOnConfirmationAndCanBeReset() {
+        assertNull(EntityIcon.project(Project.noProject()));
+        Project project = db.findOrInsertEntityByTitle(Project.class, "Project A");
+        assertEquals(EntityIcon.DEFAULT_PROJECT, EntityIcon.project(project));
+        Intent intent = new Intent(context, ProjectActivity.class)
+                .putExtra(ProjectActivity.ENTITY_ID_EXTRA, project.id);
+        ProjectActivity editor = Robolectric.buildActivity(ProjectActivity.class, intent).setup().get();
+        editor.<LinearLayout>findViewById(R.id.icon_picker).getChildAt(0).performClick();
+        Dialog sheet = ShadowDialog.getLatestDialog();
+        sheet.findViewById(R.id.colors).findViewWithTag(IconColor.ORANGE).performClick();
+        sheet.findViewById(R.id.done).performClick();
+        assertNull(db.getProject(project.id).iconStyle);
+        editor.findViewById(android.R.id.content).<EditText>findViewById(R.id.title).setText("Project B");
+        editor.findViewById(R.id.bOK).performClick();
+        Project saved = db.getProject(project.id);
+        assertEquals("Project B", saved.title);
+        assertEquals("work:orange", saved.iconStyle);
+        assertEquals("work:orange", EntityIcon.project(db.getActiveProjectsList(false).get(0)).key());
+
+        editor = Robolectric.buildActivity(ProjectActivity.class, intent).setup().get();
+        editor.<LinearLayout>findViewById(R.id.icon_picker).getChildAt(0).performClick();
+        ShadowDialog.getLatestDialog().findViewById(R.id.reset).performClick();
+        editor.findViewById(R.id.bOK).performClick();
+        assertNull(db.getProject(project.id).iconStyle);
+    }
+
     @Test
     public void accountChoiceSurvivesRenameAndCanBeReset() {
         Account a = AccountBuilder.createDefault(db);

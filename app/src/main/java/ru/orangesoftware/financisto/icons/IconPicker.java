@@ -28,7 +28,7 @@ import ru.orangesoftware.financisto.databinding.EntityIconPickerBinding;
 
 import static ru.orangesoftware.financisto.icons.EntityIcon.dp;
 
-/** Editor-local choice. Only the enclosing account/category Save writes to the database. */
+/** Editor-local choice. Only saving the enclosing editor writes to the database. */
 public final class IconPicker {
     private static final String STATE = "entityIconChoice";
     private final TextView row;
@@ -116,6 +116,8 @@ public final class IconPicker {
             showSymbols(selected.symbol().group);
             dialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
             dialog.show();
+            // The selected group can be beyond the visible tabs until the sheet has been measured.
+            binding.groups.post(() -> binding.groups.setScrollPosition(binding.groups.getSelectedTabPosition(), 0f, true));
             row.addOnAttachStateChangeListener(this);
             dialog.setOnDismissListener(d -> row.removeOnAttachStateChangeListener(this));
         }
