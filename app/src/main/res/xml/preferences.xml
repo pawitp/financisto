@@ -164,12 +164,10 @@
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="dropbox_upload_backup"
-            android:summary="@string/dropbox_upload_backup_summary"
             android:title="@string/dropbox_upload_backup" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="dropbox_upload_autobackup"
-            android:summary="@string/dropbox_upload_autobackup_summary"
             android:title="@string/dropbox_upload_autobackup" />
     </PreferenceCategory>
 

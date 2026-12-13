@@ -50,6 +50,8 @@ public class PreferencesActivity extends AppCompatActivity
         implements PreferenceFragmentCompat.OnPreferenceStartScreenCallback {
 
 
+    static final String SHOW_DROPBOX = "showDropbox";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -106,6 +108,9 @@ public class PreferencesActivity extends AppCompatActivity
             isRoot = rootKey == null;
             if (isRoot) {
                 setupRootPreferences();
+                if (savedInstanceState == null && requireActivity().getIntent().getBooleanExtra(SHOW_DROPBOX, false)) {
+                    scrollToPreference("dropbox_authorize");
+                }
             }
         }
 

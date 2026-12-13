@@ -1,6 +1,9 @@
 package ru.orangesoftware.financisto.activity;
 
 import android.content.res.Configuration;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Lifecycle;
@@ -20,6 +23,7 @@ import ru.orangesoftware.financisto.test.TransactionBuilder;
 import ru.orangesoftware.financisto.utils.BackgroundTask;
 
 import org.robolectric.Robolectric;
+import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -32,6 +36,32 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class MainActivityTest extends AbstractDbTest {
+
+    @Test
+    public void menu_opens_management_screens_directly_and_has_two_backup_actions() {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
+        ViewPager2 pager = activity.findViewById(R.id.pager);
+        pager.setCurrentItem(4, false);
+        ShadowLooper.idleMainLooper();
+        ViewGroup items = activity.findViewById(R.id.menu_items);
+        java.util.List<View> actions = new java.util.ArrayList<>();
+        for (int i = 0; i < items.getChildCount(); i++) {
+            View row = items.getChildAt(i);
+            if (row.isClickable()) actions.add(row);
+        }
+        assertEquals(9, actions.size());
+        Class<?>[] screens = {CategoryListActivity2.class, ProjectListActivity.class,
+                CurrencyListActivity.class, ExchangeRatesListActivity.class};
+        for (int i = 0; i < screens.length; i++) {
+            actions.get(i + 1).performClick();
+            assertEquals(screens[i].getName(),
+                    Shadows.shadowOf(activity).getNextStartedActivity().getComponent().getClassName());
+        }
+        TextView backup = actions.get(5).findViewById(R.id.title);
+        TextView restore = actions.get(6).findViewById(R.id.title);
+        assertEquals(activity.getString(R.string.backup_database), backup.getText());
+        assertEquals(activity.getString(R.string.restore_backup), restore.getText());
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp")

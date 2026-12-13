@@ -100,7 +100,7 @@ public class Dropbox {
         }
     }
 
-    List<String> listFiles() throws Exception {
+    public List<String> listFiles() throws Exception {
         if (authSession()) {
             try {
                 List<String> files = new ArrayList<>();

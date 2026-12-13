@@ -22,7 +22,6 @@ import android.widget.Toast;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.activity.MainActivity;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
-import ru.orangesoftware.financisto.utils.MyPreferences;
 
 import static ru.orangesoftware.financisto.export.Export.uploadBackupFileToDropbox;
 
@@ -66,12 +65,6 @@ public abstract class ImportExportAsyncTask extends BackgroundTask<String, Strin
     protected abstract String getSuccessMessage(Object result);
 
     protected void doUploadToDropbox(Context context, String backupFileName) throws Exception {
-        if (MyPreferences.isDropboxUploadBackups(context)) {
-            doForceUploadToDropbox(context, backupFileName);
-        }
-    }
-
-    protected void doForceUploadToDropbox(Context context, String backupFileName) throws Exception {
         publishProgress(context.getString(R.string.dropbox_uploading_file));
         uploadBackupFileToDropbox(context, backupFileName);
     }
@@ -85,6 +78,7 @@ public abstract class ImportExportAsyncTask extends BackgroundTask<String, Strin
     @Override
     protected void onPostExecute(Object result) {
         dialog.dismiss();
+        if (context.isDestroyed() || context.isFinishing()) return;
 
         if (result instanceof ImportExportException) {
             ImportExportException exception = (ImportExportException) result;
@@ -106,8 +100,15 @@ public abstract class ImportExportAsyncTask extends BackgroundTask<String, Strin
             return;
         }
 
-        if (result instanceof Exception)
+        if (result instanceof Exception error) {
+            new MaterialAlertDialogBuilder(context)
+                    .setTitle(R.string.fail)
+                    .setMessage(context.getString(R.string.backup_operation_failed,
+                            error.getLocalizedMessage() == null ? "" : error.getLocalizedMessage()))
+                    .setPositiveButton(R.string.ok, null)
+                    .show();
             return;
+        }
 
         String message = getSuccessMessage(result);
 

@@ -148,11 +148,28 @@
         <item>Older to Newer</item>
     </string-array>
     <string name="restore">Restore</string>
-    <string name="backup_database">Backup Database</string>
+    <string name="menu_general">General</string>
+    <string name="menu_manage">Manage</string>
+    <string name="menu_backup_restore">Backup &amp; restore</string>
+    <string name="backup_database">Back up now</string>
+    <string name="backup_local">Save to device</string>
+    <string name="backup_both">Save to device and Dropbox</string>
+    <string name="backup_operation_failed">Couldn’t complete the backup operation. %1$s</string>
+    <string name="backup_upload_failed">Saved to device, but the Dropbox upload failed.\n%1$s</string>
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_saved_local">Saved to device\n%1$s</string>
+    <string name="backup_saved_both">Saved to device and Dropbox\n%1$s</string>
+    <string name="backup_share">Share backup</string>
+    <string name="backup_upload">Upload to Dropbox</string>
+    <string name="backup_missing">Couldn’t open this backup.</string>
+    <string name="restore_backup">Restore backup</string>
+    <string name="restore_device">Device</string>
+    <string name="restore_empty">No backups found</string>
+    <string name="restore_confirm">Replace your current data with the backup from %1$s?</string>
+    <string name="restore_link">Link Dropbox in Preferences to see your backups.</string>
+    <string name="choose_backup_folder">Choose backup folder</string>
     <string name="backup_database_inprogress">Backing up database…</string>
-    <string name="restore_database">Restore Database</string>
     <string name="restore_database_inprogress">Restoring database…</string>
-    <string name="restore_database_inprogress_dropbox">Restoring database…</string>
     <string name="restore_database_success">Database has been successfully restored.</string>
 
     <string name="success">Success! %s</string>
@@ -311,7 +328,6 @@
     <string name="ui_theme_system">System default</string>
     <string name="ui_language_summary">Language and region used for dates and numbers</string>
 
-    <string name="entities">Entities</string>
     <string name="save_and_new">Save&amp;New</string>
 
     <string name="empty_report">Empty report</string>
@@ -347,18 +363,14 @@
     <string name="auto_backup_enabled_summary">Backup database daily at the specified time</string>
     <string name="auto_backup_time">Auto-backup time</string>
     <string name="auto_backup_time_summary" formatted="false">Do daily backup at %02d:%02d</string>
-    <string name="select_folder">Select current folder</string>
 
     <string name="database_backup">Database Backup</string>
     <string name="database_backup_folder">Backup Folder</string>
     <string name="database_backup_folder_summary">Current database backup folder: %s</string>
     <string name="select_folder_required">Folder Selection Required</string>
-    <string name="select_folder_required_message">Please select a backup folder in Settings before performing backup operations.</string>
     <string name="no_folder_selected">No folder selected</string>
     <string name="cannot_create_backup_file">Cannot create backup file</string>
 
-    <string name="backup_database_to">Send Backup To…</string>
-    <string name="backup_database_to_title">Send Database Backup to…</string>
 
     <string name="license">License</string>
 
@@ -368,10 +380,8 @@
     <string name="dropbox_authorize_summary">Allow Financisto to upload files to your Dropbox</string>
     <string name="dropbox_unlink">Unlink</string>
     <string name="dropbox_unlink_summary">Prevent Financisto from uploading files to your Dropbox</string>
-    <string name="dropbox_upload_backup">Upload Backups</string>
-    <string name="dropbox_upload_backup_summary">Upload database backups to Dropbox</string>
-    <string name="dropbox_upload_autobackup">Upload Auto-backups</string>
-    <string name="dropbox_upload_autobackup_summary">Upload database auto-backups to Dropbox</string>
+    <string name="dropbox_upload_backup">Upload manual backups to Dropbox</string>
+    <string name="dropbox_upload_autobackup">Upload automatic backups to Dropbox</string>
     <string name="dropbox_uploading_file">Uploading file to Dropbox…</string>
     <string name="dropbox_error">Error while working with Dropbox</string>
     <string name="dropbox_auth_error">Not authorized to upload to Dropbox. Please check your Preferences.</string>
@@ -473,9 +483,6 @@
     <string name="pin_protection_haptic_feedback_summary">Enable vibration when tapping PIN or Calculator buttons</string>
 
 
-    <string name="backup_database_online_dropbox">Dropbox Backup</string>
-    <string name="restore_database_online_dropbox">Dropbox Restore</string>
-    <string name="backup_database_dropbox_inprogress">Backing up database…</string>
 
     <string name="privacy_policy">Privacy Policy</string>
 
@@ -485,15 +492,7 @@
     <string name="account_type_electronic">Electronic</string>
     <string name="delete_account">Delete account</string>
 
-    <string name="preferences_summary">Change application settings</string>
-    <string name="entities_summary">Currencies, exchange rates, categories and projects</string>
-    <string name="backup_database_summary">Backup database to the local storage</string>
-    <string name="restore_database_summary">Restore database from the local storage</string>
-    <string name="backup_database_online_dropbox_summary">Backup database to Dropbox</string>
-    <string name="restore_database_online_dropbox_summary">Restore database from Dropbox</string>
-    <string name="backup_database_to_summary">Send database backup to email, etc</string>
-    <string name="integrity_fix_summary">Fix internal problems when required</string>
-    <string name="about_summary">Get more information about the project</string>
+    <string name="integrity_fix_summary">Repair balances and system records</string>
 
     <string name="auto_backup_reminder_enabled">Remind about autobackup</string>
     <string name="auto_backup_reminder_enabled_summary">Remind if autobackup has not been enabled for a few days.</string>

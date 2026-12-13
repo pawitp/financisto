@@ -25,6 +25,8 @@ import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.FormatStyle;
 import java.util.zip.GZIPOutputStream;
 
 import ru.orangesoftware.financisto.R;
@@ -77,6 +79,16 @@ public abstract class Export {
 
     protected void export(OutputStream outputStream) throws Exception {
         generateBackup(outputStream);
+    }
+
+    public static String backupLabel(String file) {
+        if (!file.endsWith(".backup")) return file;
+        try {
+            LocalDateTime time = LocalDateTime.parse(file.substring(0, file.length() - ".backup".length()), FILENAME_FORMAT);
+            return time.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM));
+        } catch (DateTimeParseException e) {
+            return file;
+        }
     }
 
     public String generateFilename() {

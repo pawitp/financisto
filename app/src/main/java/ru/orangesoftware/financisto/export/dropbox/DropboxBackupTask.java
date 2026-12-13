@@ -11,8 +11,6 @@ package ru.orangesoftware.financisto.export.dropbox;
 import android.app.Activity;
 import ru.orangesoftware.financisto.dialog.BusyDialog;
 import android.content.Context;
-import ru.orangesoftware.financisto.activity.MainActivity;
-import ru.orangesoftware.financisto.backup.DatabaseExport;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.export.ImportExportAsyncTask;
 
@@ -29,9 +27,8 @@ public class DropboxBackupTask extends ImportExportAsyncTask {
 
     @Override
     protected Object work(Context context, DatabaseAdapter db, String... params) throws Exception {
-        DatabaseExport export = new DatabaseExport(context, db.db(), true);
-        String backupFileName = export.export();
-        doForceUploadToDropbox(context, backupFileName);
+        String backupFileName = params[0];
+        doUploadToDropbox(context, backupFileName);
         return backupFileName;
     }
 
