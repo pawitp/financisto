@@ -42,6 +42,8 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     public static final String DATETIME_EXTRA = "dateTimeExtra";
     /** The key of a {@link SuggestionDrafts} draft: the form opens with a suggested change filled in. */
     public static final String SUGGESTION_DRAFT_EXTRA = "suggestionDraft";
+    /** Set by the home screen shortcuts (res/xml/shortcuts.xml): Save goes on to the Blotter. */
+    public static final String FROM_SHORTCUT_EXTRA = "fromShortcut";
 
     private static final TransactionStatus[] statuses = TransactionStatus.values();
 
@@ -201,23 +203,18 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         createCommonNodes(layout);
 
         Button bSave = findViewById(R.id.bSave);
-        bSave.setOnClickListener(arg0 -> saveAndFinish());
-
-        final boolean isEdit = transaction.id > 0 || draftKey != null;
-        Button bSaveAndNew = findViewById(R.id.bSaveAndNew);
-        if (isEdit) {
-            bSaveAndNew.setText(R.string.cancel);
-        }
-        bSaveAndNew.setOnClickListener(arg0 -> {
-            if (isEdit) {
-                setResult(RESULT_CANCELED);
-                finish();
-            } else {
-                if (saveAndFinish()) {
-                    intent.putExtra(DATETIME_EXTRA, transaction.dateTime);
-                    startForResult(intent, -1);
-                }
+        bSave.setOnClickListener(arg0 -> {
+            if (saveAndFinish() && intent != null && intent.getBooleanExtra(FROM_SHORTCUT_EXTRA, false)
+                    && !MainActivity.showBlotter(this)) {
+                // the screen that came back instead doesn't show the new transaction
+                Toast.makeText(getApplicationContext(), this instanceof TransferActivity ? R.string.transfer_saved : R.string.transaction_saved,
+                        Toast.LENGTH_SHORT).show();
             }
+        });
+
+        findViewById(R.id.bCancel).setOnClickListener(arg0 -> {
+            setResult(RESULT_CANCELED);
+            finish();
         });
 
         if (draftKey != null || transactionId != -1) {

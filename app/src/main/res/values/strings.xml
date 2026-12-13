@@ -70,6 +70,10 @@
     <string name="rate">Rate</string>
     <string name="no_rate">No rate</string>
     <string name="transaction">Transaction</string>
+    <string name="shortcut_new_transaction">New transaction</string>
+    <string name="shortcut_new_transfer">New transfer</string>
+    <string name="transaction_saved">Transaction saved</string>
+    <string name="transfer_saved">Transfer saved</string>
     <string name="about">About</string>
     <string name="menu">Menu</string>
     <string name="actions">Actions</string>
@@ -328,7 +332,6 @@
     <string name="ui_theme_system">System default</string>
     <string name="ui_language_summary">Language and region used for dates and numbers</string>
 
-    <string name="save_and_new">Save&amp;New</string>
 
     <string name="empty_report">Empty report</string>
 

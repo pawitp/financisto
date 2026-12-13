@@ -488,8 +488,7 @@ public class SuggestionActivityTest extends AbstractDbTest {
         assertFalse(form.isFinishing());
         assertEquals(-4200, form.rateView.getFromAmount());
         assertEquals("Lunch", form.noteText.getText().toString());
-        // A suggested form is reviewed, not repeated: the second button cancels.
-        assertEquals(context.getString(R.string.cancel), ((Button) form.findViewById(R.id.bSaveAndNew)).getText().toString());
+        assertEquals(context.getString(R.string.cancel), ((Button) form.findViewById(R.id.bCancel)).getText().toString());
     }
 
     @Test

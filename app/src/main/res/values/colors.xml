@@ -39,6 +39,8 @@
     <color name="integrity_warning_background">#9A4A00</color>
     <color name="integrity_error_background">#B3261E</color>
     <color name="ic_launcher_background">#FFF3E0</color>
+    <!-- shortcut glyphs on that background, the same in the dark theme -->
+    <color name="ic_shortcut_glyph">#A35400</color>
     <color name="chart_mean">#1565C0</color>
     <!-- pie chart slices: a validated categorical order (blue, orange, aqua, yellow, magenta);
          green and red are left out because they mean income and expense -->

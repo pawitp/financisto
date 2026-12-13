@@ -11,7 +11,11 @@
 package ru.orangesoftware.financisto.activity;
 
 import ru.orangesoftware.financisto.databinding.MainTabsBinding;
+import android.app.Activity;
+import android.app.ActivityManager;
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
@@ -45,6 +49,8 @@ public class MainActivity extends BaseActivity {
     private static final int TAB_TITLE_SLACK_DP = 8;
     private static final int[] TAB_ICONS = {R.drawable.ic_tab_accounts, R.drawable.ic_tab_blotter, R.drawable.ic_tab_budgets, R.drawable.ic_tab_reports, R.drawable.ic_tab_menu};
     private static final String STATE_CURRENT_TAB = "currentTab";
+    /** The tag of the tab to open, from {@link #TAB_TAGS}. */
+    static final String EXTRA_TAB = "tab";
 
     private TabLayout tabLayout;
     private ViewPager2 pager;
@@ -89,10 +95,15 @@ public class MainActivity extends BaseActivity {
             }
         });
 
+        // a tab asked for once, not again when Recents starts the task over from the same intent
+        boolean fromHistory = (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
         String currentTag = savedInstanceState != null
                 ? savedInstanceState.getString(STATE_CURRENT_TAB)
-                : MyPreferences.getStartupScreen(this).tag;
-        int currentIndex = Math.max(0, java.util.Arrays.asList(TAB_TAGS).indexOf(currentTag));
+                : fromHistory ? null : getIntent().getStringExtra(EXTRA_TAB);
+        if (currentTag == null) {
+            currentTag = MyPreferences.getStartupScreen(this).tag;
+        }
+        int currentIndex = tabIndex(currentTag);
         pager.setCurrentItem(currentIndex, false);
 
         pager.registerOnPageChangeCallback(new PageRefresher(currentIndex, new PageRefresher.Pages() {
@@ -260,6 +271,45 @@ public class MainActivity extends BaseActivity {
             default:
                 return new AccountListFragment();
         }
+    }
+
+    private static int tabIndex(String tag) {
+        return Math.max(0, java.util.Arrays.asList(TAB_TAGS).indexOf(tag));
+    }
+
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        String tag = intent.getStringExtra(EXTRA_TAB);
+        if (tag != null) {
+            pager.setCurrentItem(tabIndex(tag), false);
+        }
+    }
+
+    /**
+     * Shows the Blotter, e.g. after a transaction saved from a home screen shortcut, in the
+     * app's main task. When another screen is open over the tabs, such as a form, it may hold
+     * unsaved changes, so that task comes back as it was instead.
+     *
+     * @return whether the Blotter is shown; false when the other screen came back
+     */
+    static boolean showBlotter(Activity from) {
+        ComponentName main = new ComponentName(from, MainActivity.class);
+        for (ActivityManager.AppTask task : from.getSystemService(ActivityManager.class).getAppTasks()) {
+            try {
+                ActivityManager.RecentTaskInfo info = task.getTaskInfo();
+                if (main.equals(info.baseActivity) && info.topActivity != null && !main.equals(info.topActivity)) {
+                    task.moveToFront();
+                    return false;
+                }
+            } catch (IllegalArgumentException e) {
+                // the task went away meanwhile
+            }
+        }
+        from.startActivity(new Intent(from, MainActivity.class)
+                .putExtra(EXTRA_TAB, "blotter")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        return true;
     }
 
     @Override

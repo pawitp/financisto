@@ -31,5 +31,5 @@
 			</LinearLayout>
 		</LinearLayout>
 	</ScrollView>
-	<include layout="@layout/save_and_new_buttons" />
+	<include layout="@layout/save_cancel_buttons" />
 </LinearLayout>	

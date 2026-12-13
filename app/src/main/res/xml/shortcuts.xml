@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick actions on a long press of the app's home screen icon. Each form opens in its own task,
+     as from the launcher; Save goes on to the Blotter (AbstractTransactionActivity.FROM_SHORTCUT_EXTRA).
+     targetPackage is the applicationId in app/build.gradle. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_transaction"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_transaction"
+        android:shortcutShortLabel="@string/transaction"
+        android:shortcutLongLabel="@string/shortcut_new_transaction">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetClass="ru.orangesoftware.financisto.activity.TransactionActivity"
+            android:targetPackage="ru.orangesoftware.financisto">
+            <extra
+                android:name="fromShortcut"
+                android:value="true" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_transfer"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_transfer"
+        android:shortcutShortLabel="@string/transfer"
+        android:shortcutLongLabel="@string/shortcut_new_transfer">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetClass="ru.orangesoftware.financisto.activity.TransferActivity"
+            android:targetPackage="ru.orangesoftware.financisto">
+            <extra
+                android:name="fromShortcut"
+                android:value="true" />
+        </intent>
+    </shortcut>
+</shortcuts>
