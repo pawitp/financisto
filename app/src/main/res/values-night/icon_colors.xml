@@ -11,5 +11,10 @@
     <color name="entity_mint">#92d4ac</color>
     <color name="entity_red">#ff9699</color>
     <color name="entity_slate">#bccbd7</color>
+    <color name="entity_orange">#ffb331</color>
+    <color name="entity_lime">#d0e85b</color>
+    <color name="entity_indigo">#9497ff</color>
+    <color name="entity_magenta">#ff88e3</color>
+    <color name="entity_brown">#cf9e7c</color>
     <color name="transit_card_surface">#626B73</color>
 </resources>

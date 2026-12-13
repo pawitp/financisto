@@ -15,6 +15,12 @@
     <string name="entity_color_mint">Mint</string>
     <string name="entity_color_red">Red</string>
     <string name="entity_color_slate">Slate</string>
+    <string name="entity_color_orange">Orange</string>
+    <string name="entity_color_lime">Lime</string>
+    <string name="entity_color_indigo">Indigo</string>
+    <string name="entity_color_magenta">Magenta</string>
+    <string name="entity_color_brown">Brown</string>
+    <string name="entity_color_monochrome">Monochrome</string>
     <string name="entity_group_money">Money</string>
     <string name="entity_symbol_credit_card">Credit card</string>
     <string name="entity_symbol_contactless">Contactless card</string>

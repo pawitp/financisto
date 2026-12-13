@@ -11,5 +11,11 @@
     <color name="entity_mint">#206d43</color>
     <color name="entity_red">#ac3239</color>
     <color name="entity_slate">#485b6a</color>
+    <color name="entity_orange">#c55a00</color>
+    <color name="entity_lime">#627c00</color>
+    <color name="entity_indigo">#303383</color>
+    <color name="entity_magenta">#ad128f</color>
+    <color name="entity_brown">#693e30</color>
+    <color name="entity_monochrome">@color/ui_text</color>
     <color name="transit_card_surface">#CDD1D5</color>
 </resources>

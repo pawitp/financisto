@@ -1,5 +1,6 @@
 package ru.orangesoftware.financisto.activity;
 
+import android.app.Dialog;
 import android.database.MatrixCursor;
 import android.graphics.Paint;
 import android.os.Bundle;
@@ -8,6 +9,9 @@ import android.text.style.ImageSpan;
 import android.view.View;
 import android.widget.AbsListView;
 import android.widget.CheckedTextView;
+import android.widget.EditText;
+import android.widget.GridLayout;
+import android.widget.LinearLayout;
 import android.widget.ListAdapter;
 import android.widget.ListView;
 
@@ -18,10 +22,15 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowDialog;
 
 import java.util.Arrays;
 
 import ru.orangesoftware.financisto.R;
+import ru.orangesoftware.financisto.icons.EntityIcon;
+import ru.orangesoftware.financisto.icons.IconColor;
+import ru.orangesoftware.financisto.icons.IconPicker;
 import ru.orangesoftware.financisto.model.Currency;
 import ru.orangesoftware.financisto.model.TransactionStatus;
 import ru.orangesoftware.financisto.utils.EnumUtils;
@@ -52,6 +61,32 @@ public class PickerRowTest {
     @Before
     public void setUp() {
         activity = Robolectric.buildActivity(ThemedActivity.class).setup().get();
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-mdpi")
+    public void icon_palette_fits_narrow_screens_and_saves_selected_color() {
+        LinearLayout layout = new LinearLayout(activity);
+        activity.setContentView(layout);
+        IconPicker picker = new IconPicker(layout, new EditText(activity), "wallet:blue", null,
+                () -> EntityIcon.DEFAULT_CATEGORY);
+        layout.getChildAt(0).performClick();
+        Dialog dialog = ShadowDialog.getLatestDialog();
+        GridLayout colors = dialog.findViewById(R.id.colors);
+        colors.measure(View.MeasureSpec.makeMeasureSpec(288, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        colors.layout(0, 0, colors.getMeasuredWidth(), colors.getMeasuredHeight());
+        assertEquals(IconColor.values().length, colors.getChildCount());
+        for (IconColor color : IconColor.values()) {
+            View swatch = colors.findViewWithTag(color);
+            assertTrue(swatch.getWidth() >= 48 && swatch.getHeight() >= 48);
+            assertEquals(activity.getString(color.label), swatch.getContentDescription());
+            swatch.performClick();
+            assertTrue(swatch.isSelected());
+        }
+        colors.findViewWithTag(IconColor.MAGENTA).performClick();
+        dialog.findViewById(R.id.done).performClick();
+        assertEquals("wallet:magenta", picker.choice());
     }
 
     @Test
