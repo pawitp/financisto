@@ -149,7 +149,7 @@ public class DatabaseAdapter extends MyEntityManager {
 
     public Cursor getBlotterWithSplits(String where) {
         return db().query(V_BLOTTER_FOR_ACCOUNT_WITH_SPLITS, BlotterColumns.NORMAL_PROJECTION, where, null, null, null,
-                BlotterColumns.datetime + " DESC");
+                BlotterFilter.SORT_NEWER_TO_OLDER + "," + BlotterFilter.SORT_NEWER_TO_OLDER_BY_ID);
     }
 
     private static final String LOCATION_COUNT_UPDATE = "UPDATE " + LOCATIONS_TABLE

@@ -34,7 +34,7 @@ SELECT
 	t.is_ccard_payment as is_ccard_payment,
 	t.last_recurrence as last_recurrence,
 	t.attached_picture as attached_picture,
-	rb.balance as from_account_balance,
+	rb.balance - (CASE WHEN t.parent_id > 0 THEN (SELECT IFNULL(SUM(s.from_amount), 0) FROM transactions as s WHERE s.parent_id = t.parent_id AND s._id > t._id) ELSE 0 END) as from_account_balance,
 	0 as to_account_balance,
 	t.to_account_id as is_transfer
 FROM

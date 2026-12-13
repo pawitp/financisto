@@ -6,13 +6,17 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import ru.orangesoftware.financisto.blotter.BlotterFilter;
+import ru.orangesoftware.financisto.db.DatabaseHelper.BlotterColumns;
 import ru.orangesoftware.financisto.filter.WhereFilter;
 import ru.orangesoftware.financisto.model.Account;
+import ru.orangesoftware.financisto.model.Category;
 import ru.orangesoftware.financisto.model.Payee;
 import ru.orangesoftware.financisto.model.Transaction;
 import ru.orangesoftware.financisto.test.AccountBuilder;
+import ru.orangesoftware.financisto.test.CategoryBuilder;
 import ru.orangesoftware.financisto.test.DateTime;
 import ru.orangesoftware.financisto.test.TransactionBuilder;
 
@@ -53,6 +57,48 @@ public class BlotterTest extends AbstractDbTest {
         //then
         assertBlotter(getBlotter(WhereFilter.empty().eq(BlotterFilter.PAYEE_ID, String.valueOf(p.id))), t1);
         assertBlotter(getBlotter(WhereFilter.empty().isNull(BlotterFilter.PAYEE_ID)), t2);
+    }
+
+    @Test
+    public void should_show_the_balance_after_each_split_part_in_the_filtered_blotter() {
+        //given
+        Account a2 = AccountBuilder.createDefault(db);
+        Map<String, Category> categories = CategoryBuilder.createDefaultHierarchy(db);
+        DateTime day = DateTime.date(2026, 12, 12);
+        Transaction before = TransactionBuilder.withDb(db).account(a1).amount(-10000).dateTime(day.at(10, 0, 0, 0)).create();
+        Transaction split = TransactionBuilder.withDb(db).account(a1).amount(-6570).dateTime(day.at(14, 6, 0, 0))
+                .withTransferSplit(a2, -2000, 2000)
+                .withSplit(categories.get("A"), -4570).create();
+        Transaction after = TransactionBuilder.withDb(db).account(a1).amount(-1100).dateTime(day.at(15, 33, 0, 0)).create();
+        long transferPart = 0, expensePart = 0;
+        for (Transaction part : db.getSplitsForTransaction(split.id)) {
+            if (part.toAccountId == a2.id) {
+                transferPart = part.id;
+            } else {
+                expensePart = part.id;
+            }
+        }
+        //when a filter lists the parts instead of the split
+        Map<Long, long[]> balances = getBalances(WhereFilter.empty().eq(BlotterFilter.FROM_ACCOUNT_ID, String.valueOf(a1.id)));
+        //then each part shows the balance after itself, and the transfer keeps its target account's balance
+        assertEquals(4, balances.size());
+        assertEquals(-10000, balances.get(before.id)[0]);
+        assertEquals(-12000, balances.get(transferPart)[0]);
+        assertEquals(2000, balances.get(transferPart)[1]);
+        assertEquals(-16570, balances.get(expensePart)[0]);
+        assertEquals(-17670, balances.get(after.id)[0]);
+    }
+
+    private Map<Long, long[]> getBalances(WhereFilter filter) {
+        Map<Long, long[]> balances = new java.util.LinkedHashMap<>();
+        try (Cursor c = db.getBlotter(filter)) {
+            while (c.moveToNext()) {
+                balances.put(c.getLong(BlotterColumns._id.ordinal()), new long[]{
+                        c.getLong(BlotterColumns.from_account_balance.ordinal()),
+                        c.getLong(BlotterColumns.to_account_balance.ordinal())});
+            }
+        }
+        return balances;
     }
 
     private void assertBlotter(List<Transaction> blotter, Transaction... transactions) {

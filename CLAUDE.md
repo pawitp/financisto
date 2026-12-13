@@ -43,7 +43,7 @@ Financisto is an Android personal finance tracker written in Java using traditio
 1. **Custom ORM (`orb/` package)**
    - Uses reflection-based entity mapping similar to JPA
    - Query building with `Query`, `Expression`, `Criteria` classes
-   - SQLite backend with schema versioning (current version 217)
+   - SQLite backend with schema versioning (current version 218)
 
 2. **Main UI Flow**
    - `MainActivity` with 5 tabs (Accounts, Blotter, Budgets, Reports, Menu): fragment pages in a `ViewPager2` (swipe or tap a `TabLayout` tab); only the page on screen is resumed
@@ -57,7 +57,7 @@ Financisto is an Android personal finance tracker written in Java using traditio
 
 ### Financial Features
 - Multi-currency support with exchange rates
-- Split transactions and transfers
+- Split transactions and transfers. `running_balance` holds one row per account for a split (under the parent), plus the target account's row for a transfer part. With a filter the blotter lists split parts (`v_blotter_flatsplits`); each part shows the balance after itself: the split's balance minus the parts with a higher id
 - Budgeting with period tracking. A budget in a currency counts every account and converts each transaction to its currency at the rate on the transaction's date (`DatabaseAdapter.fetchBudgetTotal`; a missing rate shows N/A); a budget for one account counts only that account
 - Cloud backup (Dropbox)
 - Unused features with no UI, whose tables and columns stay as they are: payees (suggestions refuse one; old rows keep their `payee_id`), transaction templates, category attributes (the transaction form saves back the values it loaded), and an account's card number, credit limit and statement closing and payment days. Reconciling (`status`) is kept
@@ -91,7 +91,7 @@ Key entities in `model/` package:
 
 ### Database Migrations
 - Schema versions managed in `DatabaseHelper.java`
-- Current schema version: 217
+- Current schema version: 218
 - Migration scripts handle upgrades from version to version
 
 ### Testing Strategy
