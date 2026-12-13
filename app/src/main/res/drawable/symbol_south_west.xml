@@ -1,0 +1,8 @@
+<!-- Google Material Symbols Outlined, Apache-2.0. See assets/material-symbols-license.txt. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="960" android:viewportHeight="960">
+    <group android:translateY="960">
+        <path android:fillColor="@color/ui_icon" android:pathData="M190.39-190.39v-415.22h79.22v280.43L758-813.57 813.57-758 325.18-269.61h280.43v79.22H190.39Z" />
+    </group>
+</vector>

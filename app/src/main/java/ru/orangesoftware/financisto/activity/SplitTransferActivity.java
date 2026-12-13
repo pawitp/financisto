@@ -1,5 +1,7 @@
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import android.database.Cursor;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -78,6 +80,7 @@ public class SplitTransferActivity extends AbstractSplitActivity {
             Account account = db.getAccount(accountId);
             rateView.selectCurrencyTo(account.currency);
             accountText.setText(account.title);
+            EntityIcon.bind(accountText, EntityIcon.account(account));
             split.toAccountId = accountId;
         }
     }

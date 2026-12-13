@@ -18,24 +18,21 @@
 
     <ImageView
         android:id="@+id/icon"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="@dimen/entity_icon_large"
+        android:layout_height="@dimen/entity_icon_large"
         android:layout_centerVertical="true"
-        android:paddingRight="5dp"
-        style="@style/AccountTypeImage"
-        android:src="@drawable/account_type_card_visa" />
+        android:src="@drawable/symbol_credit_card" />
 
     <ImageView
         android:id="@+id/active_icon"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="@dimen/entity_icon_large"
+        android:layout_height="@dimen/entity_icon_large"
         android:layout_centerVertical="true"
-        android:paddingRight="5dp"
         android:src="@drawable/icon_lock" />
 
     <View
         android:id="@+id/divider"
-        android:layout_width="22px"
+        android:layout_width="8dp"
         android:layout_height="@dimen/list_item_height"
         android:layout_centerVertical="true"
         android:layout_marginRight="5dp"

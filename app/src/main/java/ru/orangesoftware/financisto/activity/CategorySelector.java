@@ -8,7 +8,11 @@
 
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import android.app.Activity;
+import android.util.LongSparseArray;
+import ru.orangesoftware.financisto.adapter.CategoryListAdapter;
 import android.content.Intent;
 import android.database.Cursor;
 import android.text.InputType;
@@ -74,6 +78,7 @@ public class CategorySelector<A extends AbstractActivity> {
 
     public void initMultiSelect() {
         this.multiSelect = true;
+        EntityIcon.loadCategories(db, icons);
         this.categories = db.getCategoriesList(true);
         this.doNotShowSplitCategory();
 
@@ -115,11 +120,19 @@ public class CategorySelector<A extends AbstractActivity> {
         return ArrUtils.strListToArr(res);
     }
 
+    private final LongSparseArray<EntityIcon> icons = new LongSparseArray<>();
+
+    EntityIcon iconFor(long categoryId, EntityIcon fallback) {
+        return icons.get(categoryId, fallback);
+    }
+
     public void fetchCategories(boolean fetchAll) {
         if (!multiSelect) {
             this.fetchAll = fetchAll;
             categoryCursor = activity.manageCursor(queryCategories());
-            categoryAdapter = TransactionUtils.createCategoryAdapter(db, activity, categoryCursor);
+            EntityIcon.loadCategories(db, icons);
+            categoryAdapter = new CategoryListAdapter(
+                    activity, R.layout.select_dialog_singlechoice_item, categoryCursor, icons);
         }
     }
 
@@ -163,6 +176,10 @@ public class CategorySelector<A extends AbstractActivity> {
     private void initAutoCompleteFilter() {
         if (initAutocomplete) {
             autoCompleteAdapter = TransactionUtils.createCategoryFilterAdapter(activity, db);
+            autoCompleteAdapter.setViewBinder((view, cursor, column) -> {
+                EntityIcon.bind((TextView) view, icons.get(cursor.getLong(0)));
+                return false;
+            });
             autoCompleteTextView.setInputType(InputType.TYPE_CLASS_TEXT
                     | InputType.TYPE_TEXT_FLAG_CAP_WORDS
                     | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
@@ -223,7 +240,8 @@ public class CategorySelector<A extends AbstractActivity> {
 
     private void pickCategory() {
         if (isMultiSelect()) {
-            x.selectMultiChoice(activity, R.id.category, R.string.categories, categories);
+            x.selectMultiChoice(activity, R.id.category, R.string.categories, categories,
+                    item -> EntityIcon.label(activity, icons.get(item.getId()), item.getTitle()));
         } else if (!CategorySelectorFragment.pickCategory(activity, multiSelect, selectedCategoryId, excludingSubTreeId, showSplitCategory)) {
             x.select(activity, R.id.category, R.string.category, categoryCursor, categoryAdapter,
                     DatabaseHelper.CategoryViewColumns._id.name(), selectedCategoryId);
@@ -233,6 +251,7 @@ public class CategorySelector<A extends AbstractActivity> {
 
     void clearCategory() {
         categoryText.setText(emptyResId);
+        EntityIcon.bind(categoryText, null);
         selectedCategoryId = NO_CATEGORY_ID;
         for (MyEntity e : categories) e.setChecked(false);
         showHideMinusBtn(false);
@@ -259,6 +278,16 @@ public class CategorySelector<A extends AbstractActivity> {
             clearCategory();
         } else {
             categoryText.setText(selected);
+            Category single = null;
+            for (Category c : categories) {
+                if (!c.checked) continue;
+                if (single != null) {
+                    single = null;
+                    break;
+                }
+                single = c;
+            }
+            EntityIcon.bind(categoryText, single == null ? null : icons.get(single.id));
             showHideMinusBtn(true);
         }
         if (filterNode != null) {
@@ -285,6 +314,7 @@ public class CategorySelector<A extends AbstractActivity> {
                 Category category = db.getCategoryWithParent(categoryId);
                 if (category != null) {
                     categoryText.setText(Category.getTitle(category.title, category.level));
+                    EntityIcon.bind(categoryText, icons.get(categoryId));
                     showHideMinusBtn(true);
                 }
                 selectedCategoryId = categoryId;
@@ -320,12 +350,17 @@ public class CategorySelector<A extends AbstractActivity> {
         if (minusBtn != null) minusBtn.setVisibility(show ? View.VISIBLE : View.GONE);
     }
 
+    void refreshCategories() {
+        EntityIcon.loadCategories(db, icons);
+        if (categoryAdapter != null) {
+            categoryCursor = activity.replaceCursor(categoryAdapter, queryCategories());
+        }
+    }
+
     public void onResult(int requestCode, int resultCode, Intent data) {
         if (resultCode == Activity.RESULT_OK) {
             if (requestCode == R.id.category_add) {
-                if (categoryAdapter != null) {
-                    categoryCursor = activity.replaceCursor(categoryAdapter, queryCategories());
-                }
+                refreshCategories();
                 long categoryId = data.getLongExtra(DatabaseHelper.CategoryColumns._id.name(), -1);
                 if (categoryId != -1) {
                     selectCategory(categoryId);

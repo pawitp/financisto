@@ -23,6 +23,9 @@ import static ru.orangesoftware.orb.EntityManager.DEF_SORT_COL;
 @Table(name = ACCOUNT_TABLE)
 public class Account extends MyEntity {
 	
+    @Column(name = "icon_style")
+    public String iconStyle;
+
 	@Column(name = "creation_date")
 	public long creationDate = System.currentTimeMillis();
 

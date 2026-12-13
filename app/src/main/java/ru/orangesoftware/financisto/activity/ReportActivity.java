@@ -10,6 +10,8 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import ru.orangesoftware.financisto.databinding.ReportBinding;
 import ru.orangesoftware.financisto.databinding.TotalTextBinding;
 import ru.orangesoftware.financisto.utils.BackgroundTask;
@@ -47,6 +49,7 @@ import ru.orangesoftware.financisto.model.Total;
 import ru.orangesoftware.financisto.report.IncomeExpense;
 import ru.orangesoftware.financisto.report.PeriodReport;
 import ru.orangesoftware.financisto.report.Report;
+import ru.orangesoftware.financisto.report.ReportType;
 import ru.orangesoftware.financisto.report.ReportData;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.utils.Utils;
@@ -287,7 +290,9 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
         @Override
         protected ReportData doInBackground(Void...voids) {
             report.setIncomeExpense(incomeExpense);
-            return report.getReport(db, WhereFilter.copyOf(filter));
+            ReportData data = report.getReport(db, WhereFilter.copyOf(filter));
+            assignCategoryIcons(report, data);
+            return data;
         }
 
         @Override
@@ -302,6 +307,13 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
             applyAnimationToListView();
         }
 
+    }
+
+    private void assignCategoryIcons(Report source, ReportData data) {
+        if (source.reportType == ReportType.BY_CATEGORY || source.reportType == ReportType.BY_SUB_CATEGORY) {
+            android.util.LongSparseArray<EntityIcon> icons = EntityIcon.categories(db);
+            for (GraphUnit unit : data.units) unit.icon = icons.get(unit.id);
+        }
     }
 
     private class PieChartGeneratorTask extends BackgroundTask<Void, Void, Intent> {
@@ -324,11 +336,13 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
 
         private Intent createPieChart() {
             ReportData report = currentReport.getReportForChart(db, WhereFilter.copyOf(filter));
+            assignCategoryIcons(currentReport, report);
+            List<String> icons = new ArrayList<>();
             List<String> names = new ArrayList<>();
             List<Long> amounts = new ArrayList<>();
             for (GraphUnit unit : report.units) {
-                addSlice(names, amounts, unit.name, unit.getIncomeExpense().income);
-                addSlice(names, amounts, unit.name, unit.getIncomeExpense().expense);
+                addSlice(names, amounts, icons, unit, unit.getIncomeExpense().income);
+                addSlice(names, amounts, icons, unit, unit.getIncomeExpense().expense);
             }
             long[] values = new long[amounts.size()];
             for (int i = 0; i < values.length; i++) {
@@ -336,13 +350,14 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
             }
             return PieChartActivity.intent(ReportActivity.this, getString(currentReport.reportType.titleId), period,
                     currentReport.getCurrency().id, names.toArray(new String[0]), values,
-                    showIncome);
+                    showIncome).putExtra(PieChartActivity.EXTRA_ICONS, icons.toArray(new String[0]));
         }
 
-        private void addSlice(List<String> names, List<Long> amounts, String name, BigDecimal amount) {
+        private void addSlice(List<String> names, List<Long> amounts, List<String> icons, GraphUnit unit, BigDecimal amount) {
             long value = amount.longValue();
             if (value != 0) {
-                names.add(name);
+                names.add(unit.name);
+                icons.add(unit.icon == null ? null : unit.icon.key());
                 amounts.add(value);
             }
         }

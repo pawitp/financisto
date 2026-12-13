@@ -10,10 +10,10 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.adapter;
 
-import java.util.Map;
+import ru.orangesoftware.financisto.icons.EntityIcon;
 
-import ru.orangesoftware.financisto.R;
-import ru.orangesoftware.financisto.db.DatabaseAdapter;
+import android.util.LongSparseArray;
+
 import ru.orangesoftware.financisto.db.DatabaseHelper.CategoryViewColumns;
 import ru.orangesoftware.financisto.model.Category;
 import android.content.Context;
@@ -24,8 +24,11 @@ import android.widget.TextView;
 
 public class CategoryListAdapter extends ResourceCursorAdapter {
 	
-	public CategoryListAdapter(Context context, int layout, Cursor c) {
+	private final LongSparseArray<EntityIcon> icons;
+
+	public CategoryListAdapter(Context context, int layout, Cursor c, LongSparseArray<EntityIcon> icons) {
 		super(context, layout, c, 0);
+		this.icons = icons;
 	}
 
 	@Override
@@ -33,7 +36,8 @@ public class CategoryListAdapter extends ResourceCursorAdapter {
 		int level = cursor.getInt(CategoryViewColumns.level.ordinal());
 		String title = cursor.getString(CategoryViewColumns.title.ordinal());
 		TextView labelView = view.findViewById(android.R.id.text1);
-		labelView.setText(Category.getTitle(title, level));
+		EntityIcon icon = icons.get(cursor.getLong(CategoryViewColumns._id.ordinal()));
+		labelView.setText(EntityIcon.label(context, icon, Category.getTitle(title, level)));
 	}
 	
 }

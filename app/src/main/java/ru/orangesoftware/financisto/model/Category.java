@@ -47,6 +47,9 @@ public class Category extends CategoryEntity<Category> {
         return Category.SPLIT_CATEGORY_ID == categoryId;
     }
 
+    @Column(name = "icon_style")
+    public String iconStyle;
+
     @Column(name = "last_location_id")
     public long lastLocationId;
 
@@ -124,6 +127,7 @@ public class Category extends CategoryEntity<Category> {
         cat.type = c.getInt(CategoryViewColumns.type.ordinal());
         cat.lastLocationId = c.getInt(CategoryViewColumns.last_location_id.ordinal());
         cat.lastProjectId = c.getInt(CategoryViewColumns.last_project_id.ordinal());
+        cat.iconStyle = c.getString(CategoryViewColumns.icon_style.ordinal());
         return cat;
     }
 

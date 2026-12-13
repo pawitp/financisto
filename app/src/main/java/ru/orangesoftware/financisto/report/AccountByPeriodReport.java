@@ -1,5 +1,7 @@
 package ru.orangesoftware.financisto.report;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import java.util.ArrayList;
 import java.time.YearMonth;
 import java.util.List;
@@ -24,9 +26,14 @@ public class AccountByPeriodReport extends Report2DChart {
         super(context, em, startPeriod, periodLength, currency);
     }
 
-    /* (non-Javadoc)
-     * @see ru.orangesoftware.financisto.graph.ReportGraphic2D#getFilterName()
-     */
+    @Override
+    public EntityIcon getFilterIcon() {
+        if (filterIds.isEmpty()) return null;
+        long id = filterIds.get(currentFilterOrder);
+        Account account = em.getAccount(id);
+        return account == null ? null : EntityIcon.account(account);
+    }
+
     @Override
     public String getFilterName() {
         if (filterIds.size() > 0) {

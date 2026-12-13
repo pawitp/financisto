@@ -1,5 +1,7 @@
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import ru.orangesoftware.financisto.databinding.BudgetBinding;
 import android.content.Intent;
 import android.os.Bundle;
@@ -55,7 +57,15 @@ public class BudgetActivity extends AbstractActivity {
         setContentView(binding.getRoot());
 
         accountOptions = createAccountsList();
-        accountAdapter = new ArrayAdapter<>(this, R.layout.select_dialog_singlechoice_item, accountOptions);
+        accountAdapter = new ArrayAdapter<>(this, R.layout.select_dialog_singlechoice_item, accountOptions) {
+            @Override
+            public View getView(int position, View convertView, android.view.ViewGroup parent) {
+                TextView row = (TextView) super.getView(position, convertView, parent);
+                Account account = accountOptions.get(position).account;
+                if (account != null) row.setText(EntityIcon.label(row.getContext(), EntityIcon.account(account), row.getText()));
+                return row;
+            }
+        };
 
         categorySelector = new CategorySelector<>(this, db, x);
         categorySelector.setEmptyResId(R.string.no_categories);
@@ -237,6 +247,7 @@ public class BudgetActivity extends AbstractActivity {
         option.updateBudget(budget);
         selectedAccountOption = selectedPos;
         accountText.setText(option.title);
+        EntityIcon.bind(accountText, option.account == null ? null : EntityIcon.account(option.account));
         if (option.currency != null) {
             amountInput.setCurrency(option.currency);
         } else {

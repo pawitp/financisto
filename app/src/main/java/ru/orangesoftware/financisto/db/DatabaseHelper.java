@@ -185,7 +185,8 @@ public class DatabaseHelper extends DatabaseSchemaEvolution {
         type,
         last_location_id,
         last_project_id,
-        sort_order
+        sort_order,
+        icon_style
     }
 
     public static enum CategoryViewColumns {
@@ -197,7 +198,8 @@ public class DatabaseHelper extends DatabaseSchemaEvolution {
         type,
         last_location_id,
         last_project_id,
-        sort_order;
+        sort_order,
+        icon_style;
 
         public static String[] NORMAL_PROJECTION = asStringArray(CategoryViewColumns.values());
     }

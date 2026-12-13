@@ -1,5 +1,7 @@
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
@@ -33,6 +35,7 @@ public class PieChartActivity extends BaseActivity {
     /** Five validated slice colors; see colors.xml. */
     private static final int MAX_SLICES = 5;
 
+    static final String EXTRA_ICONS = "icons";
     private static final String EXTRA_NAMES = "names";
     private static final String EXTRA_AMOUNTS = "amounts";
     private static final String EXTRA_CURRENCY_ID = "currency_id";
@@ -44,6 +47,7 @@ public class PieChartActivity extends BaseActivity {
 
     private PieChartBinding binding;
     private String[] names;
+    private String[] icons;
     private long[] amounts;
     private Currency currency;
     private boolean showIncome;
@@ -75,6 +79,7 @@ public class PieChartActivity extends BaseActivity {
         setContentView(binding.getRoot());
         Intent intent = getIntent();
         names = intent.getStringArrayExtra(EXTRA_NAMES);
+        icons = intent.getStringArrayExtra(EXTRA_ICONS);
         amounts = intent.getLongArrayExtra(EXTRA_AMOUNTS);
         if (names == null || amounts == null) {
             names = new String[0];
@@ -203,6 +208,9 @@ public class PieChartActivity extends BaseActivity {
             }
             PieChartLegendItemBinding row = addLegendRow(inflater, legend, k < named ? colors[k] : 0,
                     names[i], Math.abs(amounts[i]), total, k >= named);
+            if (icons != null && i < icons.length) {
+                EntityIcon.bind(row.name, EntityIcon.resolve(icons[i], null));
+            }
             if (k >= named) {
                 otherEntries.add(row.getRoot());
             }

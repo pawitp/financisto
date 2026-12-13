@@ -64,6 +64,19 @@ public class DatabaseBackupTest extends AbstractImportExportTest {
     }
 
     @Test
+    public void iconChoicesSurviveBackup() throws Exception {
+        a1.iconStyle = "show_chart:blue";
+        db.saveAccount(a1);
+        Category category = db.getCategoryWithParent(categoriesMap.get("AA1").id);
+        category.iconStyle = "train:aqua";
+        db.insertOrUpdate(category);
+        String file = backupDatabase(true);
+        restoreDatabase(file);
+        assertEquals("show_chart:blue", db.getAccount(a1.id).iconStyle);
+        assertEquals("train:aqua", db.getCategoryWithParent(category.id).iconStyle);
+    }
+
+    @Test
     public void should_backup_and_restore_total_amount_for_accounts() throws Exception {
         // given
         String backupFile = backupDatabase(false);

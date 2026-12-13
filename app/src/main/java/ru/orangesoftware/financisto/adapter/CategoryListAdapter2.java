@@ -10,6 +10,8 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.adapter;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import ru.orangesoftware.financisto.databinding.CategoryListItem2Binding;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -102,6 +104,7 @@ public class CategoryListAdapter2 extends ItemListAdapter<CategoryListAdapter2.H
 		TextView label = h.label;
 		final Category c = getItem(position);
 		title.setText(c.title);
+        EntityIcon.bind(title, EntityIcon.category(c));
         int padding  = levelPadding*(c.level-1);
 		if (c.hasChildren()) {
 			boolean expanded = state.contains(c.id);

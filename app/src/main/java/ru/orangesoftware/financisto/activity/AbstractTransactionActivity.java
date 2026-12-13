@@ -1,5 +1,7 @@
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
@@ -357,6 +359,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         Account a = db.getAccount(accountId);
         if (a != null) {
             accountText.setText(a.title);
+            EntityIcon.bind(accountText, EntityIcon.account(a));
             rateView.selectCurrencyFrom(a.currency);
             selectedAccount = a;
         }

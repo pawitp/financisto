@@ -8,6 +8,7 @@ SELECT
 	node.last_location_id as last_location_id,
 	node.last_project_id as last_project_id,
 	node.sort_order as sort_order,
+	node.icon_style as icon_style,
 	count(parent._id)-1 as level
 FROM
 	category as node,

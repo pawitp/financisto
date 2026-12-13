@@ -1,5 +1,7 @@
 package ru.orangesoftware.financisto.graph;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import java.util.ArrayList;
 import java.time.YearMonth;
 import java.util.List;
@@ -130,6 +132,8 @@ public abstract class Report2DChart {
     public List<Report2DPoint> getPoints() {
         return points;
     }
+
+    public EntityIcon getFilterIcon() { return null; }
 
     public abstract String getFilterName();
 

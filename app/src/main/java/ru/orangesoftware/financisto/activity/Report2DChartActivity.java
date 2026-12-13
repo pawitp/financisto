@@ -1,5 +1,7 @@
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import ru.orangesoftware.financisto.databinding.Report2dBinding;
 import android.app.Activity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -280,6 +282,7 @@ public class Report2DChartActivity extends BaseActivity {
     private void adjustLabels() {
         // Filter name
         binding.reportFilterName.setText(reportData.getFilterName());
+        EntityIcon.bind(binding.reportFilterName, reportData.getFilterIcon());
         // Period
         binding.reportPeriod.setText(reportData.getPeriodLengthString(this));
     }

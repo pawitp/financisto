@@ -107,6 +107,27 @@ public class SyncEngineTest extends AbstractDbTest {
     }
 
     @Test
+    public void iconChangesAndResetReachServer() throws Exception {
+        Account account = AccountBuilder.createDefault(db);
+        Category category = CategoryBuilder.createDefaultHierarchy(db).get("A");
+        signIn();
+        sync();
+        assertServerCopyMatches();
+        account.iconStyle = "pie_chart:olive";
+        category.iconStyle = "restaurant:peach";
+        db.saveAccount(account);
+        db.insertOrUpdate(category);
+        sync();
+        assertServerCopyMatches();
+        account.iconStyle = null;
+        category.iconStyle = null;
+        db.saveAccount(account);
+        db.insertOrUpdate(category);
+        sync();
+        assertServerCopyMatches();
+    }
+
+    @Test
     public void the_first_sync_sends_a_full_copy_without_the_log() throws Exception {
         Account a = AccountBuilder.createDefault(db);
         TransactionBuilder.withDb(db).account(a).amount(-1000).create();

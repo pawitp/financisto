@@ -10,6 +10,8 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.dialog;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import ru.orangesoftware.financisto.databinding.InfoDialogBinding;
 import ru.orangesoftware.financisto.databinding.InfoDialogTitleBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -31,7 +33,7 @@ import ru.orangesoftware.financisto.activity.BlotterFragment;
 import ru.orangesoftware.financisto.activity.BlotterOperations;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.model.Account;
-import ru.orangesoftware.financisto.model.AccountType;
+
 import ru.orangesoftware.financisto.model.Category;
 import ru.orangesoftware.financisto.model.Project;
 import ru.orangesoftware.financisto.model.Transaction;
@@ -91,9 +93,9 @@ public class TransactionInfoDialog {
 
     private void createLayoutForTransaction(TransactionInfo ti, LinearLayout layout) {
         Account fromAccount = ti.fromAccount;
-        AccountType formAccountType = AccountType.valueOf(ti.fromAccount.type);
-        add(layout, R.string.account, ti.fromAccount.title, formAccountType);
-        add(layout, R.string.category, ti.category.title);
+        EntityIcon.bind(add(layout, R.string.account, ti.fromAccount.title), EntityIcon.account(ti.fromAccount));
+        android.util.LongSparseArray<EntityIcon> icons = EntityIcon.categories(db);
+        EntityIcon.bind(add(layout, R.string.category, ti.category.title), icons.get(ti.category.id));
         if (ti.originalCurrency != null) {
             TextView amount = add(layout, R.string.original_amount, "");
             u.setAmountText(amount, ti.originalCurrency, ti.originalFromAmount, true);
@@ -103,16 +105,17 @@ public class TransactionInfoDialog {
         if (ti.category.isSplit()) {
             List<Transaction> splits = db.getSplitsForTransaction(ti.id);
             for (Transaction split : splits) {
-                addSplitInfo(layout, fromAccount, split);
+                addSplitInfo(layout, fromAccount, split, icons.get(split.categoryId));
             }
         }
     }
 
-    private void addSplitInfo(LinearLayout layout, Account fromAccount, Transaction split) {
+    private void addSplitInfo(LinearLayout layout, Account fromAccount, Transaction split, EntityIcon icon) {
         if (split.isTransfer()) {
             Account toAccount = db.getAccount(split.toAccountId);
-            String title = u.getTransferTitleText(fromAccount, toAccount);
-            LinearLayout topLayout = add(layout, title, "");
+            LinearLayout topLayout = add(layout, "", "");
+            EntityIcon.bindTransfer(topLayout.findViewById(R.id.label), EntityIcon.account(fromAccount),
+                    fromAccount.title, EntityIcon.account(toAccount), toAccount.title);
             TextView amountView = topLayout.findViewById(R.id.data);
             u.setTransferAmountText(amountView, fromAccount.currency, split.fromAmount, toAccount.currency, split.toAmount);
             topLayout.setPadding(splitPadding, 0, 0, 0);
@@ -126,6 +129,7 @@ public class TransactionInfoDialog {
                 sb.append(" (").append(split.note).append(")");
             }
             LinearLayout topLayout = add(layout, sb.toString(), "");
+            EntityIcon.bind(topLayout.findViewById(R.id.label), icon);
             TextView amountView = topLayout.findViewById(R.id.data);
             u.setAmountText(amountView, fromAccount.currency, split.fromAmount, true);
             topLayout.setPadding(splitPadding, 0, 0, 0);
@@ -133,16 +137,15 @@ public class TransactionInfoDialog {
     }
 
     private void createLayoutForTransfer(TransactionInfo ti, LinearLayout layout) {
-        AccountType fromAccountType = AccountType.valueOf(ti.fromAccount.type);
-        add(layout, R.string.account_from, ti.fromAccount.title, fromAccountType);
+        EntityIcon.bind(add(layout, R.string.account_from, ti.fromAccount.title), EntityIcon.account(ti.fromAccount));
         TextView amountView = add(layout, R.string.amount_from, "");
         u.setAmountText(amountView, ti.fromAccount.currency, ti.fromAmount, true);
-        AccountType toAccountType = AccountType.valueOf(ti.toAccount.type);
-        add(layout, R.string.account_to, ti.toAccount.title, toAccountType);
+        EntityIcon.bind(add(layout, R.string.account_to, ti.toAccount.title), EntityIcon.account(ti.toAccount));
         amountView = add(layout, R.string.amount_to, "");
         u.setAmountText(amountView, ti.toAccount.currency, ti.toAmount, true);
         if (MyPreferences.isShowCategoryInTransferScreen(context)) {
-            add(layout, R.string.category, ti.category != null ? ti.category.title : "");
+            TextView category = add(layout, R.string.category, ti.category != null ? ti.category.title : "");
+            if (ti.category != null) EntityIcon.bind(category, EntityIcon.categories(db).get(ti.category.id));
         }
     }
 
@@ -191,11 +194,6 @@ public class TransactionInfoDialog {
         bClose.setOnClickListener(arg0 -> d.dismiss());
 
         d.show();
-    }
-
-    private void add(LinearLayout layout, int labelId, String data, AccountType accountType) {
-        inflater.new Builder(layout, R.layout.select_entry_simple_icon)
-                .withIcon(accountType.iconId).withLabel(labelId).withData(data).create();
     }
 
     private TextView add(LinearLayout layout, int labelId, String data) {

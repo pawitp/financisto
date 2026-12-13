@@ -1,0 +1,15 @@
+<resources>
+    <color name="entity_olive">#b1d88c</color>
+    <color name="entity_teal">#73d7cf</color>
+    <color name="entity_aqua">#81d7ec</color>
+    <color name="entity_blue">#93baff</color>
+    <color name="entity_violet">#b8acf6</color>
+    <color name="entity_lilac">#d6aff0</color>
+    <color name="entity_rose">#eba6ae</color>
+    <color name="entity_peach">#ffaa88</color>
+    <color name="entity_gold">#e0c280</color>
+    <color name="entity_mint">#92d4ac</color>
+    <color name="entity_red">#ff9699</color>
+    <color name="entity_slate">#bccbd7</color>
+    <color name="transit_card_surface">#626B73</color>
+</resources>

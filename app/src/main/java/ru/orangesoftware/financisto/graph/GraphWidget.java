@@ -28,6 +28,7 @@ public class GraphWidget extends View {
 	private final int negativeLineColor = Color.argb(255, 239, 156, 0);	
 	
 	private GraphUnit unit;
+    private android.graphics.drawable.Drawable icon;
 
 	private long maxAmount;
 	private long maxAmountWidth;
@@ -43,6 +44,7 @@ public class GraphWidget extends View {
 
 	public void setUnit(GraphUnit unit, long maxAmount, long maxAmountWidth) {
 		this.unit = unit;
+        icon = unit.icon == null ? null : unit.icon.drawable(getContext());
 		this.maxAmount = maxAmount;
 		this.maxAmountWidth = maxAmountWidth;
 		requestLayout();
@@ -60,7 +62,14 @@ public class GraphWidget extends View {
 		int w = getWidth()-getPaddingLeft()-getPaddingRight()-style.indent;
 		GraphUnit u = this.unit;
 		String name = u.name;
-		canvas.drawText(name, x, y+style.nameHeight, style.namePaint);
+		int textX = x;
+        if (icon != null) {
+            int size = style.nameHeight + style.textDy;
+            icon.setBounds(x, y, x + size, y + size);
+            icon.draw(canvas);
+            textX += size + style.textDy;
+        }
+        canvas.drawText(name, textX, y+style.nameHeight, style.namePaint);
 		y += style.nameHeight+style.textDy;
 		for (Amount a : u) {
 			long amount = a.amount;

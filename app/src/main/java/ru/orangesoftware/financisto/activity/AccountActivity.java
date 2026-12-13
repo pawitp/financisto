@@ -11,6 +11,9 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.icons.IconPicker;
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import ru.orangesoftware.financisto.databinding.AccountBinding;
 import android.content.Intent;
 import android.database.Cursor;
@@ -71,6 +74,7 @@ public class AccountActivity extends AbstractActivity {
     private EntityEnumAdapter<ElectronicPaymentType> electronicPaymentAdapter;
     private ListAdapter currencyAdapter;
 
+    private IconPicker icons;
     private Account account = new Account();
 
     @Override
@@ -96,17 +100,17 @@ public class AccountActivity extends AbstractActivity {
 
         LinearLayout layout = binding.layout;
 
-        accountTypeAdapter = new EntityEnumAdapter<>(this, AccountType.values(), false);
+        accountTypeAdapter = new EntityEnumAdapter<>(this, AccountType.values(), true);
         accountTypeNode = x.addListNodeIcon(layout, R.id.account_type, R.string.account_type, R.string.account_type);
         ImageView icon = accountTypeNode.findViewById(R.id.icon);
-        icon.setColorFilter(ContextCompat.getColor(this, R.color.holo_gray_light));
+        icon.setColorFilter(ContextCompat.getColor(this, R.color.ui_icon));
 
-        cardIssuerAdapter = new EntityEnumAdapter<>(this, CardIssuer.values(), false, true);
+        cardIssuerAdapter = new EntityEnumAdapter<>(this, CardIssuer.values(), true);
         cardIssuerNode = x.addListNodeIcon(layout, R.id.card_issuer, R.string.card_issuer, R.string.card_issuer);
         setVisibility(cardIssuerNode, View.GONE);
 
-        electronicPaymentAdapter = new EntityEnumAdapter<>(this, ElectronicPaymentType.values(), false, true);
-        electronicPaymentNode = x.addListNodeIcon(layout, R.id.electronic_payment_type, R.string.electronic_payment_type, R.string.card_issuer);
+        electronicPaymentAdapter = new EntityEnumAdapter<>(this, ElectronicPaymentType.values(), true);
+        electronicPaymentNode = x.addListNodeIcon(layout, R.id.electronic_payment_type, R.string.electronic_payment_type, R.string.electronic_payment_type);
         setVisibility(electronicPaymentNode, View.GONE);
 
         issuerNode = x.addEditNode(layout, R.string.issuer, issuerName);
@@ -115,9 +119,6 @@ public class AccountActivity extends AbstractActivity {
         currencyCursor = db.getAllCurrencies("name");
         manageCursor(currencyCursor);
         currencyAdapter = TransactionUtils.createCurrencyAdapter(this, currencyCursor);
-
-        x.addEditNode(layout, R.string.title, accountTitle);
-        currencyText = x.addListNodePlus(layout, R.id.currency, R.id.currency_add, R.string.currency, R.string.select_currency);
 
         Intent intent = getIntent();
         if (intent != null) {
@@ -131,6 +132,11 @@ public class AccountActivity extends AbstractActivity {
                 selectAccountType(AccountType.valueOf(account.type));
             }
         }
+
+        x.addEditNode(layout, R.string.title, accountTitle);
+        icons = new IconPicker(layout, accountTitle, account.iconStyle, savedInstanceState,
+                () -> EntityIcon.accountDefault(account.type));
+        currencyText = x.addListNodePlus(layout, R.id.currency, R.id.currency_add, R.string.currency, R.string.select_currency);
 
         if (account.id == -1) {
             x.addEditNode(layout, R.string.opening_amount, amountInput);
@@ -167,7 +173,7 @@ public class AccountActivity extends AbstractActivity {
             }
 
             account.title = text(accountTitle);
-            account.creationDate = System.currentTimeMillis();
+            account.iconStyle = icons.choice();
             String sortOrder = text(sortOrderText);
             account.sortOrder = sortOrder == null ? 0 : Integer.parseInt(sortOrder);
             account.isIncludeIntoTotals = isIncludedIntoTotals.isChecked();
@@ -205,10 +211,11 @@ public class AccountActivity extends AbstractActivity {
             x.selectPosition(this, R.id.account_type, R.string.account_type, accountTypeAdapter, AccountType.valueOf(account.type).ordinal());
         } else if (id == R.id.card_issuer) {
             x.selectPosition(this, R.id.card_issuer, R.string.card_issuer, cardIssuerAdapter,
-                    account.cardIssuer != null ? CardIssuer.valueOf(account.cardIssuer).ordinal() : 0);
+                    selectEnum(CardIssuer.class, account.cardIssuer, CardIssuer.DEFAULT).ordinal());
         } else if (id == R.id.electronic_payment_type) {
+            ElectronicPaymentType provider = selectEnum(ElectronicPaymentType.class, account.cardIssuer, null);
             x.selectPosition(this, R.id.electronic_payment_type, R.string.electronic_payment_type, electronicPaymentAdapter,
-                    selectEnum(ElectronicPaymentType.class, account.cardIssuer, ElectronicPaymentType.PAYPAL).ordinal());
+                    provider == null ? -1 : provider.ordinal());
         } else if (id == R.id.currency) {
             x.select(this, R.id.currency, R.string.currency, currencyCursor, currencyAdapter,
                     "_id", account.currency != null ? account.currency.id : -1);
@@ -260,10 +267,20 @@ public class AccountActivity extends AbstractActivity {
         setVisibility(issuerNode, type.hasIssuer ? View.VISIBLE : View.GONE);
         setVisibility(electronicPaymentNode, type.isElectronic ? View.VISIBLE : View.GONE);
         account.type = type.name();
+        if (icons != null) icons.refresh();
         if (type.isCard) {
             selectCardIssuer(selectEnum(CardIssuer.class, account.cardIssuer, CardIssuer.DEFAULT));
         } else if (type.isElectronic) {
-            selectElectronicType(selectEnum(ElectronicPaymentType.class, account.cardIssuer, ElectronicPaymentType.PAYPAL));
+            ElectronicPaymentType provider = selectEnum(ElectronicPaymentType.class, account.cardIssuer, null);
+            if (provider != null) {
+                updateNode(electronicPaymentNode, provider);
+            } else {
+                account.cardIssuer = null;
+                ImageView providerIcon = electronicPaymentNode.findViewById(R.id.icon);
+                providerIcon.setImageResource(type.iconId);
+                TextView providerLabel = electronicPaymentNode.findViewById(R.id.label);
+                providerLabel.setText(R.string.electronic_payment_type);
+            }
         } else {
             account.cardIssuer = null;
         }
@@ -282,7 +299,6 @@ public class AccountActivity extends AbstractActivity {
     private void updateNode(View note, EntityEnum enumItem) {
         ImageView icon = note.findViewById(R.id.icon);
         icon.setImageResource(enumItem.getIconId());
-        EntityEnumAdapter.applyLogoTile(icon);
         TextView label = note.findViewById(R.id.label);
         label.setText(enumItem.getTitleId());
     }
@@ -335,6 +351,7 @@ public class AccountActivity extends AbstractActivity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
+        icons.saveState(outState);
     }
 
 }

@@ -3,6 +3,8 @@
  */
 package ru.orangesoftware.financisto.report;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import java.util.ArrayList;
 import java.time.YearMonth;
 import java.util.List;
@@ -21,6 +23,7 @@ import ru.orangesoftware.financisto.model.ReportDataByPeriod;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 
 import android.content.Context;
+import android.util.LongSparseArray;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
@@ -31,8 +34,17 @@ import android.database.sqlite.SQLiteDatabase;
  */
 public class CategoryByPeriodReport extends Report2DChart {
 
+    private LongSparseArray<EntityIcon> icons;
+
     public CategoryByPeriodReport(Context context, MyEntityManager em, YearMonth startPeriod, int periodLength, Currency currency) {
         super(context, em, startPeriod, periodLength, currency);
+    }
+
+    @Override
+    public EntityIcon getFilterIcon() {
+        if (filterIds.isEmpty()) return null;
+        long id = filterIds.get(currentFilterOrder);
+        return icons.get(id);
     }
 
     @Override
@@ -55,6 +67,7 @@ public class CategoryByPeriodReport extends Report2DChart {
     public void setFilterIds() {
         boolean includeSubCategories = MyPreferences.includeSubCategoriesInReport(context);
         boolean includeNoCategory = MyPreferences.includeNoFilterInReport(context);
+        icons = EntityIcon.categories(em);
         filterIds = new ArrayList<Long>();
         currentFilterOrder = 0;
         List<Category> categories = em.getAllCategoriesList(includeNoCategory);

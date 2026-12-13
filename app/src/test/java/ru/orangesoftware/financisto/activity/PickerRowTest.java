@@ -1,7 +1,10 @@
 package ru.orangesoftware.financisto.activity;
 
 import android.database.MatrixCursor;
+import android.graphics.Paint;
 import android.os.Bundle;
+import android.text.Spanned;
+import android.text.style.ImageSpan;
 import android.view.View;
 import android.widget.AbsListView;
 import android.widget.CheckedTextView;
@@ -57,6 +60,26 @@ public class PickerRowTest {
         cursor.addRow(new Object[]{1, "Bank"});
         cursor.addRow(new Object[]{2, "Cash"});
         assertRadioRows(TransactionUtils.createAccountAdapter(activity, cursor), "Bank", "Cash");
+    }
+
+    @Test
+    public void account_icon_precedes_title_and_preserves_the_radio() {
+        MatrixCursor cursor = new MatrixCursor(new String[]{"_id", "e_title", "e_type", "e_icon_style"});
+        cursor.addRow(new Object[]{1, "Account A", "ELECTRONIC", null});
+        ListAdapter adapter = TransactionUtils.createAccountAdapter(activity, cursor);
+        CheckedTextView row = (CheckedTextView) adapter.getView(0, null, new ListView(activity));
+        Spanned label = (Spanned) row.getText();
+        ImageSpan[] icons = label.getSpans(0, 1, ImageSpan.class);
+        assertEquals(1, icons.length);
+        Paint paint = row.getPaint();
+        Paint.FontMetricsInt font = paint.getFontMetricsInt();
+        Paint.FontMetricsInt span = new Paint.FontMetricsInt();
+        icons[0].getSize(paint, label, 0, 1, span);
+        assertTrue(span.descent - span.ascent >= icons[0].getDrawable().getBounds().height());
+        assertEquals("Icon and label share a vertical center",
+                (font.ascent + font.descent) / 2f, (span.ascent + span.descent) / 2f, 0.5f);
+        assertTrue(label.toString().endsWith("Account A"));
+        assertNotNull(row.getCompoundDrawablesRelative()[0]);
     }
 
     @Test

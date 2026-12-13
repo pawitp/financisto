@@ -10,6 +10,8 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -450,6 +452,9 @@ public class TransactionActivity extends AbstractTransactionActivity {
         if (requestCode == SPLIT_REQUEST) {
             if (resultCode == RESULT_OK) {
                 Transaction split = Transaction.fromIntentAsSplit(data);
+                if (split.categoryId > 0 && categorySelector.iconFor(split.categoryId, null) == null) {
+                    categorySelector.refreshCategories();
+                }
                 addOrEditSplit(split);
             }
         }
@@ -540,6 +545,7 @@ public class TransactionActivity extends AbstractTransactionActivity {
 
     private void setSplitDataTransaction(Transaction split, TextView label, TextView data) {
         label.setText(createSplitTransactionTitle(split));
+        EntityIcon.bind(label, categorySelector.iconFor(split.categoryId, null));
         Currency currency = getCurrency();
         u.setAmountText(data, currency, split.fromAmount, false);
     }
@@ -557,7 +563,8 @@ public class TransactionActivity extends AbstractTransactionActivity {
     private void setSplitDataTransfer(Transaction split, TextView label, TextView data) {
         Account fromAccount = db.getAccount(split.fromAccountId);
         Account toAccount = db.getAccount(split.toAccountId);
-        u.setTransferTitleText(label, fromAccount, toAccount);
+        EntityIcon.bindTransfer(label, EntityIcon.account(fromAccount), fromAccount.title,
+                EntityIcon.account(toAccount), toAccount.title);
         u.setTransferAmountText(data, fromAccount.currency, split.fromAmount, toAccount.currency, split.toAmount);
     }
 

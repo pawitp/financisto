@@ -16,14 +16,14 @@ import ru.orangesoftware.financisto.utils.EntityEnum;
 
 public enum AccountType implements EntityEnum {
 
-    CASH(R.string.account_type_cash, R.drawable.account_type_cash, false, false, false, false, false),
-    BANK(R.string.account_type_bank, R.drawable.account_type_bank, true, false, false, false, false),
-    DEBIT_CARD(R.string.account_type_debit_card, R.drawable.account_type_card, true, true, true, false, false),
-    CREDIT_CARD(R.string.account_type_credit_card, R.drawable.account_type_card, true, true, true, true, false),
-    ELECTRONIC(R.string.account_type_electronic, R.drawable.account_type_electronic, false, false, false, false, true),
-    ASSET(R.string.account_type_asset, R.drawable.account_type_asset, false, false, false, false, false),
-    LIABILITY(R.string.account_type_liability, R.drawable.account_type_liability, false, false, false, false, false),
-    OTHER(R.string.account_type_other, R.drawable.account_type_other, false, false, false, false, false);
+    CASH(R.string.account_type_cash, R.drawable.symbol_wallet, false, false, false, false, false),
+    BANK(R.string.account_type_bank, R.drawable.symbol_account_balance, true, false, false, false, false),
+    DEBIT_CARD(R.string.account_type_debit_card, R.drawable.symbol_credit_card, true, true, true, false, false),
+    CREDIT_CARD(R.string.account_type_credit_card, R.drawable.symbol_credit_card, true, true, true, true, false),
+    ELECTRONIC(R.string.account_type_electronic, R.drawable.symbol_contactless, false, false, false, false, true),
+    ASSET(R.string.account_type_asset, R.drawable.symbol_show_chart, false, false, false, false, false),
+    LIABILITY(R.string.account_type_liability, R.drawable.symbol_receipt_long, false, false, false, false, false),
+    OTHER(R.string.account_type_other, R.drawable.symbol_account_balance_wallet, false, false, false, false, false);
 
     public final int titleId;
     public final int iconId;

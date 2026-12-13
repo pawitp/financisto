@@ -1,5 +1,7 @@
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import android.content.Intent;
 import android.text.TextUtils;
 import android.util.Log;
@@ -16,6 +18,7 @@ import ru.orangesoftware.financisto.blotter.BlotterFilter;
 import ru.orangesoftware.financisto.filter.Criteria;
 import ru.orangesoftware.financisto.filter.WhereFilter;
 import ru.orangesoftware.financisto.model.Category;
+import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.MultiChoiceItem;
 import ru.orangesoftware.financisto.model.MyEntity;
 import ru.orangesoftware.financisto.utils.ArrUtils;
@@ -57,6 +60,7 @@ public abstract class FilterAbstractActivity extends AbstractActivity implements
     protected void clear(String criteria, TextView textView) {
         filter.remove(criteria);
         textView.setText(R.string.no_filter);
+        EntityIcon.bind(textView, null);
         hideMinusButton(textView);
     }
 
@@ -170,12 +174,14 @@ public abstract class FilterAbstractActivity extends AbstractActivity implements
             long entityId = c.getLongValue1();
             T e = db.get(entityClass, entityId);
             if (e != null) filterText = e.title;
+            if (e instanceof Account account) EntityIcon.bind(filterView, EntityIcon.account(account));
             if (!TextUtils.isEmpty(filterText)) {
                 filterView.setText(filterText);
                 showMinusButton(filterView);
             }
         } else {
             filterView.setText(R.string.no_filter);
+            EntityIcon.bind(filterView, null);
             hideMinusButton(filterView);
         }
     }

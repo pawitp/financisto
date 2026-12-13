@@ -59,7 +59,7 @@ public class MenuListFragment extends Fragment {
         row(items, R.string.preferences, R.drawable.drawer_action_preferences, this::openPreferences);
 
         heading(items, R.string.menu_manage);
-        row(items, R.string.categories, R.drawable.ic_action_category, () -> open(CategoryListActivity2.class));
+        row(items, R.string.categories, R.drawable.symbol_category, () -> open(CategoryListActivity2.class));
         row(items, R.string.projects, R.drawable.ic_menu_projects, () -> open(ProjectListActivity.class));
         row(items, R.string.currencies, R.drawable.ic_action_money, () -> open(CurrencyListActivity.class));
         row(items, R.string.exchange_rates, R.drawable.ic_action_line_chart, () -> open(ExchangeRatesListActivity.class));

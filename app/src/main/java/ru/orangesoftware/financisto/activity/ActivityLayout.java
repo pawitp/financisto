@@ -14,6 +14,7 @@ import ru.orangesoftware.financisto.view.NodeInflater;
 import ru.orangesoftware.financisto.view.NodeInflater.*;
 
 import java.util.List;
+import java.util.function.Function;
 
 public class ActivityLayout {
 
@@ -288,11 +289,16 @@ public class ActivityLayout {
     }
 
     public void selectMultiChoice(Context context, final int id, int titleId, final List<? extends MultiChoiceItem> items) {
+        selectMultiChoice(context, id, titleId, items, MultiChoiceItem::getTitle);
+    }
+
+    public void selectMultiChoice(Context context, int id, int titleId, List<? extends MultiChoiceItem> items,
+                                  Function<MultiChoiceItem, CharSequence> label) {
         int count = items.size();
-        String[] titles = new String[count];
+        CharSequence[] titles = new CharSequence[count];
         boolean[] checked = new boolean[count];
         for (int i = 0; i < count; i++) {
-            titles[i] = items.get(i).getTitle();
+            titles[i] = label.apply(items.get(i));
             checked[i] = items.get(i).isChecked();
         }
         new MaterialAlertDialogBuilder(context)

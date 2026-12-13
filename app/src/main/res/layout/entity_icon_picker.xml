@@ -1,0 +1,28 @@
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="16dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="@string/entity_icon_title" android:textAppearance="?attr/textAppearanceTitleLarge" />
+            <Button android:id="@+id/done" style="?attr/borderlessButtonStyle"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/entity_icon_done" />
+        </LinearLayout>
+        <TextView android:id="@+id/preview" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="56dp" android:gravity="center_vertical" android:drawablePadding="12dp"
+            android:textAppearance="?attr/textAppearanceTitleMedium" />
+        <com.google.android.material.tabs.TabLayout android:id="@+id/groups"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            app:tabMode="scrollable" app:tabGravity="start" />
+        <GridLayout android:id="@+id/symbols" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginVertical="8dp" />
+        <TextView android:id="@+id/colorName" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceTitleSmall" android:paddingVertical="8dp" />
+        <GridLayout android:id="@+id/colors" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <Button android:id="@+id/reset" style="?attr/borderlessButtonStyle"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/entity_icon_default" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

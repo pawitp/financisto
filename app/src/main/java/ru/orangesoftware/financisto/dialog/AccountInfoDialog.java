@@ -7,6 +7,8 @@
  */
 package ru.orangesoftware.financisto.dialog;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import ru.orangesoftware.financisto.databinding.InfoDialogBinding;
 import ru.orangesoftware.financisto.databinding.InfoDialogTitleBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -25,6 +27,7 @@ import ru.orangesoftware.financisto.model.*;
 import ru.orangesoftware.financisto.utils.Utils;
 import ru.orangesoftware.financisto.view.NodeInflater;
 
+import static ru.orangesoftware.financisto.utils.EnumUtils.selectEnum;
 import static ru.orangesoftware.financisto.utils.Utils.isNotEmpty;
 
 public class AccountInfoDialog {
@@ -73,7 +76,7 @@ public class AccountInfoDialog {
 
         AccountType type = AccountType.valueOf(a.type);
         titleData.setText(type.titleId);
-        titleIcon.setImageResource(type.iconId);
+        titleIcon.setImageDrawable(EntityIcon.account(a).drawable(titleIcon.getContext()));
 
         return title.getRoot();
     }
@@ -81,8 +84,14 @@ public class AccountInfoDialog {
     private void createNodes(Account a, LinearLayout layout) {
         AccountType type = AccountType.valueOf(a.type);
         if (type.isCard) {
-            CardIssuer issuer = CardIssuer.valueOf(a.cardIssuer);
-            add(layout, R.string.issuer, issuerTitle(a), issuer);
+            CardIssuer issuer = selectEnum(CardIssuer.class, a.cardIssuer, null);
+            if (issuer != null) add(layout, R.string.card_issuer, layout.getContext().getString(issuer.titleId));
+            add(layout, R.string.issuer, issuerTitle(a));
+        } else if (type.isElectronic) {
+            ElectronicPaymentType provider = selectEnum(ElectronicPaymentType.class, a.cardIssuer, null);
+            if (provider != null) {
+                add(layout, R.string.electronic_payment_type, layout.getContext().getString(provider.titleId));
+            }
         }
         add(layout, R.string.currency, a.currency.title);
 
@@ -122,11 +131,6 @@ public class AccountInfoDialog {
         });
 
         d.show();
-    }
-
-    private void add(LinearLayout layout, int labelId, String data, CardIssuer cardIssuer) {
-        inflater.new Builder(layout, R.layout.select_entry_simple_icon)
-                .withIcon(cardIssuer.iconId).withLabel(labelId).withData(data).create();
     }
 
     private TextView add(LinearLayout layout, int labelId, String data) {

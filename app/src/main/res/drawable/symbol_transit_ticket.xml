@@ -1,0 +1,17 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Match symbol_credit_card's 20 by 16 silhouette and 1.5-unit corners. -->
+    <item>
+        <vector android:width="24dp" android:height="24dp"
+            android:viewportWidth="24" android:viewportHeight="24">
+            <path android:fillColor="@color/transit_card_surface"
+                android:pathData="M3.5,20 q-0.6,0 -1.05,-0.45 t-0.45,-1.05 V5.5 q0,-0.6 0.45,-1.05 T3.5,4 H20.5 q0.6,0 1.05,0.45 T22,5.5 V18.5 q0,0.6 -0.45,1.05 T20.5,20 Z" />
+        </vector>
+    </item>
+    <item android:id="@android:id/icon">
+        <vector android:width="24dp" android:height="24dp"
+            android:viewportWidth="24" android:viewportHeight="24">
+            <path android:fillColor="@color/ui_icon"
+                android:pathData="M4.3,5.3 H9.3 Q10.2,5.3 10.55,6.2 L15.1,17.5 Q15.6,18.7 14.3,18.7 H4.3 Q3.3,18.7 3.3,17.7 V6.3 Q3.3,5.3 4.3,5.3 Z" />
+        </vector>
+    </item>
+</layer-list>

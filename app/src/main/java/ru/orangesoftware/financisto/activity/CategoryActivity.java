@@ -1,5 +1,8 @@
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.icons.IconPicker;
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import ru.orangesoftware.financisto.databinding.CategoryBinding;
 import ru.orangesoftware.financisto.databinding.CategoryTitleBinding;
 import android.content.Intent;
@@ -31,6 +34,7 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
     private EditText categoryTitle;
 
 
+    private IconPicker icons;
     private Category category = new Category(-1);
 
     private CategorySelector parentCatSelector;
@@ -65,11 +69,15 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
         categoryTitle = title.primary;
         LinearLayout layout = binding.layout;
         x.addEditNode(layout, R.string.title, titleLayout);
+        icons = new IconPicker(layout, categoryTitle, category.iconStyle, savedInstanceState,
+                () -> parentCatSelector.iconFor(category.getParentId(),
+                        EntityIcon.DEFAULT_CATEGORY));
 
         Button bOk = binding.buttons.bOK;
         bOk.setOnClickListener(view -> {
             if (checkEditText(categoryTitle, "title", true, 100)) {
                 category.title = text(categoryTitle);
+                category.iconStyle = icons.choice();
                 setCategoryType(category);
                 long id = db.insertOrUpdate(category);
                 Intent data = new Intent();
@@ -86,6 +94,12 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
         });
 
         editCategory();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        icons.saveState(outState);
     }
 
     private CategorySelector initParentCategorySelector() {
@@ -152,6 +166,7 @@ public class CategoryActivity extends AbstractActivity implements CategorySelect
             category.parent = c;
         }
         updateIncomeExpenseType();
+        if (icons != null) icons.refresh();
     }
 
     @Override

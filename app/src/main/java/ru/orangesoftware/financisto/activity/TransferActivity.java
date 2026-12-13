@@ -1,5 +1,7 @@
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -147,6 +149,7 @@ public class TransferActivity extends AbstractTransactionActivity {
 
     protected void selectAccount(Account account, TextView accountText, boolean selectLast) {
         accountText.setText(account.title);
+        EntityIcon.bind(accountText, EntityIcon.account(account));
         if (selectLast && isRememberLastAccount) {
             selectToAccount(account.lastAccountId);
         }

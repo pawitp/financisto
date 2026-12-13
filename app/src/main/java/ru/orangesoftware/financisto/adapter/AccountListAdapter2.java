@@ -10,6 +10,8 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.adapter;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import ru.orangesoftware.financisto.databinding.AccountListItemBinding;
 import java.time.format.DateTimeFormatter;
 
@@ -26,9 +28,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.AccountType;
-import ru.orangesoftware.financisto.model.CardIssuer;
 import ru.orangesoftware.financisto.datetime.DateUtils;
-import ru.orangesoftware.financisto.model.ElectronicPaymentType;
 import ru.orangesoftware.financisto.utils.Utils;
 import ru.orangesoftware.orb.EntityManager;
 
@@ -56,15 +56,7 @@ public class AccountListAdapter2 extends CursorItemAdapter<AccountListAdapter2.A
         v.centerView.setText(a.title);
 
         AccountType type = AccountType.valueOf(a.type);
-        if (type.isCard && a.cardIssuer != null) {
-            CardIssuer cardIssuer = CardIssuer.valueOf(a.cardIssuer);
-            v.iconView.setImageResource(cardIssuer.iconId);
-        } else if (type.isElectronic && a.cardIssuer != null) {
-            ElectronicPaymentType paymentType = ElectronicPaymentType.valueOf(a.cardIssuer);
-            v.iconView.setImageResource(paymentType.iconId);
-        } else {
-            v.iconView.setImageResource(type.iconId);
-        }
+        v.iconView.setImageDrawable(EntityIcon.account(a).drawable(context));
         if (a.isActive) {
             v.iconView.getDrawable().mutate().setAlpha(0xFF);
             v.iconOverView.setVisibility(View.INVISIBLE);

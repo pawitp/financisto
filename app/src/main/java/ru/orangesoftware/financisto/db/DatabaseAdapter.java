@@ -595,7 +595,7 @@ public class DatabaseAdapter extends MyEntityManager {
     private long updateCategory(Category category) {
         Category oldCategory = getCategoryWithParent(category.id);
         if (oldCategory.getParentId() == category.getParentId()) {
-            updateCategory(category.id, category.title, category.type);
+            updateCategory(category, category.type);
             updateChildCategoriesType(category.type, category.left, category.right);
         } else {
             moveCategory(category);
@@ -624,7 +624,7 @@ public class DatabaseAdapter extends MyEntityManager {
             }
             tree.reIndex();
             updateCategoryTreeInTransaction(tree);
-            updateCategory(category.id, category.title, newCategoryType);
+            updateCategory(category, newCategoryType);
             updateChildCategoriesType(newCategoryType, oldCategory.left, oldCategory.right);
         }
     }
@@ -777,7 +777,7 @@ public class DatabaseAdapter extends MyEntityManager {
         //UPDATE `nset` SET `l` = `l` + 2 WHERE `l` > v_leftkey;
         //INSERT INTO `nset` (`name`, `l`, `r`) VALUES (NodeName, v_leftkey + 1, v_leftkey + 2);
         int type = getActualCategoryType(parentId, category);
-        return insertCategory(CategoryColumns.left.name(), parentId, category.title, type);
+        return insertCategory(CategoryColumns.left.name(), parentId, category, type);
     }
 
     public long insertMateCategory(long categoryId, Category category) {
@@ -789,7 +789,7 @@ public class DatabaseAdapter extends MyEntityManager {
         Category mate = getCategoryWithParent(categoryId);
         long parentId = mate.getParentId();
         int type = getActualCategoryType(parentId, category);
-        return insertCategory(CategoryColumns.right.name(), categoryId, category.title, type);
+        return insertCategory(CategoryColumns.right.name(), categoryId, category, type);
     }
 
     private int getActualCategoryType(long parentId, Category category) {
@@ -801,7 +801,7 @@ public class DatabaseAdapter extends MyEntityManager {
         return type;
     }
 
-    private long insertCategory(String field, long categoryId, String title, int type) {
+    private long insertCategory(String field, long categoryId, Category category, int type) {
         int num = 0;
         SQLiteDatabase db = db();
         Cursor c = db.query(CATEGORY_TABLE, new String[]{field},
@@ -817,7 +817,8 @@ public class DatabaseAdapter extends MyEntityManager {
         db.execSQL(INSERT_CATEGORY_UPDATE_RIGHT, args);
         db.execSQL(INSERT_CATEGORY_UPDATE_LEFT, args);
         ContentValues values = new ContentValues();
-        values.put(CategoryColumns.title.name(), title);
+        values.put(CategoryColumns.title.name(), category.title);
+        values.put(CategoryColumns.icon_style.name(), category.iconStyle);
         int left = num + 1;
         int right = num + 2;
         values.put(CategoryColumns.left.name(), left);
@@ -887,11 +888,12 @@ public class DatabaseAdapter extends MyEntityManager {
         }
     }
 
-    private void updateCategory(long id, String title, int type) {
+    private void updateCategory(Category category, int type) {
         ContentValues values = new ContentValues();
-        values.put(CategoryColumns.title.name(), title);
+        values.put(CategoryColumns.title.name(), category.title);
+        values.put(CategoryColumns.icon_style.name(), category.iconStyle);
         values.put(CategoryColumns.type.name(), type);
-        db().update(CATEGORY_TABLE, values, CategoryColumns._id + "=?", new String[]{String.valueOf(id)});
+        db().update(CATEGORY_TABLE, values, CategoryColumns._id + "=?", new String[]{String.valueOf(category.id)});
     }
 
     private void insertCategoryInTransaction(CategoryTree<Category> tree) {

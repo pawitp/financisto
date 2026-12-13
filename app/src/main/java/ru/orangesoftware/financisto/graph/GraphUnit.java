@@ -10,6 +10,8 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.graph;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import java.math.BigDecimal;
 import java.util.*;
 
@@ -27,6 +29,7 @@ public class GraphUnit implements Comparable<GraphUnit>, Iterable<Amount> {
     private final IncomeExpenseAmount incomeExpenseAmount = new IncomeExpenseAmount();
     private final List<Amount> amounts = new LinkedList<Amount>();
 
+    public EntityIcon icon;
     public long maxAmount;
     public TotalError error;
 	

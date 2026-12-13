@@ -1,5 +1,7 @@
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.icons.EntityIcon;
+
 import ru.orangesoftware.financisto.databinding.CategorySelectorBinding;
 import androidx.annotation.Nullable;
 import android.view.LayoutInflater;
@@ -51,6 +53,7 @@ public class CategorySelectorFragment extends AbstractListFragment {
     private int expenseColor;
 
     private CategoryTreeNavigator navigator;
+    private android.util.LongSparseArray<EntityIcon> icons;
 
     private Button bBack;
 
@@ -68,6 +71,7 @@ public class CategorySelectorFragment extends AbstractListFragment {
         if (getIntent() != null) {
             excTreeId = getIntent().getLongExtra(EXCLUDED_SUB_TREE_ID, -1);
         }
+        icons = EntityIcon.categories(db);
         navigator = new CategoryTreeNavigator(db, excTreeId);
         if (MyPreferences.isSeparateIncomeExpense(requireContext())) {
             navigator.separateIncomeAndExpense();
@@ -189,6 +193,7 @@ public class CategorySelectorFragment extends AbstractListFragment {
             v.bottomView.setText(c.tag);
             v.indicator.setBackgroundColor(c.isIncome() ? incomeColor : expenseColor);
             v.rightCenterView.setVisibility(View.INVISIBLE);
+            EntityIcon.bind(v.centerView, icons.get(c.id));
             v.iconView.setVisibility(View.INVISIBLE);
             v.rightView.setVisibility(View.GONE);
             v.topView.setVisibility(View.INVISIBLE);
