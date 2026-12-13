@@ -39,7 +39,10 @@ import static ru.orangesoftware.financisto.service.DailyAutoBackupScheduler.sche
 public class MenuListFragment extends Fragment {
 
     private final ActivityResultLauncher<Intent> preferences = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(), result -> scheduleNextAutoBackup(requireContext()));
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                updateBackupDestination();
+                scheduleNextAutoBackup(requireContext());
+            });
 
     private final ActivityResultLauncher<Uri> backupFolder = folderPicker(true);
     private final ActivityResultLauncher<Uri> restoreFolder = folderPicker(false);
@@ -63,6 +66,7 @@ public class MenuListFragment extends Fragment {
 
         heading(items, R.string.menu_backup_restore);
         destination = row(items, R.string.backup_database, R.drawable.actionbar_db_backup, this::backUp);
+        updateBackupDestination();
         destination.setVisibility(View.VISIBLE);
         row(items, R.string.restore_backup, R.drawable.actionbar_db_restore, this::restore);
 
@@ -88,9 +92,7 @@ public class MenuListFragment extends Fragment {
         return row.summary;
     }
 
-    @Override
-    public void onResume() {
-        super.onResume();
+    private void updateBackupDestination() {
         destination.setText(MyPreferences.isDropboxUploadBackups(requireContext())
                 ? R.string.backup_both : R.string.backup_local);
     }

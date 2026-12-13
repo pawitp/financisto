@@ -7,6 +7,7 @@ import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Lifecycle;
+import androidx.preference.PreferenceManager;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.tabs.TabLayout;
@@ -36,6 +37,31 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class MainActivityTest extends AbstractDbTest {
+
+    @Test
+    public void backup_destination_is_visible_while_swiping_into_the_menu() {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
+        PreferenceManager.getDefaultSharedPreferences(activity).edit()
+                .putBoolean("dropbox_authorize", true)
+                .putBoolean("dropbox_upload_backup", true)
+                .apply();
+        ViewPager2 pager = activity.findViewById(R.id.pager);
+        pager.setCurrentItem(3, false);
+        ShadowLooper.idleMainLooper();
+
+        assertTrue(pager.beginFakeDrag());
+        assertTrue(pager.fakeDragBy(-pager.getWidth() / 2f));
+        ShadowLooper.idleMainLooper();
+        Fragment menu = activity.getSupportFragmentManager().findFragmentByTag("f4");
+        assertNotNull(menu);
+        assertEquals(Lifecycle.State.STARTED, menu.getLifecycle().getCurrentState());
+        ViewGroup items = menu.requireView().findViewById(R.id.menu_items);
+        java.util.ArrayList<View> matches = new java.util.ArrayList<>();
+        items.findViewsWithText(matches, activity.getString(R.string.backup_both), View.FIND_VIEWS_WITH_TEXT);
+        assertEquals(1, matches.size());
+        assertTrue(matches.get(0).isShown());
+        assertTrue(pager.endFakeDrag());
+    }
 
     @Test
     public void menu_opens_management_screens_directly_and_has_two_backup_actions() {
