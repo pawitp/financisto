@@ -420,7 +420,9 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
     protected void updateTransactionFromUI(Transaction transaction) {
         transaction.categoryId = categorySelector.getSelectedCategoryId();
-        transaction.projectId = projectSelector.getSelectedEntityId();
+        if (projectSelector.isShow()) {
+            transaction.projectId = projectSelector.getSelectedEntityId();
+        }
         transaction.dateTime = dateTime.toInstant().toEpochMilli();
         if (isShowNote) {
             transaction.note = text(noteText);

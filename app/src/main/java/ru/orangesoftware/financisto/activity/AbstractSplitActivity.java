@@ -121,7 +121,9 @@ public abstract class AbstractSplitActivity extends AbstractActivity {
 
     protected boolean updateFromUI() {
         split.note = text(noteText);
-        split.projectId = projectSelector.getSelectedEntityId();
+        if (projectSelector.isShow()) {
+            split.projectId = projectSelector.getSelectedEntityId();
+        }
         return true;
     }
 
