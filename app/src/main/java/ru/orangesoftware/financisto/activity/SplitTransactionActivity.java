@@ -1,21 +1,20 @@
 package ru.orangesoftware.financisto.activity;
 
 import android.content.Intent;
+import android.os.Bundle;
 import android.view.View;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.model.Category;
-import ru.orangesoftware.financisto.model.Currency;
-import ru.orangesoftware.financisto.widget.AmountInput;
+import ru.orangesoftware.financisto.widget.RateLayoutView;
 
 
-import static ru.orangesoftware.financisto.activity.CategorySelector.SelectorType.SPLIT;
+import ru.orangesoftware.financisto.icons.EntityIcon;
 
 public class SplitTransactionActivity extends AbstractSplitActivity implements CategorySelector.CategorySelectorListener {
 
-    private TextView amountTitle;
-    private AmountInput amountInput;
+    private EditorChoices choices;
+    RateLayoutView rateView;
 
     private CategorySelector<SplitTransactionActivity> categorySelector;
 
@@ -24,14 +23,22 @@ public class SplitTransactionActivity extends AbstractSplitActivity implements C
     }
 
     @Override
-    protected void createUI(LinearLayout layout) {
-        categorySelector.createNode(layout, SPLIT);
+    protected void createAmountUI(LinearLayout amounts) {
+        rateView = new RateLayoutView(this, x, amounts);
+        rateView.createTransactionUI();
+        rateView.setAmountFromChangeListener((oldAmount, newAmount) -> setUnsplitAmount(split.unsplitAmount - newAmount));
+    }
 
-        amountInput = AmountInput.build(this);
-        amountInput.setOwner(this);
-        amountInput.setOnAmountChangedListener((oldAmount, newAmount) -> setUnsplitAmount(split.unsplitAmount - newAmount));
-        View v = x.addEditNode(layout, R.string.amount, amountInput);
-        amountTitle = v.findViewById(R.id.label);
+    @Override
+    protected void createChoicesUI(LinearLayout layout) {
+        categorySelector.setEmptyResId(R.string.no_category);
+        categorySelector.createDummyNode();
+        choices = new EditorChoices(layout, R.string.category, R.id.category, 2, 4, item -> {
+            if (item.id == 0 || item.id == categorySelector.getSelectedCategoryId()) categorySelector.clearCategory();
+            else categorySelector.selectCategory(item.id);
+        });
+        choices.populate(db.getCategoriesList(false), usage.categories,
+                c -> categorySelector.iconFor(c.id, EntityIcon.DEFAULT_CATEGORY));
     }
 
     @Override
@@ -49,28 +56,44 @@ public class SplitTransactionActivity extends AbstractSplitActivity implements C
         setAmount(split.fromAmount);
     }
 
+    private static final String SPLIT_INCOME = "split_income";
+
     @Override
-    protected boolean updateFromUI() {
-        super.updateFromUI();
-        split.fromAmount = amountInput.getAmount();
-        return true;
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(SPLIT_INCOME, !rateView.isExpense());
+    }
+
+    @Override
+    protected void onRestoreInstanceState(Bundle savedInstanceState) {
+        super.onRestoreInstanceState(savedInstanceState);
+        // A zero amount has no sign, so the saved split does not carry the direction.
+        if (split.fromAmount == 0) {
+            if (savedInstanceState.getBoolean(SPLIT_INCOME)) rateView.setIncome();
+            else rateView.setExpense();
+        }
+    }
+
+    @Override
+    protected void readUI() {
+        super.readUI();
+        split.fromAmount = rateView.getFromAmount();
     }
 
     @Override
     public void onCategorySelected(Category category, boolean selectLast) {
+        choices.select(category.id);
         if (category.isIncome()) {
-            amountInput.setIncome();
-        } else {
-            amountInput.setExpense();
+            rateView.setIncome();
+        } else if (category.id > 0) {
+            rateView.setExpense();
         }
         split.categoryId = category.id;
     }
 
     private void setAmount(long amount) {
-        amountInput.setAmount(amount);
-        Currency c = getCurrency();
-        amountInput.setCurrency(c);
-        amountTitle.setText(getString(R.string.amount)+" ("+c.name+")");
+        rateView.selectSameCurrency(getCurrency());
+        rateView.setFromAmount(amount);
     }
 
     @Override

@@ -1,0 +1,42 @@
+<resources>
+    <item type="id" name="editor_swap"/>
+    <item type="id" name="editor_direction"/>
+    <string name="editor_remaining">Remaining</string>
+    <string name="editor_add_item">＋ Add item</string>
+    <string name="editor_add_transfer">＋ Transfer</string>
+    <string name="editor_split_items">Split items</string>
+    <string name="editor_list">List ›</string>
+    <string name="editor_from">From</string>
+    <string name="editor_to">To</string>
+    <string name="editor_from_account">From account</string>
+    <string name="editor_to_account">To account</string>
+    <string name="editor_amount_in">Amount in</string>
+    <string name="editor_swap">Swap accounts</string>
+    <string name="editor_split">Split</string>
+    <string name="editor_single">Single category</string>
+    <string name="editor_selector">%1$s ▾</string>
+    <style name="EditorMeta" parent="Widget.Material3.Button.TextButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="backgroundTint">@color/ui_button</item>
+        <item name="cornerRadius">10dp</item>
+        <item name="android:insetTop">4dp</item>
+        <item name="android:insetBottom">4dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingVertical">0dp</item>
+        <item name="android:paddingHorizontal">0dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/ui_text</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+    <string name="editor_transfer_to">To %1$s</string>
+    <string name="editor_rate">%1$s per %2$s</string>
+    <string name="editor_download_rate">Download exchange rate</string>
+    <string name="editor_rate_calculator">Exchange rate calculator</string>
+    <string name="editor_missing_conversion">Enter both amounts or supply an exchange rate</string>
+    <string name="editor_list_description">Choose %1$s</string>
+    <string name="editor_split_item">Split item</string>
+    <string name="editor_split_transfer">Transfer split</string>
+</resources>

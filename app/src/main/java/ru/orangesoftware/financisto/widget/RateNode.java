@@ -59,16 +59,20 @@ public class RateNode {
     }
 
     private void createUI() {
-        rateInfoNode = x.addRateNode(layout);
+        if (owner instanceof RateLayoutView) {
+            rateInfoNode = View.inflate(layout.getContext(), R.layout.editor_rate, null);
+            layout.addView(rateInfoNode);
+        } else {
+            rateInfoNode = x.addRateNode(layout);
+        }
         rate = rateInfoNode.findViewById(R.id.rate);
         rate.addTextChangedListener(rateWatcher);
-        rate.setOnFocusChangeListener((view, b) -> {
-            if (b) {
-                rate.selectAll();
-            }
-        });
+        // In the editors, restoring the text would recompute the amounts the form has just restored.
+        rate.setSaveEnabled(!(owner instanceof RateLayoutView));
+        rate.setSelectAllOnFocus(true);
         rateInfo = rateInfoNode.findViewById(R.id.data);
         bCalc = rateInfoNode.findViewById(R.id.rateCalculator);
+        bCalc.setContentDescription(layout.getContext().getString(R.string.editor_rate_calculator));
         bCalc.setOnClickListener(v -> {
             FragmentActivity activity = owner.getActivity();
 
@@ -84,6 +88,7 @@ public class RateNode {
             input.show(activity.getSupportFragmentManager(), "calculator");
         });
         bDownload = rateInfoNode.findViewById(R.id.rateDownload);
+        bDownload.setContentDescription(layout.getContext().getString(R.string.editor_download_rate));
         bDownload.setOnClickListener(v -> new RateDownloadTask().execute());
     }
 
@@ -112,9 +117,16 @@ public class RateNode {
         }
     }
 
+    void clearRate() {
+        rate.removeTextChangedListener(rateWatcher);
+        rate.setText(null);
+        rate.addTextChangedListener(rateWatcher);
+        updateRateInfo();
+    }
+
     public void setRate(double r) {
         rate.removeTextChangedListener(rateWatcher);
-        rate.setText(nf.format(Math.abs(r)));
+        rate.setText(r == 0 ? null : nf.format(Math.abs(r)));
         rate.addTextChangedListener(rateWatcher);
     }
 
@@ -123,11 +135,16 @@ public class RateNode {
         StringBuilder sb = new StringBuilder();
         Currency currencyFrom = owner.getCurrencyFrom();
         Currency currencyTo = owner.getCurrencyTo();
-        if (currencyFrom != null && currencyTo != null) {
+        if (owner instanceof RateLayoutView && currencyFrom != null && currencyTo != null) {
+            TextView label = rateInfoNode.findViewById(R.id.label);
+            label.setText(layout.getContext().getString(R.string.editor_rate, currencyTo.name, currencyFrom.name));
+        }
+        if (currencyFrom != null && currencyTo != null && r > 0 && Double.isFinite(r)) {
             sb.append("1").append(currencyFrom.name).append("=").append(nf.format(r)).append(currencyTo.name).append(", ");
             sb.append("1").append(currencyTo.name).append("=").append(nf.format(1.0 / r)).append(currencyFrom.name);
         }
         rateInfo.setText(sb.toString());
+        rateInfo.setVisibility(sb.length() == 0 ? View.GONE : View.VISIBLE);
     }
 
     private class RateDownloadTask extends BackgroundTask<Void, Void, ExchangeRate> {

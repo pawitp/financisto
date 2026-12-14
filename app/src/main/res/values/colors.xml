@@ -56,4 +56,6 @@
     <!-- Transaction status icon discs: lighter in the dark theme so they stand out on dark buttons. -->
     <color name="status_reconciled_icon">#006A25</color>
     <color name="status_unreconciled_icon">#737373</color>
+    <color name="editor_expense">#B52020</color>
+    <color name="editor_income">#256C2B</color>
 </resources>

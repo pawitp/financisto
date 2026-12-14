@@ -343,7 +343,6 @@
     <string name="split">[Split…]</string>
     <string name="split_transaction">[Split-Transaction]</string>
     <string name="split_transfer">[Split-Transfer]</string>
-    <string name="unsplit_amount">Unsplit amount</string>
     <string name="unsplit_amount_greater_than_zero">There is still some amount left un-split…</string>
     <string name="delete_transaction_parent_confirm">This transaction is a part of split. Do you want to delete the parent transaction?</string>
     <string name="downloading_rate" formatted="false">Downloading %s/%s conversion rate…</string>
@@ -362,7 +361,7 @@
     <string name="info">Info</string>
     <string name="balance">Balance</string>
     <string name="show_category_in_transfer">Transfer Category</string>
-    <string name="show_category_in_transfer_summary">Show category select in New Transfer screen</string>
+    <string name="show_category_in_transfer_summary">Show the saved category in transfer details</string>
     <string name="auto_backup_enabled">Enable auto-backup</string>
     <string name="auto_backup_enabled_summary">Backup database daily at the specified time</string>
     <string name="auto_backup_time">Auto-backup time</string>

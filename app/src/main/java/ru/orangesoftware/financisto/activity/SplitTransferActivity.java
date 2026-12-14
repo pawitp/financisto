@@ -2,17 +2,11 @@ package ru.orangesoftware.financisto.activity;
 
 import ru.orangesoftware.financisto.icons.EntityIcon;
 
-import android.database.Cursor;
-import android.view.View;
 import android.widget.LinearLayout;
-import android.widget.ListAdapter;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import ru.orangesoftware.financisto.R;
-import ru.orangesoftware.financisto.db.DatabaseHelper;
 import ru.orangesoftware.financisto.model.Account;
-import ru.orangesoftware.financisto.utils.TransactionUtils;
 import ru.orangesoftware.financisto.widget.RateLayoutView;
 
 /**
@@ -22,29 +16,38 @@ import ru.orangesoftware.financisto.widget.RateLayoutView;
  */
 public class SplitTransferActivity extends AbstractSplitActivity {
 
-    private RateLayoutView rateView;
+    RateLayoutView rateView;
 
-    protected TextView accountText;
-    protected Cursor accountCursor;
-    protected ListAdapter accountAdapter;
+    private EditorChoices destinations;
+    private LinearLayout conversion;
 
     public SplitTransferActivity() {
         super(R.layout.split_fixed);
     }
 
     @Override
-    protected void createUI(LinearLayout layout) {
-        accountText = x.addListNode(layout, R.id.account, R.string.account, R.string.select_to_account);
-        rateView = new RateLayoutView(this, x, layout);
-        rateView.createTransferUI();
+    protected void createAmountUI(LinearLayout amounts) {
+        // Keep the destination tiles still when the exchange rate appears.
+        conversion = new LinearLayout(this);
+        conversion.setOrientation(LinearLayout.VERTICAL);
+        rateView = new RateLayoutView(this, x, amounts);
+        rateView.createTransferUI(conversion);
         rateView.setAmountFromChangeListener((oldAmount, newAmount) -> setUnsplitAmount(split.unsplitAmount - newAmount));
     }
 
     @Override
+    protected void createChoicesUI(LinearLayout layout) {
+        destinations = new EditorChoices(layout, R.string.editor_to_account, R.id.account_to, 2, 4,
+                item -> selectToAccount(item.id));
+        var accounts = db.getAllAccountsList();
+        accounts.removeIf(a -> !a.isActive || a.id == split.fromAccountId);
+        destinations.populate(accounts, usage.to, EntityIcon::account);
+        layout.addView(conversion);
+    }
+
+    @Override
     protected void fetchData() {
-        accountCursor = db.getAllActiveAccounts();
-        manageCursor(accountCursor);
-        accountAdapter = TransactionUtils.createAccountAdapter(this, accountCursor);
+        // Destination filtering needs the split, which is loaded before createChoicesUI.
     }
 
     @Override
@@ -57,15 +60,24 @@ public class SplitTransferActivity extends AbstractSplitActivity {
     }
 
     @Override
-    protected boolean updateFromUI() {
-        super.updateFromUI();
+    protected void readUI() {
+        super.readUI();
         split.fromAmount = rateView.getFromAmount();
         split.toAmount = rateView.getToAmount();
+    }
+
+    @Override
+    protected boolean updateFromUI() {
+        super.updateFromUI();
+        if (split.toAccountId <= 0) {
+            Toast.makeText(this, R.string.select_to_account, Toast.LENGTH_SHORT).show();
+            return false;
+        }
         if (split.fromAccountId == split.toAccountId) {
             Toast.makeText(this, R.string.select_to_account_differ_from_to_account, Toast.LENGTH_SHORT).show();
             return false;
         }
-        return true;
+        return rateView.checkConversion();
     }
 
     private void selectFromAccount(long accountId) {
@@ -79,8 +91,7 @@ public class SplitTransferActivity extends AbstractSplitActivity {
         if (accountId > 0) {
             Account account = db.getAccount(accountId);
             rateView.selectCurrencyTo(account.currency);
-            accountText.setText(account.title);
-            EntityIcon.bind(accountText, EntityIcon.account(account));
+            destinations.selectAccount(account);
             split.toAccountId = accountId;
         }
     }
@@ -92,22 +103,4 @@ public class SplitTransferActivity extends AbstractSplitActivity {
     private void setToAmount(long amount) {
         rateView.setToAmount(amount);
     }
-
-    @Override
-    protected void onClick(View v, int id) {
-        super.onClick(v, id);
-        if (id == R.id.account) {
-            x.select(this, R.id.account, R.string.account_to, accountCursor, accountAdapter,
-                    DatabaseHelper.AccountColumns.ID, split.toAccountId);
-        }
-    }
-
-    @Override
-    public void onSelectedId(int id, long selectedId) {
-        super.onSelectedId(id, selectedId);
-        if (id == R.id.account) {
-            selectToAccount(selectedId);
-        }
-    }
-
 }

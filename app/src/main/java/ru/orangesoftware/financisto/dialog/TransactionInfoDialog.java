@@ -143,9 +143,9 @@ public class TransactionInfoDialog {
         EntityIcon.bind(add(layout, R.string.account_to, ti.toAccount.title), EntityIcon.account(ti.toAccount));
         amountView = add(layout, R.string.amount_to, "");
         u.setAmountText(amountView, ti.toAccount.currency, ti.toAmount, true);
-        if (MyPreferences.isShowCategoryInTransferScreen(context)) {
+        if (ti.category != null && ti.category.id > 0 && MyPreferences.isShowCategoryInTransferScreen(context)) {
             TextView category = add(layout, R.string.category, ti.category != null ? ti.category.title : "");
-            if (ti.category != null) EntityIcon.bind(category, EntityIcon.categories(db).get(ti.category.id));
+            EntityIcon.bind(category, EntityIcon.categories(db).get(ti.category.id));
         }
     }
 

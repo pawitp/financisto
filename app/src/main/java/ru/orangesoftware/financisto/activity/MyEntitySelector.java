@@ -38,6 +38,14 @@ public abstract class MyEntitySelector<T extends MyEntity, A extends AbstractAct
     private final int layoutId, actBtnId, clearBtnId, labelResId, defaultValueResId, showListId, closeFilterId, showFilterId;
 
     private View node;
+    private EditorChoices choices;
+    private java.util.Map<Long, Integer> usage;
+
+    void bindChoices(EditorChoices choices, java.util.Map<Long, Integer> usage) {
+        this.node = this.choices = choices;
+        this.usage = usage;
+        choices.populate(entities, usage, this::iconFor);
+    }
     private ActivityLayout.FilterNode filterNode;
     private TextView text;
     private AutoCompleteTextView autoCompleteView;
@@ -89,6 +97,10 @@ public abstract class MyEntitySelector<T extends MyEntity, A extends AbstractAct
 
     public void fetchEntities() {
         entities = fetchEntities(em);
+        if (choices != null) {
+            choices.populate(entities, usage, this::iconFor);
+            choices.select(selectedEntityId);
+        }
         if (!isMultiSelect) {
             adapter = createAdapter(activity, entities);
         }
@@ -160,6 +172,7 @@ public abstract class MyEntitySelector<T extends MyEntity, A extends AbstractAct
 
     private void clearSelection() {
         selectedEntityId = 0;
+        if (choices != null) choices.select(0);
         if (text != null) {
             text.setText(defaultValueResId);
             EntityIcon.bind(text, null);
@@ -291,6 +304,10 @@ public abstract class MyEntitySelector<T extends MyEntity, A extends AbstractAct
                 clearSelection();
             } else {
                 selectedEntityId = e.id;
+                if (choices != null) {
+                    choices.select(e.id);
+                    return;
+                }
                 EntityIcon.bind(text, iconFor(e));
                 if (e.id > 0) {
                     text.setText(e.title);

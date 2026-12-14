@@ -239,15 +239,16 @@ public class ActivityLayout {
     }
 
     public View addNodeUnsplit(LinearLayout layout) {
-        ListBuilder b = inflater.new ListBuilder(layout, R.layout.select_entry_unsplit);
-        View v = b.withButtonId(R.id.add_split, listener).withId(R.id.unsplit_action, listener).withLabel(R.string.unsplit_amount).withData("0").create();
-        ImageView transferImageView = v.findViewById(R.id.add_split_transfer);
-        transferImageView.setOnClickListener(listener);
+        View v = android.view.LayoutInflater.from(layout.getContext()).inflate(R.layout.select_entry_unsplit, layout, false);
+        v.findViewById(R.id.add_split).setOnClickListener(listener);
+        v.findViewById(R.id.add_split_transfer).setOnClickListener(listener);
+        v.findViewById(R.id.unsplit_action).setOnClickListener(listener);
+        layout.addView(v);
         return v;
     }
 
     public View addSplitNodeMinus(LinearLayout layout, int id, int minusId, int labelId, String defaultValue) {
-        ListBuilder b = inflater.new ListBuilder(layout, R.layout.select_entry_minus);
+        ListBuilder b = inflater.new ListBuilder(layout, R.layout.editor_split_row);
         return b.withButtonId(minusId, listener).withoutMoreButton().withId(id, listener).withLabel(labelId).withData(defaultValue).create();
     }
 

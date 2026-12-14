@@ -21,7 +21,7 @@ import ru.orangesoftware.financisto.db.DatabaseHelper.TransactionColumns;
 import ru.orangesoftware.financisto.model.*;
 import ru.orangesoftware.financisto.suggest.Checker;
 import ru.orangesoftware.financisto.suggest.SuggestionDrafts;
-import ru.orangesoftware.financisto.utils.EnumUtils;
+import ru.orangesoftware.orb.EntityManager;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.utils.TransactionUtils;
 import ru.orangesoftware.financisto.widget.RateLayoutView;
@@ -51,13 +51,17 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
     protected RateLayoutView rateView;
 
-    protected TextView accountText;
+    protected EditorChoices accountChoices;
+    protected EditorChoices.Usage usage;
+    protected final List<Account> quickAccounts = new java.util.ArrayList<>();
+    private EditorChoices categoryChoices;
+    private TextView splitAction;
     protected Cursor accountCursor;
     protected ListAdapter accountAdapter;
 
     /** Zoned, so an unchanged time keeps its offset when the clocks go back. */
     protected ZonedDateTime dateTime;
-    protected ImageButton status;
+    protected com.google.android.material.button.MaterialButton status;
     protected Button dateText;
     protected Button timeText;
 
@@ -93,7 +97,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        df = DateUtils.getLongDateFormat(this);
+        df = DateUtils.getShortDateFormat(this);
         tf = DateUtils.getTimeFormat(this);
 
         long t0 = System.currentTimeMillis();
@@ -106,6 +110,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         isRememberLastProject = isRememberLastCategory && MyPreferences.isRememberProject(this);
         isShowNote = MyPreferences.isShowNote(this);
 
+        internalOnCreate();
         categorySelector = new CategorySelector<>(this, db, x);
         categorySelector.setListener(this);
         fetchCategories();
@@ -144,6 +149,12 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
             }
         }
 
+        Transaction restored = savedInstanceState == null ? null
+                : savedInstanceState.getSerializable(FORM_STATE, Transaction.class);
+        if (restored != null) {
+            transaction = restored;
+        }
+
         if (transaction.id == -1) {
             accountCursor = db.getAllActiveAccounts();
         } else {
@@ -155,10 +166,9 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         dateTime = ZonedDateTime.now(DateUtils.zone());
 
         status = findViewById(R.id.status);
-        status.setOnClickListener(v -> {
-            ArrayAdapter<String> adapter = EnumUtils.createDropDownAdapter(AbstractTransactionActivity.this, statuses);
-            x.selectPosition(AbstractTransactionActivity.this, R.id.status, R.string.transaction_status, adapter, transaction.status.ordinal());
-        });
+        selectStatus(transaction.status);
+        status.setOnClickListener(v -> selectStatus(transaction.status == TransactionStatus.UR
+                ? TransactionStatus.RC : TransactionStatus.UR));
 
         dateText = findViewById(R.id.date);
         dateText.setText(df.format(dateTime));
@@ -191,11 +201,13 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
             dialog.show(getSupportFragmentManager(), "TimePickerDialog");
         });
 
-        internalOnCreate();
-
         LinearLayout layout = findViewById(R.id.list);
 
-        rateView = new RateLayoutView(this, x, layout);
+        usage = new EditorChoices.Usage(db.db(), this instanceof TransferActivity);
+        accountCursor.moveToPosition(-1);
+        while (accountCursor.moveToNext()) quickAccounts.add(EntityManager.loadFromCursor(accountCursor, Account.class));
+        accountCursor.moveToPosition(-1);
+        rateView = new RateLayoutView(this, x, findViewById(R.id.editor_amounts));
 
 
         projectSelector = new ProjectSelector<>(this, db, x);
@@ -219,7 +231,10 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
             finish();
         });
 
-        if (draftKey != null || transactionId != -1) {
+        if (restored != null) {
+            editTransaction(transaction);
+            if (restored.fromAmount == 0) restoreDirection(savedInstanceState.getBoolean(FORM_INCOME));
+        } else if (draftKey != null || transactionId != -1) {
             editTransaction(transaction);
         } else {
             setDateTime(transaction.dateTime);
@@ -228,7 +243,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
                 selectAccount(accountId);
             } else {
                 long lastAccountId = MyPreferences.getLastAccount(this);
-                if (isRememberLastAccount && lastAccountId != -1) {
+                if (isRememberLastAccount && quickAccounts.stream().anyMatch(a -> a.id == lastAccountId)) {
                     selectAccount(lastAccountId);
                 }
             }
@@ -242,6 +257,26 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     }
 
     protected abstract void fetchCategories();
+
+    private static final String FORM_STATE = "editor_form";
+    private static final String FORM_INCOME = "editor_income";
+
+    /** With no amount the sign is not in the saved form; transfers have a fixed direction. */
+    protected void restoreDirection(boolean income) {
+    }
+
+    /** The form as it stands, unchecked, for rebuilding it after recreation. */
+    protected abstract Transaction readForm();
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (rateView == null) return; // finished in onCreate
+        Transaction form = readForm();
+        form.splits = null; // the split editor saves its own rows
+        outState.putSerializable(FORM_STATE, form);
+        outState.putBoolean(FORM_INCOME, !rateView.isExpense());
+    }
 
     private boolean saveAndFinish() {
         long id = save();
@@ -300,13 +335,46 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
                     //note
                     noteText = new EditText(this);
                     noteText.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-                    x.addEditNode(layout, R.string.note, noteText);
+                    noteText.setHint(R.string.note);
+                    noteText.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
+                    layout.addView(noteText);
                 }
             }
             if (i == projectOrder) {
-                projectSelector.createNode(layout);
+                if (projectSelector.isShow()) {
+                    EditorChoices projects = new EditorChoices(layout, R.string.project, R.id.project, 2, 2,
+                            item -> {
+                                if (item.id == 0 || projectSelector.getSelectedEntityId() == item.id) projectSelector.selectEntity(null);
+                                else projectSelector.selectEntity(item.id);
+                            });
+                    projectSelector.bindChoices(projects, usage.projects);
+                }
             }
         }
+    }
+
+    protected void createCategoryChoices(LinearLayout layout, boolean allowSplit) {
+        if (!allowSplit) categorySelector.doNotShowSplitCategory();
+        categorySelector.setEmptyResId(R.string.no_category);
+        categorySelector.createDummyNode();
+        categoryChoices = new EditorChoices(layout, R.string.category, R.id.category, 2, 4,
+                item -> {
+                    if (item.id == 0 || item.id == categorySelector.getSelectedCategoryId()) categorySelector.clearCategory();
+                    else categorySelector.selectCategory(item.id);
+                });
+        if (allowSplit) {
+            splitAction = categoryChoices.action(R.id.category_split, R.string.editor_split, () -> {
+                if (categorySelector.isSplitCategorySelected()) categorySelector.clearCategory();
+                else categorySelector.selectCategory(Category.SPLIT_CATEGORY_ID);
+            });
+        }
+        refreshCategoryChoices();
+    }
+
+    private void refreshCategoryChoices() {
+        categoryChoices.populate(db.getCategoriesList(false), usage.categories,
+                c -> categorySelector.iconFor(c.id, EntityIcon.DEFAULT_CATEGORY));
+        categoryChoices.select(categorySelector.getSelectedCategoryId());
     }
 
     protected abstract void createListNodes(LinearLayout layout);
@@ -342,7 +410,9 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
     private void selectStatus(TransactionStatus transactionStatus) {
         transaction.status = transactionStatus;
-        status.setImageResource(transactionStatus.iconId);
+        status.setText(transactionStatus.titleId);
+        status.setIconResource(transactionStatus == TransactionStatus.UR
+                ? R.drawable.editor_unreconciled : transactionStatus.iconId);
         status.setStateDescription(getString(transactionStatus.titleId));
     }
 
@@ -358,9 +428,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     protected Account selectAccount(long accountId, boolean selectLast) {
         Account a = db.getAccount(accountId);
         if (a != null) {
-            accountText.setText(a.title);
-            EntityIcon.bind(accountText, EntityIcon.account(a));
-            rateView.selectCurrencyFrom(a.currency);
+            accountChoices.selectAccount(a);
             selectedAccount = a;
         }
         return a;
@@ -372,6 +440,11 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
     @Override
     public void onCategorySelected(Category category, boolean selectLast) {
+        if (categoryChoices != null) {
+            categoryChoices.select(category.id);
+            categoryChoices.showSplit(category.isSplit());
+            if (splitAction != null) splitAction.setText(category.isSplit() ? R.string.editor_single : R.string.editor_split);
+        }
         addOrRemoveSplits();
         switchIncomeExpenseButton(category);
         if (selectLast && isRememberLastProject) {
@@ -392,6 +465,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         super.onResult(requestCode, resultCode, data);
         projectSelector.onResult(requestCode, resultCode, data);
         categorySelector.onResult(requestCode, resultCode, data);
+        if (requestCode == R.id.category_add && resultCode == RESULT_OK && categoryChoices != null) refreshCategoryChoices();
     }
 
 

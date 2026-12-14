@@ -11,6 +11,9 @@
 package ru.orangesoftware.financisto.widget;
 
 import androidx.fragment.app.FragmentActivity;
+import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AppCompatActivity;
+import android.view.Gravity;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.Resources;
@@ -121,6 +124,7 @@ public class AmountInput extends LinearLayout implements AmountListener {
 
         @Override
         public void afterTextChanged(Editable s) {
+            if (s == primary.getText()) ThousandsSeparator.apply(s);
             if (onAmountChangedListener != null) {
                 long amount = getAmount();
                 onAmountChangedListener.onAmountChanged(oldAmount, amount);
@@ -155,7 +159,7 @@ public class AmountInput extends LinearLayout implements AmountListener {
         signSwitcher.setImageDrawable(minusDrawable);
         primary.setKeyListener(keyListener);
         primary.addTextChangedListener(textWatcher);
-        primary.setOnFocusChangeListener(selectAllOnFocusListener);
+        primary.setSelectAllOnFocus(true);
         secondary.setKeyListener(new DigitsKeyListener((Locale) null, false, false) {
 
             @Override
@@ -178,7 +182,7 @@ public class AmountInput extends LinearLayout implements AmountListener {
 
         });
         secondary.addTextChangedListener(textWatcher);
-        secondary.setOnFocusChangeListener(selectAllOnFocusListener);
+        secondary.setSelectAllOnFocus(true);
 
         if (!MyPreferences.isEnterCurrencyDecimalPlaces(getContext())) {
             secondary.setVisibility(GONE);
@@ -190,16 +194,53 @@ public class AmountInput extends LinearLayout implements AmountListener {
         openCalculator();
     }
 
+    private TextView direction;
+
+    void styleEditorAmount(AppCompatActivity headerOwner) {
+        primary.setHint("0");
+        secondary.setHint("00");
+        primary.setTextSize(26);
+        secondary.setTextSize(26);
+        delimiter.setTextSize(26);
+        secondary.setPaddingRelative(0, secondary.getPaddingTop(), 0, secondary.getPaddingBottom());
+        signSwitcher.setVisibility(GONE);
+        if (headerOwner != null) {
+            direction = new TextView(getContext());
+            direction.setId(R.id.editor_direction);
+            direction.setBackgroundResource(R.drawable.editor_direction);
+            direction.setGravity(Gravity.CENTER);
+            direction.setOnClickListener(v -> onClickSignSwitcher());
+            int height = signSwitcher.getLayoutParams().height;
+            ActionBar bar = headerOwner.getSupportActionBar();
+            if (bar != null) {
+                ActionBar.LayoutParams params = new ActionBar.LayoutParams(
+                        LayoutParams.WRAP_CONTENT, height, Gravity.END | Gravity.CENTER_VERTICAL);
+                params.setMarginEnd(Math.round(12 * getResources().getDisplayMetrics().density));
+                bar.setCustomView(direction, params);
+                bar.setDisplayShowCustomEnabled(true);
+            } else {
+                addView(direction, 0, new LayoutParams(LayoutParams.WRAP_CONTENT, height));
+            }
+            updateDirection();
+        }
+    }
+
+    private void updateDirection() {
+        if (direction == null) return;
+        direction.setText(isExpense ? R.string.expense : R.string.income);
+        direction.setTextColor(getContext().getColor(isExpense ? R.color.editor_expense : R.color.editor_income));
+    }
+
     protected void onClickSignSwitcher() {
         if (isExpense) {
             isExpense = false;
             signSwitcher.setImageDrawable(plusDrawable);
-            notifyAmountChangedListener();
         } else {
             isExpense = true;
             signSwitcher.setImageDrawable(minusDrawable);
-            notifyAmountChangedListener();
         }
+        updateDirection();
+        notifyAmountChangedListener();
     }
 
     private void notifyAmountChangedListener() {
@@ -257,12 +298,6 @@ public class AmountInput extends LinearLayout implements AmountListener {
         }
     };
 
-    private final View.OnFocusChangeListener selectAllOnFocusListener = (v, hasFocus) -> {
-        EditText t = (EditText) v;
-        if (hasFocus) {
-            t.selectAll();
-        }
-    };
 
     protected void onDotOrComma() {
         secondary.requestFocus();
@@ -367,7 +402,7 @@ public class AmountInput extends LinearLayout implements AmountListener {
     }
 
     private void initViews() {
-        AmountInputBinding binding = AmountInputBinding.bind(this);;
+        AmountInputBinding binding = AmountInputBinding.bind(this);
         this.signSwitcher = binding.signSwitcher;
         this.primary = binding.primary;
         this.delimiter = binding.delimiter;

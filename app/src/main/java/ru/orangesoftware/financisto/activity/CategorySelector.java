@@ -242,7 +242,8 @@ public class CategorySelector<A extends AbstractActivity> {
         if (isMultiSelect()) {
             x.selectMultiChoice(activity, R.id.category, R.string.categories, categories,
                     item -> EntityIcon.label(activity, icons.get(item.getId()), item.getTitle()));
-        } else if (!CategorySelectorFragment.pickCategory(activity, multiSelect, selectedCategoryId, excludingSubTreeId, showSplitCategory)) {
+        } else if (activity instanceof AbstractTransactionActivity || activity instanceof AbstractSplitActivity
+                || !CategorySelectorFragment.pickCategory(activity, multiSelect, selectedCategoryId, excludingSubTreeId, showSplitCategory)) {
             x.select(activity, R.id.category, R.string.category, categoryCursor, categoryAdapter,
                     DatabaseHelper.CategoryViewColumns._id.name(), selectedCategoryId);
 

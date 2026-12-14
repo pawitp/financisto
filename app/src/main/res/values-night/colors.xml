@@ -38,4 +38,6 @@
     <color name="suggestion_warning_text">#FFDDB0</color>
     <color name="status_reconciled_icon">#2E9E4F</color>
     <color name="status_unreconciled_icon">#8F979B</color>
+    <color name="editor_expense">#FF827D</color>
+    <color name="editor_income">@color/positive_amount</color>
 </resources>

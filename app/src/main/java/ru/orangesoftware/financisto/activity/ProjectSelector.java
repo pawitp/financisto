@@ -39,7 +39,15 @@ public class ProjectSelector<A extends AbstractActivity> extends MyEntitySelecto
 
     @Override
     protected List<Project> fetchEntities(MyEntityManager em) {
-        return em.getActiveProjectsList(true);
+        List<Project> projects = em.getActiveProjectsList(true);
+        // The entry being edited keeps its project even when it is archived.
+        long id = activity instanceof AbstractTransactionActivity editor ? editor.transaction.projectId
+                : activity instanceof AbstractSplitActivity splitEditor ? splitEditor.split.projectId : 0;
+        if (id > 0 && projects.stream().noneMatch(p -> p.id == id)) {
+            Project archived = em.getProject(id);
+            if (archived != null) projects.add(archived);
+        }
+        return projects;
     }
 
     @Override

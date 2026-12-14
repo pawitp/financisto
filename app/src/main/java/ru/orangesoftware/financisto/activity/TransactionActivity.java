@@ -11,6 +11,7 @@
 package ru.orangesoftware.financisto.activity;
 
 import ru.orangesoftware.financisto.icons.EntityIcon;
+import ru.orangesoftware.financisto.widget.AmountInput;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -29,7 +30,6 @@ import ru.orangesoftware.financisto.utils.*;
 import java.io.*;
 import java.util.*;
 
-import static ru.orangesoftware.financisto.activity.CategorySelector.SelectorType.TRANSACTION;
 import static ru.orangesoftware.financisto.utils.Utils.isNotEmpty;
 
 public class TransactionActivity extends AbstractTransactionActivity {
@@ -43,7 +43,7 @@ public class TransactionActivity extends AbstractTransactionActivity {
     private final Currency currencyAsAccount = new Currency();
 
     private long idSequence = 0;
-    private final IdentityHashMap<View, Transaction> viewToSplitMap = new IdentityHashMap<>();
+    final LinkedHashMap<View, Transaction> viewToSplitMap = new LinkedHashMap<>();
 
     private TextView differenceText;
     private boolean isUpdateBalanceMode = false;
@@ -52,7 +52,6 @@ public class TransactionActivity extends AbstractTransactionActivity {
 
     private LinearLayout splitsLayout;
     private TextView unsplitAmountText;
-    private TextView currencyText;
 
     private ActionPopup unsplitActions;
     private long selectedOriginCurrencyId = -1;
@@ -84,8 +83,6 @@ public class TransactionActivity extends AbstractTransactionActivity {
         unsplitActions = new ActionPopup(this);
         unsplitActions.add(R.drawable.ic_action_add, R.string.transaction);
         unsplitActions.add(R.drawable.ic_action_transfer, R.string.transfer);
-        unsplitActions.add(R.drawable.ic_action_money, R.string.unsplit_adjust_amount);
-        unsplitActions.add(R.drawable.ic_action_split_evenly, R.string.unsplit_adjust_evenly);
         unsplitActions.add(R.drawable.ic_action_add_to_last, R.string.unsplit_adjust_last);
         unsplitActions.setOnActionClickListener(unsplitActionListener);
     }
@@ -96,45 +93,32 @@ public class TransactionActivity extends AbstractTransactionActivity {
                 createSplit(false);
                 break;
             case 1:
-                createSplit(true);
+                createTransferSplit();
                 break;
             case 2:
-                unsplitAdjustAmount();
-                break;
-            case 3:
-                unsplitAdjustEvenly();
-                break;
-            case 4:
                 unsplitAdjustLast();
                 break;
         }
     };
 
-    private void unsplitAdjustAmount() {
-        long splitAmount = calculateSplitAmount();
-        rateView.setFromAmount(splitAmount);
-        updateUnsplitAmount();
-    }
-
-    private void unsplitAdjustEvenly() {
-        long unsplitAmount = calculateUnsplitAmount();
-        if (unsplitAmount != 0) {
-            List<Transaction> splits = new ArrayList<>(viewToSplitMap.values());
-            SplitAdjuster.adjustEvenly(splits, unsplitAmount);
-            updateSplits();
-        }
-    }
-
-    private void unsplitAdjustLast() {
+    void unsplitAdjustLast() {
         long unsplitAmount = calculateUnsplitAmount();
         if (unsplitAmount != 0) {
             Transaction latestTransaction = null;
             for (Transaction t : viewToSplitMap.values()) {
-                if (latestTransaction == null || latestTransaction.id > t.id) {
-                    latestTransaction = t;
-                }
+                latestTransaction = t;
             }
             if (latestTransaction != null) {
+                if (latestTransaction.isTransfer()) {
+                    Account destination = db.getAccount(latestTransaction.toAccountId);
+                    // Only same-currency transfers have an unambiguous matching credit.
+                    if (!canEditTransferAmount(latestTransaction, destination)
+                            || latestTransaction.fromAmount + unsplitAmount > 0) {
+                        openSplitDetails(latestTransaction);
+                        return;
+                    }
+                    latestTransaction.toAmount = -(latestTransaction.fromAmount + unsplitAmount);
+                }
                 SplitAdjuster.adjustSplit(latestTransaction, unsplitAmount);
                 updateSplits();
             }
@@ -152,22 +136,19 @@ public class TransactionActivity extends AbstractTransactionActivity {
 
     @Override
     protected void fetchCategories() {
-        categorySelector.fetchCategories(!isUpdateBalanceMode);
+        categorySelector.fetchCategories(false);
     }
 
     @Override
     protected void createListNodes(LinearLayout layout) {
-        //account
-        accountText = x.addListNode(layout, R.id.account, R.string.account, R.string.select_account);
-        //category
-        categorySelector.createNode(layout, TRANSACTION);
-        //amount
-        if (!isUpdateBalanceMode && MyPreferences.isShowCurrency(this)) {
-            currencyText = x.addListNode(layout, R.id.original_currency, R.string.currency, R.string.original_currency_as_account);
-        } else {
-            currencyText = new TextView(this);
-        }
         rateView.createTransactionUI();
+        if (!isUpdateBalanceMode && MyPreferences.isShowCurrency(this)) {
+            rateView.enableCurrencyPicker(v -> onClick(v, R.id.original_currency));
+        }
+        accountChoices = new EditorChoices(layout, R.string.account, R.id.account, 2, 4,
+                item -> selectAccount(item.id));
+        accountChoices.populate(quickAccounts, usage.from, EntityIcon::account);
+        createCategoryChoices(layout, !isUpdateBalanceMode);
         // difference
         if (isUpdateBalanceMode) {
             differenceText = x.addInfoNode(layout, -1, R.string.difference, "0");
@@ -203,12 +184,14 @@ public class TransactionActivity extends AbstractTransactionActivity {
         if (splitsLayout == null) {
             return;
         }
-        if (categorySelector.isSplitCategorySelected()) {
-            View v = x.addNodeUnsplit(splitsLayout);
-            unsplitAmountText = v.findViewById(R.id.data);
+        boolean split = categorySelector.isSplitCategorySelected();
+        splitsLayout.setVisibility(split ? View.VISIBLE : View.GONE);
+        if (split) {
+            if (splitsLayout.getChildCount() == 0) {
+                View v = x.addNodeUnsplit(splitsLayout);
+                unsplitAmountText = v.findViewById(R.id.data);
+            }
             updateUnsplitAmount();
-        } else {
-            splitsLayout.removeAllViews();
         }
     }
 
@@ -233,7 +216,7 @@ public class TransactionActivity extends AbstractTransactionActivity {
     }
 
     protected void switchIncomeExpenseButton(Category category) {
-        if (!isUpdateBalanceMode) {
+        if (!isUpdateBalanceMode && category.id > 0) {
             if (category.isIncome()) {
                 rateView.setIncome();
             } else {
@@ -243,15 +226,8 @@ public class TransactionActivity extends AbstractTransactionActivity {
     }
 
     @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-        if (hasFocus) {
-            accountText.requestFocusFromTouch();
-        }
-    }
-
-    @Override
     protected boolean onOKClicked() {
-        if (checkSelectedAccount() && checkUnsplitAmount() && checkTransferSplits() && checkSelectedEntities()) {
+        if (checkSelectedAccount() && rateView.checkConversion() && checkUnsplitAmount() && checkTransferSplits() && checkSelectedEntities()) {
             updateTransactionFromUI();
             return true;
         }
@@ -263,6 +239,11 @@ public class TransactionActivity extends AbstractTransactionActivity {
     }
 
     private boolean checkTransferSplits() {
+        if (categorySelector.isSplitCategorySelected() && isDifferentCurrency()
+                && viewToSplitMap.values().stream().anyMatch(Transaction::isTransfer)) {
+            Toast.makeText(this, R.string.split_transfer_not_supported_yet, Toast.LENGTH_LONG).show();
+            return false;
+        }
         if (categorySelector.isSplitCategorySelected()
                 && Transaction.hasTransferSplitToAccount(viewToSplitMap.values(), getSelectedAccountId())) {
             Toast.makeText(this, R.string.select_to_account_differ_from_to_account, Toast.LENGTH_LONG).show();
@@ -296,7 +277,7 @@ public class TransactionActivity extends AbstractTransactionActivity {
             rateView.setFromAmount(transaction.originalFromAmount);
             rateView.setToAmount(transaction.fromAmount);
         } else {
-            if (transaction.fromAmount != 0) {
+            if (transaction.fromAmount != 0 || isUpdateBalanceMode) {
                 rateView.setFromAmount(transaction.fromAmount);
             }
         }
@@ -330,6 +311,31 @@ public class TransactionActivity extends AbstractTransactionActivity {
         }
     }
 
+    @Override
+    protected void restoreDirection(boolean income) {
+        if (isUpdateBalanceMode) return;
+        if (income) rateView.setIncome();
+        else rateView.setExpense();
+    }
+
+    @Override
+    protected Transaction readForm() {
+        Transaction form = transaction.clone();
+        updateTransactionFromUI(form);
+        form.fromAccountId = Math.max(getSelectedAccountId(), 0);
+        // Update-balance mode shows the new balance; keep what is shown.
+        if (selectedOriginCurrencyId > 0 && (selectedAccount == null || isDifferentCurrency())) {
+            form.originalCurrencyId = selectedOriginCurrencyId;
+            form.originalFromAmount = rateView.getFromAmount();
+            form.fromAmount = rateView.getToAmount();
+        } else {
+            form.originalCurrencyId = 0;
+            form.originalFromAmount = 0;
+            form.fromAmount = rateView.getFromAmount();
+        }
+        return form;
+    }
+
     private void updateTransactionOriginalAmount() {
         if (isDifferentCurrency()) {
             transaction.originalCurrencyId = selectedOriginCurrencyId;
@@ -349,14 +355,18 @@ public class TransactionActivity extends AbstractTransactionActivity {
     protected Account selectAccount(long accountId, boolean selectLast) {
         Account a = super.selectAccount(accountId, selectLast);
         if (a != null) {
-            if (selectLast && isRememberLastCategory && isBlankNewTransaction()
+            if ((!isUpdateBalanceMode || a.lastCategoryId != Category.SPLIT_CATEGORY_ID)
+                    && selectLast && isRememberLastCategory && isBlankNewTransaction()
                     && categorySelector.getSelectedCategoryId() == Category.NO_CATEGORY_ID) {
                 categorySelector.selectCategory(a.lastCategoryId);
             }
         }
         if (selectedOriginCurrencyId > 0) {
             selectOriginalCurrency(selectedOriginCurrencyId);
+        } else if (a != null) {
+            selectAccountCurrency();
         }
+        updateSplits();
         return a;
     }
 
@@ -368,11 +378,7 @@ public class TransactionActivity extends AbstractTransactionActivity {
         } else if (id == R.id.add_split) {
             createSplit(false);
         } else if (id == R.id.add_split_transfer) {
-            if (selectedOriginCurrencyId > 0) {
-                Toast.makeText(this, R.string.split_transfer_not_supported_yet, Toast.LENGTH_LONG).show();
-            } else {
-                createSplit(true);
-            }
+            createTransferSplit();
         } else if (id == R.id.delete_split) {
             View parentView = (View) v.getParent();
             deleteSplit(parentView);
@@ -384,11 +390,13 @@ public class TransactionActivity extends AbstractTransactionActivity {
             x.selectItemId(this, R.id.currency, R.string.currency, adapter, selectedPos);
         }
         Transaction split = viewToSplitMap.get(v);
-        if (split != null) {
-            split.fromAccountId = getSelectedAccountId();
-            split.unsplitAmount = split.fromAmount + calculateUnsplitAmount();
-            editSplit(split, split.toAccountId > 0 ? SplitTransferActivity.class : SplitTransactionActivity.class);
-        }
+        if (split != null) openSplitDetails(split);
+    }
+
+    private void openSplitDetails(Transaction split) {
+        split.fromAccountId = getSelectedAccountId();
+        split.unsplitAmount = split.fromAmount + calculateUnsplitAmount();
+        editSplit(split, split.isTransfer() ? SplitTransferActivity.class : SplitTransactionActivity.class);
     }
 
     @Override
@@ -396,14 +404,16 @@ public class TransactionActivity extends AbstractTransactionActivity {
         super.onSelectedId(id, selectedId);
         if (id == R.id.currency) {
             selectOriginalCurrency(selectedId);
+            updateSplits();
         }
     }
 
     private void selectOriginalCurrency(long selectedId) {
+        boolean wasConverted = rateView.isDifferentCurrencies();
         selectedOriginCurrencyId = selectedId;
         if (selectedId == -1) {
             if (selectedAccount != null) {
-                if (selectedAccount.currency.id == rateView.getCurrencyToId()) {
+                if (wasConverted && rateView.getToAmount() != 0 && selectedAccount.currency.id == rateView.getCurrencyToId()) {
                     rateView.setFromAmount(rateView.getToAmount());
                 }
             }
@@ -414,7 +424,7 @@ public class TransactionActivity extends AbstractTransactionActivity {
             rateView.selectCurrencyFrom(currency);
             if (selectedAccount != null) {
                 if (selectedId == selectedAccount.currency.id) {
-                    if (selectedId == rateView.getCurrencyToId()) {
+                    if (wasConverted && toAmount != 0 && selectedId == rateView.getCurrencyToId()) {
                         rateView.setFromAmount(toAmount);
                     }
                     selectAccountCurrency();
@@ -422,13 +432,20 @@ public class TransactionActivity extends AbstractTransactionActivity {
                 }
                 rateView.selectCurrencyTo(selectedAccount.currency);
             }
-            currencyText.setText(currency.name);
         }
     }
 
     private void selectAccountCurrency() {
+        selectedOriginCurrencyId = -1;
         rateView.selectSameCurrency(selectedAccount != null ? selectedAccount.currency : Currency.EMPTY);
-        currencyText.setText(R.string.original_currency_as_account);
+    }
+
+    private void createTransferSplit() {
+        if (selectedOriginCurrencyId > 0) {
+            Toast.makeText(this, R.string.split_transfer_not_supported_yet, Toast.LENGTH_LONG).show();
+        } else {
+            createSplit(true);
+        }
     }
 
     private void createSplit(boolean asTransfer) {
@@ -498,6 +515,7 @@ public class TransactionActivity extends AbstractTransactionActivity {
                         splitsLayout.removeAllViews();
                         idSequence = state.idSequence;
                         categorySelector.selectCategory(state.categoryId);
+                        if (splitsLayout.getChildCount() == 0) addOrRemoveSplits();
                         for (Transaction split : state.splits) {
                             addOrEditSplit(split);
                         }
@@ -532,22 +550,45 @@ public class TransactionActivity extends AbstractTransactionActivity {
     private void setSplitData(View v, Transaction split) {
         TextView label = v.findViewById(R.id.label);
         TextView data = v.findViewById(R.id.data);
-        setSplitData(split, label, data);
-    }
-
-    private void setSplitData(Transaction split, TextView label, TextView data) {
+        LinearLayout container = v.findViewById(R.id.split_amount);
         if (split.isTransfer()) {
-            setSplitDataTransfer(split, label, data);
+            Account destination = db.getAccount(split.toAccountId);
+            if (!canEditTransferAmount(split, destination)) {
+                container.setVisibility(View.GONE);
+                data.setVisibility(View.VISIBLE);
+                setSplitDataTransfer(split, label, data, destination);
+                return;
+            }
+            label.setText(getString(R.string.editor_transfer_to, destination.title));
+            EntityIcon.bind(label, EntityIcon.account(destination));
         } else {
-            setSplitDataTransaction(split, label, data);
+            label.setText(createSplitTransactionTitle(split));
+            EntityIcon.bind(label, categorySelector.iconFor(split.categoryId, null));
         }
-    }
-
-    private void setSplitDataTransaction(Transaction split, TextView label, TextView data) {
-        label.setText(createSplitTransactionTitle(split));
-        EntityIcon.bind(label, categorySelector.iconFor(split.categoryId, null));
-        Currency currency = getCurrency();
-        u.setAmountText(data, currency, split.fromAmount, false);
+        container.setVisibility(View.VISIBLE);
+        data.setVisibility(View.GONE);
+        // Each row reuses the same view IDs. Restore amounts from the split model only.
+        container.setSaveFromParentEnabled(false);
+        AmountInput input = (AmountInput) container.getChildAt(0);
+        if (input == null) {
+            input = AmountInput.build(this);
+            input.findViewById(R.id.calculator).setVisibility(View.GONE);
+            input.findViewById(R.id.signSwitcher).setBackgroundResource(R.drawable.editor_control);
+            container.addView(input, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        }
+        input.findViewById(R.id.signSwitcher).setVisibility(split.isTransfer() ? View.GONE : View.VISIBLE);
+        input.setOnAmountChangedListener(null);
+        if (split.isTransfer()) {
+            input.setExpense();
+            input.disableIncomeExpenseButton();
+        }
+        input.setCurrency(getCurrency());
+        input.setAmount(split.fromAmount);
+        input.setOnAmountChangedListener((oldAmount, amount) -> {
+            split.fromAmount = amount;
+            if (split.isTransfer()) split.toAmount = -amount;
+            updateUnsplitAmount();
+        });
     }
 
     private String createSplitTransactionTitle(Transaction split) {
@@ -560,9 +601,15 @@ public class TransactionActivity extends AbstractTransactionActivity {
         return sb.toString();
     }
 
-    private void setSplitDataTransfer(Transaction split, TextView label, TextView data) {
-        Account fromAccount = db.getAccount(split.fromAccountId);
-        Account toAccount = db.getAccount(split.toAccountId);
+    private boolean canEditTransferAmount(Transaction split, Account destination) {
+        // Preserve imported or converted amounts that need independent editing.
+        return selectedAccount != null && !isDifferentCurrency()
+                && destination.currency.id == selectedAccount.currency.id
+                && split.fromAmount <= 0 && split.toAmount == -split.fromAmount;
+    }
+
+    private void setSplitDataTransfer(Transaction split, TextView label, TextView data, Account toAccount) {
+        Account fromAccount = selectedAccount != null ? selectedAccount : db.getAccount(split.fromAccountId);
         EntityIcon.bindTransfer(label, EntityIcon.account(fromAccount), fromAccount.title,
                 EntityIcon.account(toAccount), toAccount.title);
         u.setTransferAmountText(data, fromAccount.currency, split.fromAmount, toAccount.currency, split.toAmount);

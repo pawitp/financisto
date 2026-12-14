@@ -4,21 +4,20 @@ import ru.orangesoftware.financisto.icons.EntityIcon;
 
 import android.view.View;
 import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.widget.ImageButton;
 import android.widget.Toast;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.DatabaseHelper.AccountColumns;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.Transaction;
-import ru.orangesoftware.financisto.utils.MyPreferences;
 
-import static ru.orangesoftware.financisto.activity.CategorySelector.SelectorType.TRANSFER;
+import static android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
 
 public class TransferActivity extends AbstractTransactionActivity {
 
-    private TextView accountFromText;
-    private TextView accountToText;
+    private EditorChoices destination;
+    private ImageButton swap;
 
     private long selectedAccountFromId = -1;
     private long selectedAccountToId = -1;
@@ -36,40 +35,66 @@ public class TransferActivity extends AbstractTransactionActivity {
     }
 
     protected int getLayoutId() {
-        return R.layout.transfer_fixed;
+        return R.layout.transaction_fixed;
     }
 
     @Override
     protected void createListNodes(LinearLayout layout) {
-        accountFromText = x.addListNode(layout, R.id.account_from, R.string.account_from, R.string.select_account);
-        accountToText = x.addListNode(layout, R.id.account_to, R.string.account_to, R.string.select_account);
-        // amounts
-        rateView.createTransferUI();
-        // category
-        if (MyPreferences.isShowCategoryInTransferScreen(this)) {
-            categorySelector.createNode(layout, TRANSFER);
-        } else {
-            categorySelector.createDummyNode();
-        }
+        // Keep both account columns stationary when the exchange rate appears.
+        LinearLayout conversion = new LinearLayout(this);
+        conversion.setOrientation(LinearLayout.VERTICAL);
+        rateView.createTransferUI(conversion);
+        LinearLayout pair = new LinearLayout(this);
+        pair.setBaselineAligned(false);
+        layout.addView(pair);
+        accountChoices = new EditorChoices(pair, R.string.editor_from, R.id.account_from, 1, 4,
+                a -> selectFromAccount(a.id));
+        accountChoices.setLayoutParams(new LinearLayout.LayoutParams(0, WRAP_CONTENT, 1));
+        accountChoices.populate(quickAccounts, usage.from, EntityIcon::account);
+        swap = new ImageButton(this);
+        swap.setId(R.id.editor_swap);
+        swap.setImageResource(R.drawable.ic_swap_horiz);
+        swap.setContentDescription(getString(R.string.editor_swap));
+        swap.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        swap.setColorFilter(getColor(R.color.ui_accent));
+        swap.setOnClickListener(v -> swapAccounts());
+        int size = Math.round(48 * getResources().getDisplayMetrics().density);
+        pair.addView(swap, size, size);
+        destination = new EditorChoices(pair, R.string.editor_to, R.id.account_to, 1, 4,
+                a -> selectToAccount(a.id));
+        destination.setLayoutParams(new LinearLayout.LayoutParams(0, WRAP_CONTENT, 1));
+        destination.populate(quickAccounts, usage.to, EntityIcon::account);
+        updateSwap();
+        layout.addView(conversion);
+        categorySelector.createDummyNode();
     }
 
     @Override
     protected void editTransaction(Transaction transaction) {
         if (transaction.fromAccountId > 0) {
-            Account fromAccount = db.getAccount(transaction.fromAccountId);
-            selectAccount(fromAccount, accountFromText, false);
-            rateView.selectCurrencyFrom(fromAccount.currency);
-            rateView.setFromAmount(transaction.fromAmount);
-            selectedAccountFromId = transaction.fromAccountId;
+            selectAccount(transaction.fromAccountId, false);
         }
+        rateView.setFromAmount(transaction.fromAmount);
         commonEditTransaction(transaction);
         if (transaction.toAccountId > 0) {
-            Account toAccount = db.getAccount(transaction.toAccountId);
-            selectAccount(toAccount, accountToText, false);
-            rateView.selectCurrencyTo(toAccount.currency);
+            selectToAccount(transaction.toAccountId);
             rateView.setToAmount(transaction.toAmount);
-            selectedAccountToId = transaction.toAccountId;
         }
+    }
+
+    private void updateSwap() {
+        swap.setEnabled(selectedAccountFromId > 0 && selectedAccountToId > 0);
+        swap.setAlpha(swap.isEnabled() ? 1f : .4f);
+    }
+
+    private void swapAccounts() {
+        long from = selectedAccountFromId;
+        long debit = rateView.getFromAmount();
+        long credit = rateView.getToAmount();
+        selectAccount(selectedAccountToId, false);
+        selectToAccount(from);
+        rateView.setFromAmount(-credit);
+        rateView.setToAmount(-debit);
     }
 
     @Override
@@ -86,11 +111,22 @@ public class TransferActivity extends AbstractTransactionActivity {
             Toast.makeText(this, R.string.select_to_account_differ_from_to_account, Toast.LENGTH_SHORT).show();
             return false;
         }
-        if (checkSelectedEntities()) {
+        if (rateView.checkConversion() && checkSelectedEntities()) {
             updateTransferFromUI();
             return true;
         }
         return false;
+    }
+
+    @Override
+    protected Transaction readForm() {
+        Transaction form = transaction.clone();
+        updateTransactionFromUI(form);
+        form.fromAccountId = Math.max(selectedAccountFromId, 0);
+        form.toAccountId = Math.max(selectedAccountToId, 0);
+        form.fromAmount = rateView.getFromAmount();
+        form.toAmount = rateView.getToAmount();
+        return form;
     }
 
     private void updateTransferFromUI() {
@@ -124,15 +160,16 @@ public class TransferActivity extends AbstractTransactionActivity {
     }
 
     private void selectFromAccount(long selectedId) {
-        selectAccount(selectedId, true);
+        selectAccount(selectedId, selectedAccountToId <= 0);
     }
 
     private void selectToAccount(long selectedId) {
         Account account = db.getAccount(selectedId);
         if (account != null) {
-            selectAccount(account, accountToText, false);
+            destination.selectAccount(account);
             selectedAccountToId = selectedId;
             rateView.selectCurrencyTo(account.currency);
+            updateSwap();
         }
     }
 
@@ -140,19 +177,12 @@ public class TransferActivity extends AbstractTransactionActivity {
     protected Account selectAccount(long accountId, boolean selectLast) {
         Account account = db.getAccount(accountId);
         if (account != null) {
-            selectAccount(account, accountFromText, selectLast);
+            accountChoices.selectAccount(account);
             selectedAccountFromId = accountId;
             rateView.selectCurrencyFrom(account.currency);
+            if (selectLast && isRememberLastAccount && quickAccounts.stream().anyMatch(a -> a.id == account.lastAccountId)) selectToAccount(account.lastAccountId);
+            updateSwap();
         }
         return account;
     }
-
-    protected void selectAccount(Account account, TextView accountText, boolean selectLast) {
-        accountText.setText(account.title);
-        EntityIcon.bind(accountText, EntityIcon.account(account));
-        if (selectLast && isRememberLastAccount) {
-            selectToAccount(account.lastAccountId);
-        }
-    }
-
 }
