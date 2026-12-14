@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Income, in the blotter. Material Icons "south_west", Apache-2.0; tinted where it is used, otherwise the icon colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/ui_icon"
+        android:pathData="M15 19v-2H8.41L20 5.41 18.59 4 7 15.59V9H5v10h10z" />
+</vector>

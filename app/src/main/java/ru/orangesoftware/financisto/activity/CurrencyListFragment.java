@@ -134,7 +134,7 @@ public class CurrencyListFragment extends AbstractListFragment {
         } else {
             new MaterialAlertDialogBuilder(requireContext())
                     .setTitle(R.string.delete)
-                    .setIcon(android.R.drawable.ic_dialog_alert)
+                    .setIcon(R.drawable.ic_warning)
                     .setMessage(R.string.currency_delete_alert)
                     .setNeutralButton(R.string.ok, null).show();
         }

@@ -122,7 +122,7 @@ public class CategoryListFragment extends AbstractListFragment {
         Category c = (Category) getListAdapter().getItem(position);
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(c.getTitle())
-                .setIcon(android.R.drawable.ic_dialog_alert)
+                .setIcon(R.drawable.ic_warning)
                 .setMessage(R.string.delete_category_dialog)
                 .setPositiveButton(R.string.yes, (arg0, arg1) -> {
                     db.deleteCategory(id);

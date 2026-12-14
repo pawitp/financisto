@@ -48,10 +48,13 @@
             android:id="@+id/search_text_clear"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginRight="20dp"
+            android:layout_marginRight="8dp"
             android:layout_gravity="right|center_vertical"
             android:visibility="gone"
-            android:background="@android:drawable/ic_delete" />
+            android:padding="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/clear_search"
+            android:src="@drawable/ic_search_clear" />
     </FrameLayout>
 
     <TextView
@@ -80,7 +83,7 @@
         <ImageButton
             android:id="@+id/bSearch"
             style="@style/BottomBarButton"
-            android:src="@android:drawable/ic_menu_search" />
+            android:src="@drawable/ic_search" />
 
         <ImageButton
             android:id="@+id/bFilter"

@@ -252,7 +252,7 @@
     </style>
 
     <style name="SplitButton" parent="ListButton">
-        <item name="android:src">@drawable/ic_action_share</item>
+        <item name="android:src">@drawable/ic_action_split</item>
     </style>
 
     <style name="TransferButton" parent="ListButton">

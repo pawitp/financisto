@@ -17,7 +17,7 @@
         <ImageButton
             android:id="@+id/bt_filter_previous"
             style="@style/BottomBarButton"
-            android:src="@android:drawable/ic_media_previous" />
+            android:src="@drawable/ic_previous" />
 
         <TextView
             android:id="@+id/report_filter_name"
@@ -32,12 +32,12 @@
         <ImageButton
             android:id="@+id/bt_filter_next"
             style="@style/BottomBarButton"
-            android:src="@android:drawable/ic_media_next" />
+            android:src="@drawable/ic_next" />
 
         <ImageButton
             android:id="@+id/bt_preferences"
             style="@style/BottomBarButton"
-            android:src="@android:drawable/ic_menu_preferences" />
+            android:src="@drawable/drawer_action_preferences" />
 
     </LinearLayout>
 

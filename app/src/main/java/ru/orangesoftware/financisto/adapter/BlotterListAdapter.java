@@ -63,7 +63,7 @@ public class BlotterListAdapter extends CursorItemAdapter<BlotterListAdapter.Blo
         this.icBlotterIncome = context.getDrawable(R.drawable.ic_action_arrow_left_bottom);
         this.icBlotterExpense = context.getDrawable(R.drawable.ic_action_arrow_right_top);
         this.icBlotterTransfer = context.getDrawable(R.drawable.ic_action_arrow_top_down);
-        this.icBlotterSplit = context.getDrawable(R.drawable.ic_action_share);
+        this.icBlotterSplit = context.getDrawable(R.drawable.ic_action_split);
         this.u = new Utils(context);
         this.colors = initializeColors(context);
         this.textColor = context.getColor(R.color.ui_text);

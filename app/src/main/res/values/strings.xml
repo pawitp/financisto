@@ -36,6 +36,7 @@
     <string name="date">Date</string>
     <string name="filter">Filter</string>
     <string name="no_filter">No filter</string>
+    <string name="clear_search">Clear search</string>
     <string name="transfer">Transfer</string>
     <string name="delete_category_dialog">Delete the category and all sub-categories (if any)?</string>
     <string name="currency_delete_alert">Can\'t delete the currency which is in use.</string>

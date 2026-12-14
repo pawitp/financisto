@@ -32,7 +32,7 @@
         <ImageButton
             android:id="@+id/bFlip"
             style="@style/BottomBarButton"
-            android:src="@drawable/ic_swap_horiz_24dp" />
+            android:src="@drawable/ic_swap_horiz" />
 
         <Spinner
             android:id="@+id/spinnerToCurrency"
@@ -46,7 +46,7 @@
         <ImageButton
             android:id="@+id/bRefresh"
             style="@style/BottomBarButton"
-            android:src="@drawable/ic_refresh_24dp" />
+            android:src="@drawable/ic_refresh" />
     </LinearLayout>
 
 </LinearLayout>
