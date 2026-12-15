@@ -396,7 +396,7 @@ public class TransactionActivity extends AbstractTransactionActivity {
     private void openSplitDetails(Transaction split) {
         split.fromAccountId = getSelectedAccountId();
         split.unsplitAmount = split.fromAmount + calculateUnsplitAmount();
-        editSplit(split, split.isTransfer() ? SplitTransferActivity.class : SplitTransactionActivity.class);
+        editSplit(split, split.isTransfer() ? SplitTransferActivity.class : SplitTransactionActivity.class, false);
     }
 
     @Override
@@ -454,12 +454,13 @@ public class TransactionActivity extends AbstractTransactionActivity {
         split.fromAccountId = getSelectedAccountId();
         split.fromAmount = split.unsplitAmount = calculateUnsplitAmount();
         split.originalCurrencyId = selectedOriginCurrencyId;
-        editSplit(split, asTransfer ? SplitTransferActivity.class : SplitTransactionActivity.class);
+        editSplit(split, asTransfer ? SplitTransferActivity.class : SplitTransactionActivity.class, true);
     }
 
-    private void editSplit(Transaction split, Class splitActivityClass) {
+    private void editSplit(Transaction split, Class splitActivityClass, boolean isNew) {
         Intent intent = new Intent(this, splitActivityClass);
         split.toIntentAsSplit(intent);
+        intent.putExtra(AbstractSplitActivity.NEW_SPLIT_EXTRA, isNew);
         startForResult(intent, SPLIT_REQUEST);
     }
 

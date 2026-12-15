@@ -115,11 +115,6 @@
                     android:key="ntsl_show_category_in_transfer"
                     android:summary="@string/show_category_in_transfer_summary"
                     android:title="@string/show_category_in_transfer" />
-                <CheckBoxPreference
-                    android:defaultValue="false"
-                    android:key="ntsl_set_focus_on_amount_field"
-                    android:summary="@string/set_focus_on_amount_field_summary"
-                    android:title="@string/set_focus_on_amount_field" />
             </PreferenceCategory>
         </PreferenceScreen>
     </PreferenceCategory>

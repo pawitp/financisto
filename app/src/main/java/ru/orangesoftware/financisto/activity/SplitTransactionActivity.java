@@ -42,6 +42,11 @@ public class SplitTransactionActivity extends AbstractSplitActivity implements C
     }
 
     @Override
+    protected RateLayoutView amounts() {
+        return rateView;
+    }
+
+    @Override
     protected void fetchData() {
         categorySelector = new CategorySelector<>(this, db, x);
         categorySelector.setListener(this);

@@ -505,8 +505,6 @@
     <string name="integrity_error_message">%s%n(Tap to dismiss this message)</string>
     <string name="autobackup_failed_message">Autobackup failed at %s with error [%s].</string>
 
-    <string name="set_focus_on_amount_field">Set focus on amount field</string>
-    <string name="set_focus_on_amount_field_summary">Automatically set focus on amount field for new transactions</string>
     <string name="inactive">Inactive</string>
 
 

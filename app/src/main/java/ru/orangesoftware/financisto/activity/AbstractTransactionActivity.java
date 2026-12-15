@@ -234,6 +234,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         if (restored != null) {
             editTransaction(transaction);
             if (restored.fromAmount == 0) restoreDirection(savedInstanceState.getBoolean(FORM_INCOME));
+            if (savedInstanceState.getBoolean(FORM_TYPING)) rateView.showKeyboard();
         } else if (draftKey != null || transactionId != -1) {
             editTransaction(transaction);
         } else {
@@ -251,6 +252,9 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
                 projectSelector.selectEntity(NO_PROJECT_ID);
             }
         }
+        if (restored == null && draftKey == null && transaction.id == -1) {
+            rateView.showKeyboard(); // a new entry or a copy, not one reopened or rebuilt
+        }
 
         long t1 = System.currentTimeMillis();
         Log.i("TransactionActivity", "onCreate " + (t1 - t0) + "ms");
@@ -260,6 +264,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
     private static final String FORM_STATE = "editor_form";
     private static final String FORM_INCOME = "editor_income";
+    private static final String FORM_TYPING = "editor_typing";
 
     /** With no amount the sign is not in the saved form; transfers have a fixed direction. */
     protected void restoreDirection(boolean income) {
@@ -276,6 +281,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         form.splits = null; // the split editor saves its own rows
         outState.putSerializable(FORM_STATE, form);
         outState.putBoolean(FORM_INCOME, !rateView.isExpense());
+        outState.putBoolean(FORM_TYPING, rateView.isTypingAmount());
     }
 
     private boolean saveAndFinish() {

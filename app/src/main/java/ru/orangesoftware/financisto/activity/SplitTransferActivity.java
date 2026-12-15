@@ -46,6 +46,11 @@ public class SplitTransferActivity extends AbstractSplitActivity {
     }
 
     @Override
+    protected RateLayoutView amounts() {
+        return rateView;
+    }
+
+    @Override
     protected void fetchData() {
         // Destination filtering needs the split, which is loaded before createChoicesUI.
     }

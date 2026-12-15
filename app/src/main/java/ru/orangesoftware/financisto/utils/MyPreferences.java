@@ -72,10 +72,6 @@ public class MyPreferences {
         return sharedPreferences.getBoolean("ntsl_enter_currency_decimal_places", true);
     }
 
-    public static boolean isSetFocusOnAmountField(Context context) {
-        return PreferenceManager.getDefaultSharedPreferences(context).getBoolean("ntsl_set_focus_on_amount_field", false);
-    }
-
     /**
      * Gets the string representing reference currency registered on preferences to display chart reports.
      *

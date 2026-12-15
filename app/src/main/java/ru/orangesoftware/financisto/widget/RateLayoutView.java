@@ -1,8 +1,15 @@
 package ru.orangesoftware.financisto.widget;
 
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.FragmentActivity;
 import android.view.View;
+import android.view.ViewTreeObserver;
+import android.view.Window;
 import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -10,7 +17,6 @@ import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.activity.AbstractActivity;
 import ru.orangesoftware.financisto.activity.ActivityLayout;
 import ru.orangesoftware.financisto.model.Currency;
-import ru.orangesoftware.financisto.utils.MyPreferences;
 
 import static ru.orangesoftware.financisto.activity.AbstractActivity.setVisibility;
 
@@ -107,11 +113,46 @@ public class RateLayoutView implements RateNodeOwner {
         setVisibility(amountInputToNode, View.GONE);
         rateNode = new RateNode(this, x, conversion);
         setVisibility(rateNode.rateInfoNode, View.GONE);
+    }
 
-        if (MyPreferences.isSetFocusOnAmountField(activity)) {
-            amountInputFrom.requestFocusFromTouch();
-            activity.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
-        }
+    /** Whether the user is typing the amount: it has the cursor and the keyboard is up. */
+    public boolean isTypingAmount() {
+        WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(amountInputFrom);
+        return amountInputFrom.hasAmountFocus() && insets != null && insets.isVisible(WindowInsetsCompat.Type.ime());
+    }
+
+    /** Puts the cursor in the amount with the keyboard up; from onCreate, before the window is shown. */
+    public void showKeyboard() {
+        EditText field = amountInputFrom.focusAmount();
+        Window window = activity.getWindow();
+        // Opens it with the window when the screen is new; replaces the whole mode, so the form
+        // still resizes above the keyboard.
+        int resize = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
+        int state = window.getAttributes().softInputMode & WindowManager.LayoutParams.SOFT_INPUT_MASK_STATE;
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE | resize);
+        field.getViewTreeObserver().addOnWindowFocusChangeListener(new ViewTreeObserver.OnWindowFocusChangeListener() {
+            @Override
+            public void onWindowFocusChanged(boolean hasFocus) {
+                if (!hasFocus) return;
+                field.getViewTreeObserver().removeOnWindowFocusChangeListener(this);
+                // Coming back from a split part or a list should not bring the keyboard back.
+                window.setSoftInputMode(state | resize);
+                // A screen rebuilt after rotation keeps the mode it opened with, so ask here. Posted,
+                // so the field is connected to the keyboard first; some keyboards connect slowly, so
+                // ask again a little later if it is still not up.
+                field.post(() -> showIme(window, field));
+                field.postDelayed(() -> showIme(window, field), 300);
+            }
+        });
+    }
+
+    private static void showIme(Window window, EditText field) {
+        if (!field.isFocused() || !field.hasWindowFocus()) return;
+        WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(field);
+        if (insets != null && insets.isVisible(WindowInsetsCompat.Type.ime())) return;
+        WindowCompat.getInsetsController(window, field).show(WindowInsetsCompat.Type.ime());
+        InputMethodManager imm = field.getContext().getSystemService(InputMethodManager.class);
+        if (imm != null) imm.showSoftInput(field, 0);
     }
 
     public void createTransferUI() {

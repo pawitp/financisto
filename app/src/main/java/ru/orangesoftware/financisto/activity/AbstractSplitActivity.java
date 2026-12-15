@@ -16,6 +16,7 @@ import ru.orangesoftware.financisto.model.Transaction;
 import ru.orangesoftware.financisto.utils.CurrencyCache;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.utils.Utils;
+import ru.orangesoftware.financisto.widget.RateLayoutView;
 
 import static ru.orangesoftware.financisto.utils.Utils.text;
 
@@ -72,6 +73,11 @@ public abstract class AbstractSplitActivity extends AbstractActivity {
         createChoicesUI(layout);
         createCommonUI(layout);
         updateUI();
+        if (restored == null && getIntent().getBooleanExtra(NEW_SPLIT_EXTRA, false)) {
+            amounts().showKeyboard();
+        } else if (restored != null && savedInstanceState.getBoolean(SPLIT_TYPING)) {
+            amounts().showKeyboard(); // rotated while typing the amount
+        }
     }
 
     private void createCommonUI(LinearLayout layout) {
@@ -100,6 +106,9 @@ public abstract class AbstractSplitActivity extends AbstractActivity {
     }
 
     protected abstract void fetchData();
+
+    /** The amount header made by {@link #createAmountUI}. */
+    protected abstract RateLayoutView amounts();
 
     /** Builds the amount header in the form's editor_amounts area, as on the main editor. */
     protected abstract void createAmountUI(LinearLayout amounts);
@@ -137,12 +146,15 @@ public abstract class AbstractSplitActivity extends AbstractActivity {
     }
 
     private static final String SPLIT_STATE = "split_form";
+    private static final String SPLIT_TYPING = "split_typing";
+    static final String NEW_SPLIT_EXTRA = "new_split";
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         readUI();
         outState.putSerializable(SPLIT_STATE, split.clone());
+        outState.putBoolean(SPLIT_TYPING, amounts().isTypingAmount());
     }
 
     /** Copies the fields into the split without checking them. */

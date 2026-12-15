@@ -101,6 +101,16 @@ public class AmountInput extends LinearLayout implements AmountListener {
         }
     }
 
+    /** Puts the cursor in the amount; select-all-on-focus makes typing replace it. */
+    public EditText focusAmount() {
+        primary.requestFocus();
+        return primary;
+    }
+
+    public boolean hasAmountFocus() {
+        return primary.isFocused() || secondary.isFocused();
+    }
+
     public boolean isExpense() {
         return isExpense;
     }
