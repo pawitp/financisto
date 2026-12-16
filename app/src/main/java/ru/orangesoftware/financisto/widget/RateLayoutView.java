@@ -245,8 +245,8 @@ public class RateLayoutView implements RateNodeOwner {
     private void calculateRate() {
         long amountFrom = amountInputFrom.getAmount();
         long amountTo = amountInputTo.getAmount();
-        float r = 1.0f*amountTo/amountFrom;
-        if (Float.isFinite(r)) {
+        double r = 1.0*amountTo/amountFrom;
+        if (Double.isFinite(r)) {
             rateNode.setRate(r);
         }
         rateNode.updateRateInfo();
@@ -292,7 +292,7 @@ public class RateLayoutView implements RateNodeOwner {
                 long amountFrom = amountInputFrom.getAmount();
                 long amountTo = amountInputTo.getAmount();
                 if (amountFrom != 0) {
-                    rateNode.setRate(1.0f * amountTo / amountFrom);
+                    rateNode.setRate(1.0 * amountTo / amountFrom);
                 }
             }
             if (amountInputFrom.isIncomeExpenseEnabled()) {
@@ -315,7 +315,7 @@ public class RateLayoutView implements RateNodeOwner {
             long amountFrom = amountInputFrom.getAmount();
             long amountTo = amountInputTo.getAmount();
             if (amountFrom != 0) {
-                rateNode.setRate(1.0f * amountTo / amountFrom);
+                rateNode.setRate(1.0 * amountTo / amountFrom);
             }
             rateNode.updateRateInfo();
             if (amountToChangeListener != null) {
@@ -337,7 +337,7 @@ public class RateLayoutView implements RateNodeOwner {
     private void updateToAmountFromRate() {
         double r = rateNode.getRate();
         long amountFrom = amountInputFrom.getAmount();
-        long amountTo = (long)Math.floor(r*amountFrom);
+        long amountTo = Math.round(r*amountFrom);
         amountInputTo.setOnAmountChangedListener(null);
         amountInputTo.setAmount(amountTo);
         rateNode.updateRateInfo();

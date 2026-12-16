@@ -441,6 +441,10 @@ public class TransactionActivity extends AbstractTransactionActivity {
     }
 
     private void createTransferSplit() {
+        // The transfer row names its source account, so one must be chosen first.
+        if (!checkSelectedAccount()) {
+            return;
+        }
         if (selectedOriginCurrencyId > 0) {
             Toast.makeText(this, R.string.split_transfer_not_supported_yet, Toast.LENGTH_LONG).show();
         } else {

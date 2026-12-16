@@ -79,7 +79,7 @@ public class RateNode {
             CalculatorInput input = CalculatorInput.newInstance(String.valueOf(getRate()));
             input.setListener(amount -> {
                 try {
-                    setRate(Float.parseFloat(amount));
+                    setRate(Double.parseDouble(amount));
                     updateRateInfo();
                     owner.onRateChanged();
                 } catch (NumberFormatException ignored) {
@@ -104,12 +104,12 @@ public class RateNode {
         bDownload.setEnabled(true);
     }
 
-    public float getRate() {
+    public double getRate() {
         try {
             String rateText = Utils.text(rate);
             if (rateText != null) {
                 rateText = rateText.replace(',', '.');
-                return Float.parseFloat(rateText);
+                return Double.parseDouble(rateText);
             }
             return 0;
         } catch (NumberFormatException ex) {
