@@ -1521,10 +1521,34 @@ public class DatabaseAdapter extends MyEntityManager {
             restoreAttributes();
             restoreProjects();
             restoreLocations();
+            localizeSystemEntities();
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
         }
+    }
+
+    /**
+     * Gives the system entities ("no category", "split" and the like) their titles in the
+     * app's language: they are stored with placeholders such as {@code <SPLIT_CATEGORY>}.
+     */
+    public void localizeSystemEntities() {
+        SQLiteDatabase db = db();
+        db.beginTransaction();
+        try {
+            setSystemTitle(CATEGORY_TABLE, Category.NO_CATEGORY_ID, "title", R.string.no_category);
+            setSystemTitle(CATEGORY_TABLE, Category.SPLIT_CATEGORY_ID, "title", R.string.split);
+            setSystemTitle(PROJECT_TABLE, Project.NO_PROJECT_ID, "title", R.string.no_project);
+            setSystemTitle(LOCATIONS_TABLE, MyLocation.CURRENT_LOCATION_ID, "name", R.string.current_location);
+            setSystemTitle(LOCATIONS_TABLE, MyLocation.CURRENT_LOCATION_ID, "title", R.string.current_location);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private void setSystemTitle(String table, long id, String column, int title) {
+        db().execSQL("update " + table + " set " + column + "=? where _id=?", new Object[]{context.getString(title), id});
     }
 
     private void restoreCategories() {

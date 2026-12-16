@@ -6,6 +6,7 @@ import org.junit.Test;
 import java.util.List;
 import java.util.Map;
 
+import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.Attribute;
 import ru.orangesoftware.financisto.model.Category;
@@ -184,9 +185,11 @@ public class DatabaseAdapterTest extends AbstractDbTest {
             MyEntity myEntity = db.get(e.getClass(), e.id);
             assertNotNull(e.getClass() + ":" + e.getTitle(), myEntity);
         }
-        Category c = db.get(Category.class, Category.NO_CATEGORY_ID);
-        assertNotNull(c);
-        assertEquals("<NO_CATEGORY>", c.title);
+        // with their names, not the placeholders they are inserted with
+        assertEquals(getContext().getString(R.string.no_category), db.get(Category.class, Category.NO_CATEGORY_ID).title);
+        assertEquals(getContext().getString(R.string.split), db.get(Category.class, Category.SPLIT_CATEGORY_ID).title);
+        assertEquals(getContext().getString(R.string.no_project), db.get(Project.class, Project.NO_PROJECT_ID).title);
+        assertEquals(getContext().getString(R.string.current_location), db.get(MyLocation.class, MyLocation.CURRENT_LOCATION_ID).title);
     }
 
     private void givenSystemEntitiesHaveBeenDeleted() {

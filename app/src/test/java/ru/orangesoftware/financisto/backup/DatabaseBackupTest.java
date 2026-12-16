@@ -31,9 +31,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.zip.GZIPInputStream;
 
+import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.export.AbstractImportExportTest;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.Category;
+import ru.orangesoftware.financisto.model.MyLocation;
 import ru.orangesoftware.financisto.model.Project;
 import ru.orangesoftware.financisto.model.TransactionInfo;
 import ru.orangesoftware.financisto.test.CategoryBuilder;
@@ -79,6 +81,16 @@ public class DatabaseBackupTest extends AbstractImportExportTest {
         assertEquals("show_chart:blue", db.getAccount(a1.id).iconStyle);
         assertEquals("train:aqua", db.getCategoryWithParent(category.id).iconStyle);
         assertEquals("flight:orange", db.getProject(project.id).iconStyle);
+    }
+
+    @Test
+    public void system_entities_have_their_names_after_a_restore() throws Exception {
+        String file = backupDatabase(false);
+        restoreDatabase(file);
+        assertEquals(getContext().getString(R.string.split), db.getCategoryWithParent(Category.SPLIT_CATEGORY_ID).title);
+        assertEquals(getContext().getString(R.string.no_category), db.getCategoryWithParent(Category.NO_CATEGORY_ID).title);
+        assertEquals(getContext().getString(R.string.no_project), db.getProject(Project.NO_PROJECT_ID).title);
+        assertEquals(getContext().getString(R.string.current_location), db.get(MyLocation.class, MyLocation.CURRENT_LOCATION_ID).title);
     }
 
     @Test

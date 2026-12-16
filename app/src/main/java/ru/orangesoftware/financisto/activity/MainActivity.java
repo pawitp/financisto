@@ -17,7 +17,6 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
-import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.TextView;
@@ -34,7 +33,6 @@ import com.google.android.material.tabs.TabLayoutMediator;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
-import ru.orangesoftware.financisto.db.DatabaseHelper;
 import ru.orangesoftware.financisto.dialog.WebViewDialog;
 import ru.orangesoftware.financisto.utils.CurrencyCache;
 import ru.orangesoftware.financisto.utils.MyPreferences;
@@ -323,19 +321,8 @@ public class MainActivity extends BaseActivity {
         DatabaseAdapter db = new DatabaseAdapter(this);
         db.open();
         try {
-            SQLiteDatabase x = db.db();
-            x.beginTransaction();
             t1 = System.currentTimeMillis();
-            try {
-                updateFieldInTable(x, DatabaseHelper.CATEGORY_TABLE, 0, "title", getString(R.string.no_category));
-                updateFieldInTable(x, DatabaseHelper.CATEGORY_TABLE, -1, "title", getString(R.string.split));
-                updateFieldInTable(x, DatabaseHelper.PROJECT_TABLE, 0, "title", getString(R.string.no_project));
-                updateFieldInTable(x, DatabaseHelper.LOCATIONS_TABLE, 0, "name", getString(R.string.current_location));
-                updateFieldInTable(x, DatabaseHelper.LOCATIONS_TABLE, 0, "title", getString(R.string.current_location));
-                x.setTransactionSuccessful();
-            } finally {
-                x.endTransaction();
-            }
+            db.localizeSystemEntities();
             t2 = System.currentTimeMillis();
             if (MyPreferences.shouldUpdateHomeCurrency(this)) {
                 db.setDefaultHomeCurrency();
@@ -353,10 +340,6 @@ public class MainActivity extends BaseActivity {
         }
         long t4 = System.currentTimeMillis();
         Log.d("Financisto", "Load time = " + (t4 - t0) + "ms = " + (t2 - t1) + "ms+" + (t3 - t2) + "ms+" + (t4 - t3) + "ms");
-    }
-
-    private void updateFieldInTable(SQLiteDatabase db, String table, long id, String field, String value) {
-        db.execSQL("update " + table + " set " + field + "=? where _id=?", new Object[]{value, id});
     }
 
     /** FragmentStateAdapter tags each page's fragment "f" + its item id, which is its position. */
