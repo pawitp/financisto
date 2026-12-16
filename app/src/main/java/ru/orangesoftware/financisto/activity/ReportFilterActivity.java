@@ -25,6 +25,8 @@ import ru.orangesoftware.financisto.filter.DateTimeCriteria;
 import ru.orangesoftware.financisto.filter.WhereFilter;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.Currency;
+import ru.orangesoftware.financisto.model.MyEntity;
+import java.util.List;
 import ru.orangesoftware.financisto.model.TransactionStatus;
 import ru.orangesoftware.financisto.utils.EnumUtils;
 import ru.orangesoftware.financisto.utils.TransactionUtils;
@@ -140,21 +142,19 @@ public class ReportFilterActivity extends FilterAbstractActivity {
         } else if (id == R.id.period_clear) {
             clear(BlotterFilter.DATETIME, period);
         } else if (id == R.id.account) {
-            Cursor cursor = db.getAllAccounts();
-            manageCursor(cursor);
-            ListAdapter adapter = TransactionUtils.createAccountAdapter(this, cursor);
+            List<Account> accounts = db.getAllAccountsList();
+            ListAdapter adapter = TransactionUtils.createAccountAdapter(this, accounts);
             Criteria c = filter.get(BlotterFilter.FROM_ACCOUNT_ID);
             long selectedId = c != null ? c.getLongValue1() : -1;
-            x.select(this, R.id.account, R.string.account, cursor, adapter, "_id", selectedId);
+            x.selectItemId(this, R.id.account, R.string.account, adapter, MyEntity.indexOf(accounts, selectedId));
         } else if (id == R.id.account_clear) {
             clear(BlotterFilter.FROM_ACCOUNT_ID, account);
         } else if (id == R.id.currency) {
-            Cursor cursor = db.getAllCurrencies("name");
-            manageCursor(cursor);
-            ListAdapter adapter = TransactionUtils.createCurrencyAdapter(this, cursor);
+            List<Currency> currencies = db.getAllCurrenciesList("name");
+            ListAdapter adapter = TransactionUtils.createCurrencyAdapter(this, currencies);
             Criteria c = filter.get(BlotterFilter.FROM_ACCOUNT_CURRENCY_ID);
             long selectedId = c != null ? c.getLongValue1() : -1;
-            x.select(this, R.id.currency, R.string.currency, cursor, adapter, "_id", selectedId);
+            x.selectItemId(this, R.id.currency, R.string.currency, adapter, MyEntity.indexOf(currencies, selectedId));
         } else if (id == R.id.currency_clear) {
             clear(BlotterFilter.FROM_ACCOUNT_CURRENCY_ID, currency);
         } else if (id == R.id.status) {

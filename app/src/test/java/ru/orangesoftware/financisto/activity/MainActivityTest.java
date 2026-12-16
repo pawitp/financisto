@@ -21,7 +21,6 @@ import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.Budget;
 import ru.orangesoftware.financisto.test.AccountBuilder;
 import ru.orangesoftware.financisto.test.TransactionBuilder;
-import ru.orangesoftware.financisto.utils.BackgroundTask;
 
 import org.robolectric.Robolectric;
 import org.robolectric.Shadows;
@@ -269,28 +268,9 @@ public class MainActivityTest extends AbstractDbTest {
         return budget;
     }
 
-    /**
-     * Waits for the background tasks queued so far, which run one at a time, and delivers what
-     * they posted to the main thread.
-     */
-    private static void awaitBackgroundTasks() throws InterruptedException {
-        boolean[] done = {false};
-        new BackgroundTask<Void, Void, Void>() {
-            @Override
-            protected Void doInBackground(Void... params) {
-                return null;
-            }
-
-            @Override
-            protected void onPostExecute(Void result) {
-                done[0] = true;
-            }
-        }.execute();
-        for (int i = 0; i < 500 && !done[0]; i++) {
-            Thread.sleep(10);
-            ShadowLooper.idleMainLooper();
-        }
-        assertTrue("the background tasks finished", done[0]);
+    /** Delivers what the jobs, which run as they start in these tests, posted to the main thread. */
+    private static void awaitBackgroundTasks() {
+        ShadowLooper.idleMainLooper();
     }
 
 }

@@ -7,6 +7,7 @@ import android.content.Context;
 import androidx.test.core.app.ApplicationProvider;
 
 import org.junit.After;
+import ru.orangesoftware.financisto.jobs.Jobs;
 import org.junit.Before;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -41,6 +42,8 @@ public abstract class AbstractDbTest {
                 Manifest.permission.HIDE_OVERLAY_WINDOWS);
 
         context = application;
+        // Jobs run as they start; their results arrive when the main looper runs.
+        Jobs.setExecutor(Runnable::run);
         dbHelper = new DatabaseHelper(context);
         db = new TestDatabaseAdapter(context, dbHelper);
         db.open();
@@ -48,6 +51,7 @@ public abstract class AbstractDbTest {
 
     @After
     public void tearDown() {
+        Jobs.setExecutor(null);
         if (dbHelper != null) { // null when a subclass skipped the test before setUp opened it
             dbHelper.close();
         }

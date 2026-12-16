@@ -5,48 +5,60 @@
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/old-licenses/gpl-2.0.html
  */
-
 package ru.orangesoftware.financisto.activity;
 
 import android.content.Intent;
-import ru.orangesoftware.financisto.R;
-import ru.orangesoftware.financisto.filter.WhereFilter;
-import ru.orangesoftware.financisto.db.BudgetsTotalCalculator;
-import ru.orangesoftware.financisto.model.Budget;
-import ru.orangesoftware.financisto.model.Total;
 
 import java.util.List;
 
+import ru.orangesoftware.financisto.R;
+import ru.orangesoftware.financisto.blotter.TotalCalculation;
+import ru.orangesoftware.financisto.db.BudgetsTotalCalculator;
+import ru.orangesoftware.financisto.db.DatabaseAdapter;
+import ru.orangesoftware.financisto.filter.WhereFilter;
+import ru.orangesoftware.financisto.model.Budget;
+import ru.orangesoftware.financisto.model.Total;
+
 public class BudgetListTotalsDetailsActivity extends AbstractTotalsDetailsActivity  {
 
-    private WhereFilter filter = WhereFilter.empty();
-    private BudgetsTotalCalculator calculator;
-    
     public BudgetListTotalsDetailsActivity() {
         super(R.string.budget_total_in_currency);
     }
 
     @Override
-    protected void internalOnCreate() {
+    protected TotalCalculation createCalculation() {
         Intent intent = getIntent();
-        if (intent != null) {
-            filter = WhereFilter.fromIntent(intent);
+        return new BudgetsTotal(intent != null ? WhereFilter.fromIntent(intent) : WhereFilter.empty());
+    }
+
+    /** The budgets in the filter: each is added up once, for both the totals. */
+    private static class BudgetsTotal extends TotalCalculation {
+
+        private final WhereFilter filter;
+        private BudgetsTotalCalculator calculator;
+
+        BudgetsTotal(WhereFilter filter) {
+            this.filter = filter;
         }
-    }
 
-    @Override
-    protected void prepareInBackground() {
-        List<Budget> budgets = db.getAllBudgets(filter);
-        calculator = new BudgetsTotalCalculator(db, budgets);
-        calculator.updateBudgets(null);
-    }
+        private BudgetsTotalCalculator calculator(DatabaseAdapter db) {
+            if (calculator == null) {
+                List<Budget> budgets = db.getAllBudgets(filter);
+                calculator = new BudgetsTotalCalculator(db, budgets);
+                calculator.updateBudgets();
+            }
+            return calculator;
+        }
 
-    protected Total getTotalInHomeCurrency() {
-        return calculator.calculateTotalInHomeCurrency();
-    }
+        @Override
+        public Total getTotalInHomeCurrency(DatabaseAdapter db) {
+            return calculator(db).calculateTotalInHomeCurrency();
+        }
 
-    protected Total[] getTotals() {
-        return calculator.calculateTotals();
+        @Override
+        public Total[] getTotals(DatabaseAdapter db) {
+            return calculator(db).calculateTotals();
+        }
     }
 
 }

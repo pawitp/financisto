@@ -11,10 +11,11 @@ package ru.orangesoftware.financisto.activity;
 import ru.orangesoftware.financisto.databinding.ExchangeRateListBinding;
 import androidx.annotation.Nullable;
 import android.view.LayoutInflater;
-import ru.orangesoftware.financisto.utils.BackgroundTask;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import ru.orangesoftware.financisto.dialog.BusyDialog;
+import ru.orangesoftware.financisto.dialog.BusyJobListener;
+import ru.orangesoftware.financisto.jobs.JobListener;
+import ru.orangesoftware.financisto.jobs.Jobs;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
@@ -80,6 +81,7 @@ public class ExchangeRatesListFragment extends AbstractListFragment {
     protected void internalOnCreate(Bundle savedInstanceState) {
         super.internalOnCreate(savedInstanceState);
         currencies = db.getAllCurrenciesList("name");
+        observeRatesDownload();
 
         fromCurrencySpinner = binding.spinnerFromCurrency;
         fromCurrencySpinner.setPromptId(R.string.rate_from_currency);
@@ -241,87 +243,59 @@ public class ExchangeRatesListFragment extends AbstractListFragment {
         startForResult(intent, EDIT_RATE);
     }
 
+    private static final String DOWNLOAD = "ratesDownload";
+
     private void refreshAllRates() {
-        new RatesDownloadTask(requireContext()).execute();
+        List<Currency> currencies = new ArrayList<>(this.currencies);
+        Jobs.of(this).start(DOWNLOAD, job -> {
+            List<ExchangeRate> rates = MyPreferences.createExchangeRatesProvider(job.context()).getRates(currencies);
+            if (job.isCancelled()) {
+                return null;
+            }
+            job.db().saveDownloadedRates(rates);
+            return rates;
+        });
     }
 
-    private class RatesDownloadTask extends BackgroundTask<Void, Void, List<ExchangeRate>> {
-
-        private final Context context;
-        private BusyDialog progressDialog;
-
-        private RatesDownloadTask(Context context) {
-            this.context = context;
-        }
-
-        @Override
-        protected List<ExchangeRate> doInBackground(Void... args) {
-            List<ExchangeRate> rates = getProvider().getRates(currencies);
-            if (isCancelled()) {
-                return null;
-            } else {
-                db.saveDownloadedRates(rates);
-                return rates;
-            }
-        }
-
-        @Override
-        protected void onPreExecute() {
-            showProgressDialog();
-        }
-
-        private void showProgressDialog() {
-            String message = context.getString(R.string.downloading_rates, asString(currencies));
-            progressDialog = BusyDialog.show(context, null, message, true, dialogInterface -> cancel(true));
-        }
-
-        private String asString(List<Currency> currencies) {
-            StringBuilder sb = new StringBuilder();
-            for (Currency currency : currencies) {
-                if (sb.length() > 0) sb.append(", ");
-                sb.append(currency.name);
-            }
-            return sb.toString();
-        }
-
-        @Override
-        protected void onCancelled() {
-            super.onCancelled();
-        }
-
-        @Override
-        protected void onPostExecute(List<ExchangeRate> result) {
-            progressDialog.dismiss();
-            if (result != null) {
-                showResult(result);
+    private void observeRatesDownload() {
+        Jobs jobs = Jobs.of(this);
+        String message = getString(R.string.downloading_rates, asString(currencies));
+        jobs.observe(DOWNLOAD, getViewLifecycleOwner(), new BusyJobListener<>(requireContext(), getViewLifecycleOwner(),
+                message, () -> jobs.cancel(DOWNLOAD), (JobListener<List<ExchangeRate>>) rates -> {
+            if (rates != null) {
+                showResult(rates);
                 updateAdapter();
             }
-        }
+        }));
+    }
 
-        private void showResult(List<ExchangeRate> result) {
-            StringBuilder sb = new StringBuilder();
-            for (ExchangeRate rate : result) {
-                Currency fromCurrency = CurrencyCache.getCurrency(db, rate.fromCurrencyId);
-                Currency toCurrency = CurrencyCache.getCurrency(db, rate.toCurrencyId);
-                sb.append(fromCurrency.name).append(" -> ").append(toCurrency.name);
-                if (rate.isOk()) {
-                    sb.append(" = ").append(nf.format(rate.rate));
-                } else {
-                    sb.append(" ! ").append(rate.getErrorMessage());
-                }
-                sb.append(String.format("%n%n"));
+    private static String asString(List<Currency> currencies) {
+        StringBuilder sb = new StringBuilder();
+        for (Currency currency : currencies) {
+            if (sb.length() > 0) sb.append(", ");
+            sb.append(currency.name);
+        }
+        return sb.toString();
+    }
+
+    private void showResult(List<ExchangeRate> result) {
+        StringBuilder sb = new StringBuilder();
+        for (ExchangeRate rate : result) {
+            Currency fromCurrency = CurrencyCache.getCurrency(db, rate.fromCurrencyId);
+            Currency toCurrency = CurrencyCache.getCurrency(db, rate.toCurrencyId);
+            sb.append(fromCurrency.name).append(" -> ").append(toCurrency.name);
+            if (rate.isOk()) {
+                sb.append(" = ").append(nf.format(rate.rate));
+            } else {
+                sb.append(" ! ").append(rate.getErrorMessage());
             }
-            new MaterialAlertDialogBuilder(context)
-                    .setTitle(R.string.downloading_rates_result)
-                    .setMessage(sb.toString())
-                    .setNeutralButton(R.string.ok, null)
-                    .create().show();
+            sb.append(String.format("%n%n"));
         }
-
-        private ExchangeRateProvider getProvider() {
-            return MyPreferences.createExchangeRatesProvider(context);
-        }
-
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.downloading_rates_result)
+                .setMessage(sb.toString())
+                .setNeutralButton(R.string.ok, null)
+                .create().show();
     }
 
     private class ExchangeRateListAdapter extends ItemListAdapter<GenericViewHolder> {

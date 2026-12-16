@@ -16,8 +16,9 @@ import android.database.Cursor;
 import android.os.Bundle;
 import android.view.View;
 import ru.orangesoftware.financisto.adapter.TransactionsListAdapter;
-import ru.orangesoftware.financisto.blotter.BlotterTotalCalculationTask;
-import ru.orangesoftware.financisto.blotter.TotalCalculationTask;
+import ru.orangesoftware.financisto.blotter.BlotterTotalCalculation;
+import ru.orangesoftware.financisto.blotter.TotalCalculation;
+import ru.orangesoftware.financisto.filter.WhereFilter;
 
 public class SplitsBlotterFragment extends BlotterFragment {
 
@@ -38,8 +39,8 @@ public class SplitsBlotterFragment extends BlotterFragment {
 	}
 
     @Override
-    protected TotalCalculationTask createTotalCalculationTask() {
-        return new BlotterTotalCalculationTask(requireContext(), db, blotterFilter, totalText);
+    protected TotalCalculation createTotalCalculation() {
+        return new BlotterTotalCalculation(WhereFilter.copyOf(blotterFilter));
     }
 
 }

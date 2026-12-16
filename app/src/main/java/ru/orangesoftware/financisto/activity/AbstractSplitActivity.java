@@ -53,7 +53,7 @@ public abstract class AbstractSplitActivity extends AbstractActivity {
         fetchData();
         utils  = new Utils(this);
         Transaction restored = savedInstanceState == null ? null
-                : savedInstanceState.getSerializable(SPLIT_STATE, Transaction.class);
+                : savedInstanceState.getParcelable(SPLIT_STATE, Transaction.class);
         split = restored != null ? restored : Transaction.fromIntentAsSplit(getIntent());
         projectSelector = new ProjectSelector<>(this, db, x);
         projectSelector.fetchEntities();
@@ -153,7 +153,7 @@ public abstract class AbstractSplitActivity extends AbstractActivity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         readUI();
-        outState.putSerializable(SPLIT_STATE, split.clone());
+        outState.putParcelable(SPLIT_STATE, split.clone());
         outState.putBoolean(SPLIT_TYPING, amounts().isTypingAmount());
     }
 

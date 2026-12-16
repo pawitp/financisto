@@ -27,9 +27,8 @@ import androidx.fragment.app.Fragment;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.databinding.MenuRowBinding;
-import ru.orangesoftware.financisto.db.DatabaseAdapter;
-import ru.orangesoftware.financisto.dialog.BusyDialog;
-import ru.orangesoftware.financisto.utils.BackgroundTask;
+import ru.orangesoftware.financisto.dialog.BusyJobListener;
+import ru.orangesoftware.financisto.jobs.Jobs;
 import ru.orangesoftware.financisto.utils.IntegrityFix;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.utils.SafStorageHelper;
@@ -47,6 +46,8 @@ public class MenuListFragment extends Fragment {
     private final ActivityResultLauncher<Uri> backupFolder = folderPicker(true);
     private final ActivityResultLauncher<Uri> restoreFolder = folderPicker(false);
     private TextView destination;
+
+    private static final String INTEGRITY_FIX = "integrityFix";
 
     public MenuListFragment() {
         super(R.layout.activity_menu_list);
@@ -72,10 +73,21 @@ public class MenuListFragment extends Fragment {
 
         heading(items, R.string.other);
         TextView summary = row(items, R.string.integrity_fix, R.drawable.actionbar_flash,
-                () -> new IntegrityFixTask(requireActivity()).execute());
+                () -> Jobs.of(this).start(INTEGRITY_FIX, job -> {
+                    new IntegrityFix(job.db()).fix();
+                    return null;
+                }));
         summary.setText(R.string.integrity_fix_summary);
         summary.setVisibility(View.VISIBLE);
         row(items, R.string.about, R.drawable.ic_action_info, () -> open(AboutActivity.class));
+
+        BackupDialogs.observe(this);
+        Jobs.of(this).observe(INTEGRITY_FIX, getViewLifecycleOwner(), new BusyJobListener<>(requireActivity(),
+                getViewLifecycleOwner(), getString(R.string.integrity_fix_in_progress), null, result -> {
+            if (requireActivity() instanceof MainActivity main) {
+                main.refreshCurrentTab();
+            }
+        }));
     }
 
     private void heading(ViewGroup items, int title) {
@@ -128,46 +140,16 @@ public class MenuListFragment extends Fragment {
 
     private void backUp() {
         if (SafStorageHelper.hasDirectoryAccess(requireContext())) {
-            BackupDialogs.backUp(requireActivity());
+            BackupDialogs.backUp(this);
         } else {
             backupFolder.launch(null);
         }
     }
 
     private void restore() {
-        new BackupDialogs(requireActivity(), () -> restoreFolder.launch(null),
+        new BackupDialogs(this, () -> restoreFolder.launch(null),
                 () -> preferences.launch(new Intent(requireContext(), PreferencesActivity.class)
                         .putExtra(PreferencesActivity.SHOW_DROPBOX, true))).show();
-    }
-
-    private static class IntegrityFixTask extends BackgroundTask<Void, Void, Void> {
-
-        private final Activity context;
-        private BusyDialog progressDialog;
-
-        IntegrityFixTask(Activity context) {
-            this.context = context;
-        }
-
-        @Override
-        protected void onPreExecute() {
-            progressDialog = BusyDialog.show(context, null, context.getString(R.string.integrity_fix_in_progress));
-        }
-
-        @Override
-        protected void onPostExecute(Void o) {
-            if (context instanceof MainActivity) {
-                ((MainActivity) context).refreshCurrentTab();
-            }
-            progressDialog.dismiss();
-        }
-
-        @Override
-        protected Void doInBackground(Void... objects) {
-            DatabaseAdapter db = new DatabaseAdapter(context);
-            new IntegrityFix(db).fix();
-            return null;
-        }
     }
 
 }

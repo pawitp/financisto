@@ -9,10 +9,12 @@
 package ru.orangesoftware.financisto.activity;
 
 import ru.orangesoftware.financisto.databinding.PurgeAccountBinding;
-import ru.orangesoftware.financisto.utils.BackgroundTask;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import ru.orangesoftware.financisto.dialog.BusyDialog;
+import ru.orangesoftware.financisto.dialog.BusyJobListener;
+import ru.orangesoftware.financisto.jobs.JobListener;
+import ru.orangesoftware.financisto.jobs.Jobs;
+import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -77,15 +79,40 @@ public class PurgeAccountActivity extends AbstractActivity {
         });
 
         loadAccount();
+        if (account == null) {
+            return;
+        }
         createNodes();
         setDateText();
+        Jobs.of(this).observe(PURGE, this, new BusyJobListener<>(this, this,
+                getString(R.string.purge_account_in_progress), null, new JobListener<Exception>() {
+            @Override
+            public void onSuccess(Exception backupFailure) {
+                if (backupFailure != null) {
+                    Toast.makeText(PurgeAccountActivity.this, R.string.purge_account_unable_to_do_backup, Toast.LENGTH_LONG).show();
+                } else {
+                    setResult(RESULT_OK);
+                    finish();
+                }
+            }
+
+            @Override
+            public void onFailure(Throwable error) {
+                Log.e("Financisto", "Unable to purge the account", error);
+                new MaterialAlertDialogBuilder(PurgeAccountActivity.this)
+                        .setTitle(R.string.fail)
+                        .setMessage(String.valueOf(error))
+                        .setPositiveButton(R.string.ok, null)
+                        .show();
+            }
+        }));
     }
 
     private void deleteOldTransactions() {
         new MaterialAlertDialogBuilder(this)
             .setTitle(R.string.purge_account_confirm_title)
             .setMessage(getString(R.string.purge_account_confirm_message, new Object[]{account.title, getDateString()}))
-            .setPositiveButton(R.string.ok, (dialogInterface, i) -> new PurgeAccountTask().execute())
+            .setPositiveButton(R.string.ok, (dialogInterface, i) -> purge())
             .setNegativeButton(R.string.cancel, null)
             .show();
     }
@@ -146,50 +173,26 @@ public class PurgeAccountActivity extends AbstractActivity {
         return df.format(date);
     }
 
-    private class PurgeAccountTask extends BackgroundTask<Void, Void, Exception> {
+    private static final String PURGE = "purge";
 
-        private final Context context;
-        private final boolean databaseBackupChecked;
-
-        private BusyDialog d;
-
-        private PurgeAccountTask() {
-            this.context = PurgeAccountActivity.this;
-            this.databaseBackupChecked = databaseBackup.isChecked();
-        }
-
-        @Override
-        protected void onPreExecute() {
-            super.onPreExecute();
-            d = BusyDialog.show(context, null, getString(R.string.purge_account_in_progress));
-        }
-
-        @Override
-        protected void onPostExecute(Exception e) {
-            super.onPostExecute(e);
-            if (e != null) {
-                Toast.makeText(context, R.string.purge_account_unable_to_do_backup, Toast.LENGTH_LONG).show();
-            }
-            d.dismiss();
-        }
-
-        @Override
-        protected Exception doInBackground(Void... voids) {
-            if (databaseBackupChecked) {
-                DatabaseExport export = new DatabaseExport(context, db.db(), true);
+    /** Backs up the database if asked, then deletes the account's transactions before the date. */
+    private void purge() {
+        long accountId = account.id;
+        long before = DateUtils.toMillis(date);
+        boolean backUp = databaseBackup.isChecked();
+        Jobs.of(this).start(PURGE, job -> {
+            DatabaseAdapter db = job.db();
+            if (backUp) {
                 try {
-                    export.export();
+                    new DatabaseExport(job.context(), db.db(), true).export();
                 } catch (Exception e) {
                     Log.e("Financisto", "Unexpected error", e);
                     return e;
                 }
             }
-            db.purgeAccountAtDate(account, DateUtils.toMillis(date));
-            setResult(RESULT_OK);
-            finish();
+            db.purgeAccountAtDate(db.getAccount(accountId), before);
             return null;
-        }
-
+        });
     }
 
 }

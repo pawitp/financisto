@@ -5,11 +5,11 @@
  * which accompanies this distribution, and is available at
  * http://www.gnu.org/licenses/old-licenses/gpl-2.0.html
  */
-
 package ru.orangesoftware.financisto.activity;
 
 import ru.orangesoftware.financisto.R;
-import ru.orangesoftware.financisto.model.Total;
+import ru.orangesoftware.financisto.blotter.AccountsTotalCalculation;
+import ru.orangesoftware.financisto.blotter.TotalCalculation;
 
 /**
  * Created by IntelliJ IDEA.
@@ -22,12 +22,9 @@ public class AccountListTotalsDetailsActivity extends AbstractTotalsDetailsActiv
         super(R.string.account_total_in_currency);
     }
 
-    protected Total getTotalInHomeCurrency() {
-        return db.getAccountsTotalInHomeCurrency();
-    }
-
-    protected Total[] getTotals() {
-        return db.getAccountsTotal();
+    @Override
+    protected TotalCalculation createCalculation() {
+        return new AccountsTotalCalculation();
     }
 
 }

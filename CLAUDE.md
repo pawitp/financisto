@@ -57,6 +57,8 @@ Financisto is an Android personal finance tracker written in Java using traditio
 
 3. **Component Communication**
    - Direct callbacks between components (no event bus)
+   - Background work goes through `jobs/Jobs`, a ViewModel of keyed jobs (`Jobs.of(fragment or activity).start(key, job)`, `observe(key, owner, listener)`). Results arrive as LiveData, so a screen that is recreated gets a running job's result once. A job gets the application context and its own `DatabaseAdapter` connection from `JobContext`; it must not touch views or the screen. `BusyJobListener` shows the busy dialog
+   - Pickers and autocomplete use list adapters of entities (`MyEntityAdapter`, `CategoryListAdapter`, `CategoryFilterAdapter`), not cursors. `Transaction` is Parcelable (split parts in intents and saved state)
 
 ### Financial Features
 - Multi-currency support with exchange rates

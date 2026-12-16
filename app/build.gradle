@@ -87,6 +87,8 @@ android {
 
 dependencies {
     implementation libs.androidx.appcompat
+    implementation libs.androidx.lifecycle.viewmodel
+    implementation libs.androidx.lifecycle.livedata
     implementation libs.androidx.preference
     implementation libs.material
     implementation libs.viewpager2

@@ -331,19 +331,6 @@ public class ActivityLayout {
                 });
     }
 
-    public void select(Context context, final int id, int titleId,
-                       final Cursor cursor, final ListAdapter adapter,
-                       final String idColumn, long valueId) {
-        int pos = Utils.moveCursor(cursor, idColumn, valueId);
-        selectSingleChoice(context, titleId, adapter, pos,
-                (dialog, which) -> {
-                    dialog.cancel();
-                    cursor.moveToPosition(which);
-                    long selectedId = cursor.getLong(cursor.getColumnIndexOrThrow(idColumn));
-                    listener.onSelectedId(id, selectedId);
-                });
-    }
-
     public void addDivider(LinearLayout layout) {
         inflater.addDivider(layout);
     }

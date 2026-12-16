@@ -224,6 +224,78 @@ public class TransactionTest extends AbstractDbTest {
     }
 
     @Test
+    public void should_keep_every_field_through_a_parcel() throws Exception {
+        Transaction t = filled(1);
+        t.categoryAttributes = new HashMap<>();
+        t.categoryAttributes.put(4L, "red");
+        t.categoryAttributes.put(9L, null);
+        Transaction part = filled(100);
+        Transaction transferPart = filled(200);
+        t.splits = Arrays.asList(part, transferPart);
+
+        Transaction restored = throughParcel(t);
+
+        assertSameFields(t, restored);
+        assertEquals(t.categoryAttributes, restored.categoryAttributes);
+        assertEquals(2, restored.splits.size());
+        assertSameFields(part, restored.splits.get(0));
+        assertSameFields(transferPart, restored.splits.get(1));
+        assertNull(restored.splits.get(0).splits);
+        assertNull(restored.splits.get(0).categoryAttributes);
+    }
+
+    @Test
+    public void should_keep_missing_values_through_a_parcel() throws Exception {
+        Transaction t = new Transaction();
+        t.status = null;
+        Transaction restored = throughParcel(t);
+        assertSameFields(t, restored);
+        assertNull(restored.splits);
+        assertNull(restored.categoryAttributes);
+    }
+
+    private static Transaction throughParcel(Transaction t) {
+        android.os.Parcel parcel = android.os.Parcel.obtain();
+        try {
+            parcel.writeParcelable(t, 0);
+            parcel.setDataPosition(0);
+            return parcel.readParcelable(Transaction.class.getClassLoader(), Transaction.class);
+        } finally {
+            parcel.recycle();
+        }
+    }
+
+    /** A transaction with a different value in each field, so a field left out of the parcel shows. */
+    private static Transaction filled(int seed) throws Exception {
+        Transaction t = new Transaction();
+        int n = seed;
+        for (java.lang.reflect.Field f : Transaction.class.getFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+            Class<?> type = f.getType();
+            n++;
+            if (type == long.class) f.setLong(t, n * 1000L + 7);
+            else if (type == int.class) f.setInt(t, n);
+            else if (type == float.class) f.setFloat(t, n + 0.5f);
+            else if (type == double.class) f.setDouble(t, n + 0.25);
+            else if (type == String.class) f.set(t, "s" + n);
+            else if (type == TransactionStatus.class) f.set(t, TransactionStatus.values()[n % TransactionStatus.values().length]);
+        }
+        return t;
+    }
+
+    private static void assertSameFields(Transaction expected, Transaction actual) throws Exception {
+        for (java.lang.reflect.Field f : Transaction.class.getFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+            Class<?> type = f.getType();
+            if (type.isPrimitive() || type == String.class || type.isEnum()) {
+                assertEquals(f.getName(), f.get(expected), f.get(actual));
+            } else if (!f.getName().equals("splits") && !f.getName().equals("categoryAttributes")) {
+                fail("Not checked through the parcel: " + f.getName());
+            }
+        }
+    }
+
+    @Test
     public void should_update_original_amount_for_splits() {
         Transaction t = TransactionBuilder.withDb(db).account(a1).category(CategoryBuilder.split(db))
                 .amount(120).originalAmount(a2.currency, 100)

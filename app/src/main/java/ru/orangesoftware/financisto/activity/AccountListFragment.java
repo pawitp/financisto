@@ -38,12 +38,14 @@ import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.adapter.ItemListAdapter;
 import ru.orangesoftware.financisto.adapter.AccountListAdapter2;
 import ru.orangesoftware.financisto.blotter.BlotterFilter;
-import ru.orangesoftware.financisto.blotter.TotalCalculationTask;
+import ru.orangesoftware.financisto.blotter.AccountsTotalCalculation;
+import ru.orangesoftware.financisto.blotter.TotalCalculation;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.dialog.AccountInfoDialog;
 import ru.orangesoftware.financisto.filter.Criteria;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.Total;
+import ru.orangesoftware.financisto.utils.IntegrityCheck;
 import ru.orangesoftware.financisto.utils.IntegrityCheckAutobackup;
 import ru.orangesoftware.financisto.utils.IntegrityCheckSync;
 import ru.orangesoftware.financisto.utils.MenuItemInfo;
@@ -88,6 +90,10 @@ public class AccountListFragment extends AbstractListFragment {
     }
 
     private void setupUi() {
+        TextView totalText = TotalTextBinding.bind(binding.getRoot()).total;
+        totalText.setOnClickListener(view -> showTotals());
+        TotalCalculation.observe(this, totalText);
+        IntegrityBanner.observe(this);
         binding.integrityError.setOnClickListener(v -> v.setVisibility(View.GONE));
         binding.bMore.setOnClickListener(this::showMoreMenu);
     }
@@ -202,43 +208,13 @@ public class AccountListFragment extends AbstractListFragment {
         calculateTotals();
     }
 
-    private AccountTotalsCalculationTask totalCalculationTask;
-
     private void calculateTotals() {
-        if (totalCalculationTask != null) {
-            totalCalculationTask.stop();
-            totalCalculationTask.cancel(true);
-        }
-        TextView totalText = TotalTextBinding.bind(binding.getRoot()).total;
-        totalText.setOnClickListener(view -> showTotals());
-        totalCalculationTask = new AccountTotalsCalculationTask(requireContext(), db, totalText);
-        totalCalculationTask.execute();
+        TotalCalculation.start(this, new AccountsTotalCalculation());
     }
 
     private void showTotals() {
         Intent intent = new Intent(requireContext(), AccountListTotalsDetailsActivity.class);
         startForResult(intent, -1);
-    }
-
-    public static class AccountTotalsCalculationTask extends TotalCalculationTask {
-
-        private final DatabaseAdapter db;
-
-        AccountTotalsCalculationTask(Context context, DatabaseAdapter db, TextView totalText) {
-            super(context, totalText);
-            this.db = db;
-        }
-
-        @Override
-        public Total getTotalInHomeCurrency() {
-            return db.getAccountsTotalInHomeCurrency();
-        }
-
-        @Override
-        public Total[] getTotals() {
-            return new Total[0];
-        }
-
     }
 
     @Override
@@ -385,9 +361,9 @@ public class AccountListFragment extends AbstractListFragment {
 
     @Override
     public void integrityCheck() {
-        new IntegrityCheckTask(requireContext(), getView()).execute(
-                new IntegrityCheckSync(requireContext()),
-                new IntegrityCheckAutobackup(requireContext(), TimeUnit.DAYS.toMillis(7)));
+        IntegrityBanner.check(this, job -> new IntegrityCheck[]{
+                new IntegrityCheckSync(job.context()),
+                new IntegrityCheckAutobackup(job.context(), TimeUnit.DAYS.toMillis(7))});
     }
 
 }

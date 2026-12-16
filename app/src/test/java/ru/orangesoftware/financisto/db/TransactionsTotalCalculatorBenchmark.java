@@ -4,7 +4,8 @@ import android.util.Log;
 
 import org.junit.Test;
 
-import java.util.Calendar;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 import ru.orangesoftware.financisto.filter.WhereFilter;
 import ru.orangesoftware.financisto.model.Account;
@@ -41,14 +42,14 @@ public class TransactionsTotalCalculatorBenchmark extends AbstractDbTest {
     public void should_benchmark_blotter_total_in_home_currency() {
         long t0 = System.currentTimeMillis();
         int count = 366;
-        Calendar calendar = Calendar.getInstance();
+        LocalDate day = LocalDate.now();
         while (--count > 0) {
-            DateTime date = DateTime.fromTimestamp(calendar.getTimeInMillis());
+            DateTime date = DateTime.fromTimestamp(day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli());
             RateBuilder.withDb(db).from(c1).to(c2).at(date).rate(1f / count).create();
             TransactionBuilder.withDb(db).account(a1).dateTime(date.atMidnight()).amount(1000).create();
             TransactionBuilder.withDb(db).account(a1).dateTime(date.atNoon()).amount(2000).create();
             TransactionBuilder.withDb(db).account(a1).dateTime(date.atDayEnd()).amount(3000).create();
-            calendar.add(Calendar.DAY_OF_YEAR, 1);
+            day = day.plusDays(1);
         }
         long t1 = System.currentTimeMillis();
         Log.d("TransactionsTotalCalculatorBenchmark", "Time to create a year amount of data: " + (t1 - t0) + "ms");

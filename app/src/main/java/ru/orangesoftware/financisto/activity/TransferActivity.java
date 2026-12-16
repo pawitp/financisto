@@ -1,5 +1,7 @@
 package ru.orangesoftware.financisto.activity;
 
+import ru.orangesoftware.financisto.model.MyEntity;
+
 import ru.orangesoftware.financisto.icons.EntityIcon;
 
 import android.view.View;
@@ -141,11 +143,11 @@ public class TransferActivity extends AbstractTransactionActivity {
     protected void onClick(View v, int id) {
         super.onClick(v, id);
         if (id == R.id.account_from) {
-            x.select(this, R.id.account_from, R.string.account, accountCursor, accountAdapter,
-                    AccountColumns.ID, selectedAccountFromId);
+            x.selectItemId(this, R.id.account_from, R.string.account, accountAdapter,
+                    MyEntity.indexOf(accounts, selectedAccountFromId));
         } else if (id == R.id.account_to) {
-            x.select(this, R.id.account_to, R.string.account, accountCursor, accountAdapter,
-                    AccountColumns.ID, selectedAccountToId);
+            x.selectItemId(this, R.id.account_to, R.string.account, accountAdapter,
+                    MyEntity.indexOf(accounts, selectedAccountToId));
         }
     }
 

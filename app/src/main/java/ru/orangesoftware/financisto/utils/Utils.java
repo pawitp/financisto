@@ -144,18 +144,6 @@ public class Utils {
                         : (amount > 0 ? R.style.TextAppearance_PositiveAmount : R.style.TextAppearance_NegativeAmount));
     }
 
-    public static int moveCursor(Cursor cursor, String idColumnName, long id) {
-        int pos = cursor.getColumnIndexOrThrow(idColumnName);
-        if (cursor.moveToFirst()) {
-            do {
-                if (cursor.getLong(pos) == id) {
-                    return cursor.getPosition();
-                }
-            } while (cursor.moveToNext());
-        }
-        return -1;
-    }
-
     public static void setEnabled(ViewGroup layout, boolean enabled) {
         int count = layout.getChildCount();
         for (int i = 0; i < count; i++) {

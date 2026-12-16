@@ -155,11 +155,23 @@ public abstract class MyEntityManager extends EntityManager {
     }
 
     public List<Account> getAllAccountsList() {
+        return accountsList(getAllAccounts());
+    }
+
+    public List<Account> getAllActiveAccountsList() {
+        return accountsList(getAllActiveAccounts());
+    }
+
+    /** The active accounts, and the transaction's own accounts even if they were closed since. */
+    public List<Account> getAccountsForTransactionList(Transaction t) {
+        return accountsList(getAccountsForTransaction(t));
+    }
+
+    private static List<Account> accountsList(Cursor cursor) {
         List<Account> list = new ArrayList<>();
-        try (Cursor c = getAllAccounts()) {
+        try (Cursor c = cursor) {
             while (c.moveToNext()) {
-                Account a = EntityManager.loadFromCursor(c, Account.class);
-                list.add(a);
+                list.add(EntityManager.loadFromCursor(c, Account.class));
             }
         }
         return list;

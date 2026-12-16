@@ -34,16 +34,6 @@
     public static ** valueOf(java.lang.String);
 }
 
-# --- Serializable objects passed in intents and saved state ---------------
--keepclassmembers class ru.orangesoftware.** implements java.io.Serializable {
-    static final long serialVersionUID;
-    private static final java.io.ObjectStreamField[] serialPersistentFields;
-    private void writeObject(java.io.ObjectOutputStream);
-    private void readObject(java.io.ObjectInputStream);
-    java.lang.Object writeReplace();
-    java.lang.Object readResolve();
-}
-
 # Keep file and line numbers in crash reports; rename the source file.
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile

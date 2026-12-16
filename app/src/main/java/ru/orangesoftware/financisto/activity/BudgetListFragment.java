@@ -18,7 +18,6 @@ import android.view.ViewGroup;
 import android.view.LayoutInflater;
 import android.content.Context;
 
-import ru.orangesoftware.financisto.utils.BackgroundTask;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.DialogInterface;
@@ -27,8 +26,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.ImageButton;
@@ -42,6 +39,9 @@ import ru.orangesoftware.financisto.blotter.BlotterFilter;
 import ru.orangesoftware.financisto.filter.WhereFilter;
 import ru.orangesoftware.financisto.filter.DateTimeCriteria;
 import ru.orangesoftware.financisto.db.BudgetsTotalCalculator;
+import ru.orangesoftware.financisto.db.DatabaseAdapter;
+import ru.orangesoftware.financisto.jobs.JobListener;
+import ru.orangesoftware.financisto.jobs.Jobs;
 import ru.orangesoftware.financisto.filter.Criteria;
 import ru.orangesoftware.financisto.model.Budget;
 import ru.orangesoftware.financisto.model.Total;
@@ -52,6 +52,7 @@ import ru.orangesoftware.financisto.utils.RecurUtils.RecurInterval;
 import ru.orangesoftware.financisto.utils.Utils;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Map;
 import java.util.List;
 import java.util.HashMap;
@@ -70,11 +71,6 @@ public class BudgetListFragment extends AbstractListFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        if (totalCalculationTask != null) {
-            totalCalculationTask.stop();
-            totalCalculationTask.cancel(true);
-            totalCalculationTask = null;
-        }
         binding = null;
     }
 
@@ -92,7 +88,6 @@ public class BudgetListFragment extends AbstractListFragment {
     }
 
     private ArrayList<Budget> budgets;
-    private Handler handler;
 
     @Override
     protected void internalOnCreate(Bundle savedInstanceState) {
@@ -116,7 +111,7 @@ public class BudgetListFragment extends AbstractListFragment {
         }
 
         budgets = db.getAllBudgets(filter);
-        handler = new Handler(Looper.getMainLooper());
+        observeTotals(totalText);
 
         applyFilter();
         calculateTotals();
@@ -206,16 +201,51 @@ public class BudgetListFragment extends AbstractListFragment {
         }
     }
 
-    private BudgetTotalsCalculationTask totalCalculationTask;
+    private static final String TOTALS = "budgetTotals";
+
+    private void observeTotals(TextView totalText) {
+        Jobs.of(this).observe(TOTALS, getViewLifecycleOwner(), (JobListener<BudgetTotals>) totals -> {
+            showCalculatedAmounts(totals.budgets);
+            new Utils(requireContext()).setTotal(totalText, totals.total);
+            adapter.notifyDataSetChanged();
+        });
+    }
 
     private void calculateTotals() {
-        if (totalCalculationTask != null) {
-            totalCalculationTask.stop();
-            totalCalculationTask.cancel(true);
+        WhereFilter filter = WhereFilter.copyOf(this.filter);
+        Jobs.of(this).start(TOTALS, job -> {
+            DatabaseAdapter db = job.db();
+            List<Budget> budgets = db.getAllBudgets(filter);
+            try {
+                BudgetsTotalCalculator c = new BudgetsTotalCalculator(db, budgets);
+                c.updateBudgets();
+                return new BudgetTotals(budgets, c.calculateTotalInHomeCurrency());
+            } catch (Exception ex) {
+                Log.e("BudgetTotals", "Unexpected error", ex);
+                return new BudgetTotals(Collections.emptyList(), Total.ZERO);
+            }
+        });
+    }
+
+    /** Copies the amounts worked out in the background into the budgets shown. */
+    private void showCalculatedAmounts(List<Budget> calculated) {
+        Map<Long, Budget> byId = new HashMap<>();
+        for (Budget b : calculated) {
+            byId.put(b.id, b);
         }
-        TextView totalText = TotalTextBinding.bind(binding.getRoot()).total;
-        totalCalculationTask = new BudgetTotalsCalculationTask(totalText);
-        totalCalculationTask.execute((Void[]) null);
+        for (Budget b : budgets) {
+            Budget c = byId.get(b.id);
+            if (c != null) {
+                b.spent = c.spent;
+                b.rateError = c.rateError;
+                b.categoriesText = c.categoriesText;
+                b.projectsText = c.projectsText;
+                b.updated = true;
+            }
+        }
+    }
+
+    private record BudgetTotals(List<Budget> budgets, Total total) {
     }
 
     @Override
@@ -282,44 +312,6 @@ public class BudgetListFragment extends AbstractListFragment {
         Criteria.eq(BlotterFilter.BUDGET_ID, String.valueOf(id))
                 .toIntent(b.title, intent);
         startForResult(intent, VIEW_BUDGET_REQUEST);
-    }
-
-    public class BudgetTotalsCalculationTask extends BackgroundTask<Void, Total, Total> {
-
-        private volatile boolean isRunning = true;
-
-        private final TextView totalText;
-
-        public BudgetTotalsCalculationTask(TextView totalText) {
-            this.totalText = totalText;
-        }
-
-        @Override
-        protected Total doInBackground(Void... params) {
-            try {
-                BudgetsTotalCalculator c = new BudgetsTotalCalculator(db, budgets);
-                c.updateBudgets(handler);
-                return c.calculateTotalInHomeCurrency();
-            } catch (Exception ex) {
-                Log.e("BudgetTotals", "Unexpected error", ex);
-                return Total.ZERO;
-            }
-
-        }
-
-        @Override
-        protected void onPostExecute(Total result) {
-            if (isRunning) {
-                Utils u = new Utils(requireContext());
-                u.setTotal(totalText, result);
-                ((BudgetListAdapter) adapter).notifyDataSetChanged();
-            }
-        }
-
-        public void stop() {
-            isRunning = false;
-        }
-
     }
 
 }

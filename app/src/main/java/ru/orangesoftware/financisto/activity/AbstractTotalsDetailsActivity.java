@@ -8,26 +8,28 @@
 
 package ru.orangesoftware.financisto.activity;
 
-import ru.orangesoftware.financisto.databinding.TotalsDetailsBinding;
-import ru.orangesoftware.financisto.utils.BackgroundTask;
-
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 import ru.orangesoftware.financisto.R;
+import ru.orangesoftware.financisto.blotter.TotalCalculation;
+import ru.orangesoftware.financisto.databinding.TotalsDetailsBinding;
+import ru.orangesoftware.financisto.db.DatabaseAdapter;
+import ru.orangesoftware.financisto.jobs.JobListener;
+import ru.orangesoftware.financisto.jobs.Jobs;
 import ru.orangesoftware.financisto.model.Currency;
 import ru.orangesoftware.financisto.model.Total;
 import ru.orangesoftware.financisto.rates.ExchangeRate;
 import ru.orangesoftware.financisto.rates.ExchangeRateProvider;
 import ru.orangesoftware.financisto.utils.Utils;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
 
 /**
  * Created by IntelliJ IDEA.
@@ -35,6 +37,8 @@ import java.util.List;
  * Date: 3/15/12 16:40 PM
  */
 public abstract class AbstractTotalsDetailsActivity extends AbstractActivity {
+
+    private static final String KEY = "totals";
 
     private TotalsDetailsBinding binding;
 
@@ -61,99 +65,73 @@ public abstract class AbstractTotalsDetailsActivity extends AbstractActivity {
         calculatingNode = x.addTitleNodeNoDivider(layout, R.string.calculating);
 
         Button bOk = binding.buttons.bOK;
-        bOk.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                finish();
-            }
-        });
+        bOk.setOnClickListener(view -> finish());
 
-        internalOnCreate();
-        calculateTotals();
+        TotalCalculation calculation = createCalculation();
+        Jobs jobs = Jobs.of(this);
+        jobs.observe(KEY, this, (JobListener<TotalsInfo>) this::showTotals);
+        if (!jobs.isRunning(KEY)) {
+            jobs.start(KEY, job -> calculateTotals(job.db(), calculation));
+        }
     }
 
-    protected void internalOnCreate() {}
-
-    private void calculateTotals() {
-        CalculateAccountsTotalsTask task = new CalculateAccountsTotalsTask();
-        task.execute();
-    }
+    /** What the screen adds up, read from its intent. */
+    protected abstract TotalCalculation createCalculation();
 
     @Override
     protected void onClick(View v, int id) {
     }
-    
-    private class CalculateAccountsTotalsTask extends BackgroundTask<Void, Void, TotalsInfo> {
 
-        @Override
-        protected TotalsInfo doInBackground(Void... voids) {
-            prepareInBackground();
-            Total[] totals = getTotals();
-            Total totalInHomeCurrency = getTotalInHomeCurrency();
-            Currency homeCurrency = totalInHomeCurrency.currency;
-            ExchangeRateProvider rates = db.getLatestRates();
-            List<TotalInfo> result = new ArrayList<TotalInfo>();
-            for (Total total : totals) {
-                ExchangeRate rate = rates.getRate(total.currency, homeCurrency);
-                TotalInfo info = new TotalInfo(total, rate);
-                result.add(info);
-            }
-            Collections.sort(result, new Comparator<TotalInfo>() {
-                @Override
-                public int compare(TotalInfo thisTotalInfo, TotalInfo thatTotalInfo) {
-                    String thisName = thisTotalInfo.total.currency.name;
-                    String thatName = thatTotalInfo.total.currency.name;
-                    return thisName.compareTo(thatName);
-                }
-            });
-            return new TotalsInfo(result, totalInHomeCurrency);
+    private static TotalsInfo calculateTotals(DatabaseAdapter db, TotalCalculation calculation) {
+        Total[] totals = calculation.getTotals(db);
+        Total totalInHomeCurrency = calculation.getTotalInHomeCurrency(db);
+        Currency homeCurrency = totalInHomeCurrency.currency;
+        ExchangeRateProvider rates = db.getLatestRates();
+        List<TotalInfo> result = new ArrayList<>();
+        for (Total total : totals) {
+            ExchangeRate rate = rates.getRate(total.currency, homeCurrency);
+            result.add(new TotalInfo(total, rate));
         }
-
-        @Override
-        protected void onPostExecute(TotalsInfo totals) {
-            calculatingNode.setVisibility(View.GONE);
-            for (TotalInfo total : totals.totals) {
-                String title = getString(titleNodeResId, total.total.currency.name);
-                addAmountNode(total.total, title);
-            }
-            if (shouldShowHomeCurrencyTotal) {
-                addAmountNode(totals.totalInHomeCurrency, getString(R.string.home_currency_total));
-            }
-        }
-
-        private void addAmountNode(Total total, String title) {
-            x.addTitleNodeNoDivider(layout, title);
-            if (total.isError()) {
-                addAmountAndErrorNode(total);
-            } else {
-                addSingleAmountNode(total);
-            }
-        }
-
-        private void addAmountAndErrorNode(Total total) {
-            TextView data = x.addInfoNode(layout, -1, R.string.not_available, "");
-            Drawable dr = getDrawable(R.drawable.total_error);
-            dr.setBounds(0, 0, dr.getIntrinsicWidth(), dr.getIntrinsicHeight());
-            if (total.currency == Currency.EMPTY) {
-                data.setText(R.string.currency_make_default_warning);
-            } else {
-                data.setText(total.getError(AbstractTotalsDetailsActivity.this));
-            }
-            data.setError("Error!", dr);
-        }
-
-        private void addSingleAmountNode(Total total) {
-            TextView label = x.addInfoNodeSingle(layout, -1, "");
-            u.setAmountText(label, total);
-        }
-
+        result.sort(Comparator.comparing(info -> info.total.currency.name));
+        return new TotalsInfo(result, totalInHomeCurrency);
     }
 
-    protected abstract Total getTotalInHomeCurrency();
+    private void showTotals(TotalsInfo totals) {
+        calculatingNode.setVisibility(View.GONE);
+        for (TotalInfo total : totals.totals) {
+            String title = getString(titleNodeResId, total.total.currency.name);
+            addAmountNode(total.total, title);
+        }
+        if (shouldShowHomeCurrencyTotal) {
+            addAmountNode(totals.totalInHomeCurrency, getString(R.string.home_currency_total));
+        }
+    }
 
-    protected abstract Total[] getTotals();
+    private void addAmountNode(Total total, String title) {
+        x.addTitleNodeNoDivider(layout, title);
+        if (total.isError()) {
+            addAmountAndErrorNode(total);
+        } else {
+            addSingleAmountNode(total);
+        }
+    }
 
-    protected void prepareInBackground() { }
+    private void addAmountAndErrorNode(Total total) {
+        TextView data = x.addInfoNode(layout, -1, R.string.not_available, "");
+        Drawable dr = getDrawable(R.drawable.total_error);
+        dr.setBounds(0, 0, dr.getIntrinsicWidth(), dr.getIntrinsicHeight());
+        if (total.currency == Currency.EMPTY) {
+            data.setText(R.string.currency_make_default_warning);
+        } else {
+            data.setText(total.getError(this));
+        }
+        data.setError("Error!", dr);
+    }
+
+    private void addSingleAmountNode(Total total) {
+        TextView label = x.addInfoNodeSingle(layout, -1, "");
+        u.setAmountText(label, total);
+    }
 
     private static class TotalInfo {
 
@@ -165,9 +143,9 @@ public abstract class AbstractTotalsDetailsActivity extends AbstractActivity {
             this.rate = rate;
         }
     }
-    
+
     private static class TotalsInfo {
-        
+
         public final List<TotalInfo> totals;
         public final Total totalInHomeCurrency;
 
@@ -177,6 +155,5 @@ public abstract class AbstractTotalsDetailsActivity extends AbstractActivity {
         }
 
     }
-    
 
 }

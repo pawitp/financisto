@@ -9,9 +9,8 @@ package ru.orangesoftware.financisto.model;
 
 import javax.persistence.Column;
 import javax.persistence.Id;
-import java.io.Serializable;
 
-public abstract class TransactionBase implements Serializable, Cloneable {
+public abstract class TransactionBase implements Cloneable {
 
 	@Id
 	@Column(name = "_id")

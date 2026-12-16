@@ -20,7 +20,8 @@ import android.view.View;
 import java.util.Map;
 
 import ru.orangesoftware.financisto.adapter.TransactionsListAdapter;
-import ru.orangesoftware.financisto.blotter.TotalCalculationTask;
+import ru.orangesoftware.financisto.blotter.TotalCalculation;
+import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.model.Budget;
 import ru.orangesoftware.financisto.model.Category;
 import ru.orangesoftware.financisto.model.MyEntity;
@@ -62,31 +63,38 @@ public class BudgetBlotterFragment extends BlotterFragment {
 	}
 
     @Override
-    protected TotalCalculationTask createTotalCalculationTask() {
-        return new TotalCalculationTask(requireContext(), totalText) {
-            @Override
-            public Total getTotalInHomeCurrency() {
-                long t0 = System.currentTimeMillis();
-                try {
-                    try {
-                        long budgetId = blotterFilter.getBudgetId();
-                        Budget b = db.load(Budget.class, budgetId);
-                        return db.fetchBudgetTotal(categories, projects, db.getHistoryRates(), b);
-                    } finally {
-                        long t1 = System.currentTimeMillis();
-                        Log.d("BUDGET TOTALS", (t1-t0)+"ms");
-                    }
-                } catch (Exception ex) {
-                    Log.e("BudgetTotals", "Unexpected error", ex);
-                    return Total.ZERO;
-                }
-            }
+    protected TotalCalculation createTotalCalculation() {
+        return new BudgetTotal(blotterFilter.getBudgetId(), categories, projects);
+    }
 
-            @Override
-            public Total[] getTotals() {
-                return new Total[0];
+    /** What the budget has spent, as its row in the budget list shows it. */
+    private static class BudgetTotal extends TotalCalculation {
+
+        private final long budgetId;
+        private final Map<Long, Category> categories;
+        private final Map<Long, Project> projects;
+
+        BudgetTotal(long budgetId, Map<Long, Category> categories, Map<Long, Project> projects) {
+            this.budgetId = budgetId;
+            this.categories = categories;
+            this.projects = projects;
+        }
+
+        @Override
+        public Total getTotalInHomeCurrency(DatabaseAdapter db) {
+            long t0 = System.currentTimeMillis();
+            try {
+                Budget b = db.load(Budget.class, budgetId);
+                return db.fetchBudgetTotal(categories, projects, db.getHistoryRates(), b);
+            } finally {
+                Log.d("BUDGET TOTALS", (System.currentTimeMillis() - t0) + "ms");
             }
-        };
+        }
+
+        @Override
+        public Total[] getTotals(DatabaseAdapter db) {
+            return new Total[0];
+        }
     }
 
 }

@@ -24,13 +24,14 @@ import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.adapter.ItemListAdapter;
 import ru.orangesoftware.financisto.adapter.BlotterListAdapter;
 import ru.orangesoftware.financisto.adapter.TransactionsListAdapter;
-import ru.orangesoftware.financisto.blotter.AccountTotalCalculationTask;
+import ru.orangesoftware.financisto.blotter.AccountTotalCalculation;
 import ru.orangesoftware.financisto.blotter.BlotterFilter;
-import ru.orangesoftware.financisto.blotter.BlotterTotalCalculationTask;
-import ru.orangesoftware.financisto.blotter.TotalCalculationTask;
+import ru.orangesoftware.financisto.blotter.BlotterTotalCalculation;
+import ru.orangesoftware.financisto.blotter.TotalCalculation;
 import ru.orangesoftware.financisto.dialog.TransactionInfoDialog;
 import ru.orangesoftware.financisto.filter.WhereFilter;
 import ru.orangesoftware.financisto.model.Account;
+import ru.orangesoftware.financisto.utils.IntegrityCheck;
 import ru.orangesoftware.financisto.utils.IntegrityCheckRunningBalance;
 import ru.orangesoftware.financisto.view.NodeInflater;
 
@@ -53,8 +54,6 @@ public class BlotterFragment extends AbstractListFragment {
     protected ActionPopup transactionActions;
     protected ActionPopup addButtonActions;
 
-    private TotalCalculationTask calculationTask;
-
     protected boolean saveFilter;
     protected WhereFilter blotterFilter = WhereFilter.empty();
 
@@ -70,20 +69,15 @@ public class BlotterFragment extends AbstractListFragment {
     }
 
     protected void calculateTotals() {
-        if (calculationTask != null) {
-            calculationTask.stop();
-            calculationTask.cancel(true);
-        }
-        calculationTask = createTotalCalculationTask();
-        calculationTask.execute();
+        TotalCalculation.start(this, createTotalCalculation());
     }
 
-    protected TotalCalculationTask createTotalCalculationTask() {
+    protected TotalCalculation createTotalCalculation() {
         WhereFilter filter = WhereFilter.copyOf(blotterFilter);
         if (filter.getAccountId() > 0) {
-            return new AccountTotalCalculationTask(requireContext(), db, filter, totalText);
+            return new AccountTotalCalculation(filter);
         } else {
-            return new BlotterTotalCalculationTask(requireContext(), db, filter, totalText);
+            return new BlotterTotalCalculation(filter);
         }
     }
 
@@ -98,6 +92,8 @@ public class BlotterFragment extends AbstractListFragment {
         super.onViewCreated(view, savedInstanceState);
         inflater = new NodeInflater(getLayoutInflater());
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), closeSearchOnBack);
+        IntegrityBanner.observe(this);
+        TotalCalculation.observe(this, totalText);
         integrityCheck();
     }
 
@@ -425,7 +421,8 @@ public class BlotterFragment extends AbstractListFragment {
 
     @Override
     public void integrityCheck() {
-        new IntegrityCheckTask(requireContext(), getView()).execute(new IntegrityCheckRunningBalance(requireContext(), db));
+        IntegrityBanner.check(this, job -> new IntegrityCheck[]{
+                new IntegrityCheckRunningBalance(job.context(), job.db())});
     }
 
     /**

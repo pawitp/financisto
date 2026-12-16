@@ -15,7 +15,6 @@ import ru.orangesoftware.financisto.widget.AmountInput;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ListAdapter;
@@ -27,7 +26,6 @@ import ru.orangesoftware.financisto.model.*;
 import ru.orangesoftware.financisto.model.Currency;
 import ru.orangesoftware.financisto.utils.*;
 
-import java.io.*;
 import java.util.*;
 
 import static ru.orangesoftware.financisto.utils.Utils.isNotEmpty;
@@ -37,6 +35,9 @@ public class TransactionActivity extends AbstractTransactionActivity {
     public static final String CURRENT_BALANCE_EXTRA = "accountCurrentBalance";
     public static final String AMOUNT_EXTRA = "accountAmount";
     public static final String ACTIVITY_STATE = "ACTIVITY_STATE";
+    private static final String STATE_CATEGORY_ID = "categoryId";
+    private static final String STATE_ID_SEQUENCE = "idSequence";
+    private static final String STATE_SPLITS = "splits";
 
     private static final int SPLIT_REQUEST = 5001;
 
@@ -485,49 +486,30 @@ public class TransactionActivity extends AbstractTransactionActivity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        Log.d("Financisto", "onSaveInstanceState");
-        try {
-            if (categorySelector.isSplitCategorySelected()) {
-                Log.d("Financisto", "Saving splits...");
-                ActivityState state = new ActivityState();
-                state.categoryId = categorySelector.getSelectedCategoryId();
-                state.idSequence = idSequence;
-                state.splits = new ArrayList<>(viewToSplitMap.values());
-                try (ByteArrayOutputStream s = new ByteArrayOutputStream()) {
-                    ObjectOutputStream out = new ObjectOutputStream(s);
-                    out.writeObject(state);
-                    outState.putByteArray(ACTIVITY_STATE, s.toByteArray());
-                }
-            }
-        } catch (IOException e) {
-            Log.e("Financisto", "Unable to save state", e);
+        if (categorySelector.isSplitCategorySelected()) {
+            Bundle state = new Bundle();
+            state.putLong(STATE_CATEGORY_ID, categorySelector.getSelectedCategoryId());
+            state.putLong(STATE_ID_SEQUENCE, idSequence);
+            state.putParcelableArrayList(STATE_SPLITS, new ArrayList<>(viewToSplitMap.values()));
+            outState.putBundle(ACTIVITY_STATE, state);
         }
     }
 
     @Override
     protected void onRestoreInstanceState(Bundle savedInstanceState) {
         super.onRestoreInstanceState(savedInstanceState);
-        Log.d("Financisto", "onRestoreInstanceState");
-        byte[] bytes = savedInstanceState.getByteArray(ACTIVITY_STATE);
-        if (bytes != null) {
-            try {
-                try (ByteArrayInputStream s = new ByteArrayInputStream(bytes)) {
-                    ObjectInputStream in = new ObjectInputStream(s);
-                    ActivityState state = (ActivityState) in.readObject();
-                    if (state.categoryId == Category.SPLIT_CATEGORY_ID) {
-                        Log.d("Financisto", "Restoring splits...");
-                        viewToSplitMap.clear();
-                        splitsLayout.removeAllViews();
-                        idSequence = state.idSequence;
-                        categorySelector.selectCategory(state.categoryId);
-                        if (splitsLayout.getChildCount() == 0) addOrRemoveSplits();
-                        for (Transaction split : state.splits) {
-                            addOrEditSplit(split);
-                        }
-                    }
+        Bundle state = savedInstanceState.getBundle(ACTIVITY_STATE);
+        if (state != null && state.getLong(STATE_CATEGORY_ID) == Category.SPLIT_CATEGORY_ID) {
+            viewToSplitMap.clear();
+            splitsLayout.removeAllViews();
+            idSequence = state.getLong(STATE_ID_SEQUENCE);
+            categorySelector.selectCategory(Category.SPLIT_CATEGORY_ID);
+            if (splitsLayout.getChildCount() == 0) addOrRemoveSplits();
+            List<Transaction> splits = state.getParcelableArrayList(STATE_SPLITS, Transaction.class);
+            if (splits != null) {
+                for (Transaction split : splits) {
+                    addOrEditSplit(split);
                 }
-            } catch (Exception e) {
-                Log.e("Financisto", "Unable to restore state", e);
             }
         }
     }
@@ -646,11 +628,6 @@ public class TransactionActivity extends AbstractTransactionActivity {
         return Currency.EMPTY;
     }
 
-    private static class ActivityState implements Serializable {
-        public long categoryId;
-        public long idSequence;
-        public List<Transaction> splits;
-    }
 
 
 }

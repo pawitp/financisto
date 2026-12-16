@@ -14,6 +14,10 @@ package ru.orangesoftware.financisto.model;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.database.Cursor;
+import android.os.Parcel;
+import android.os.Parcelable;
+
+import androidx.annotation.NonNull;
 
 import ru.orangesoftware.financisto.db.DatabaseHelper.TransactionColumns;
 import ru.orangesoftware.financisto.db.DatabaseHelper.BlotterColumns;
@@ -23,12 +27,13 @@ import javax.persistence.*;
 import java.util.Collection;
 import java.time.Instant;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 @Entity
 @Table(name = "transactions")
-public class Transaction extends TransactionBase {
+public class Transaction extends TransactionBase implements Parcelable {
 
     private static final String SPLIT_BLOB = "SPLIT_BLOB";
 
@@ -65,6 +70,9 @@ public class Transaction extends TransactionBase {
     @Transient
     public long unsplitAmount;
 
+    public Transaction() {
+    }
+
     public ContentValues toValues() {
         ContentValues values = new ContentValues();
         values.put(TransactionColumns.parent_id.name(), parentId);
@@ -97,12 +105,119 @@ public class Transaction extends TransactionBase {
     }
 
     public void toIntentAsSplit(Intent intent) {
-        intent.putExtra(SPLIT_BLOB, this);
+        intent.putExtra(SPLIT_BLOB, (Parcelable) this);
     }
 
     public static Transaction fromIntentAsSplit(Intent intent) {
-        return intent.getSerializableExtra(SPLIT_BLOB, Transaction.class);
+        return intent.getParcelableExtra(SPLIT_BLOB, Transaction.class);
     }
+
+    // A transaction goes into an intent or saved state with all its fields, its splits and its
+    // category attributes. A field added to the class must be added here too.
+
+    @Override
+    public void writeToParcel(@NonNull Parcel out, int flags) {
+        out.writeLong(id);
+        out.writeLong(parentId);
+        out.writeLong(dateTime);
+        out.writeString(provider);
+        out.writeFloat(accuracy);
+        out.writeDouble(longitude);
+        out.writeDouble(latitude);
+        out.writeString(note);
+        out.writeLong(originalFromAmount);
+        out.writeLong(fromAmount);
+        out.writeLong(toAmount);
+        out.writeInt(isTemplate);
+        out.writeString(templateName);
+        out.writeString(recurrence);
+        out.writeString(notificationOptions);
+        out.writeString(status != null ? status.name() : null);
+        out.writeString(attachedPicture);
+        out.writeInt(isCCardPayment);
+        out.writeLong(lastRecurrence);
+        out.writeLong(updatedOn);
+        out.writeString(remoteKey);
+        out.writeLong(categoryId);
+        out.writeLong(projectId);
+        out.writeLong(locationId);
+        out.writeLong(fromAccountId);
+        out.writeLong(toAccountId);
+        out.writeLong(payeeId);
+        out.writeString(blobKey);
+        out.writeLong(originalCurrencyId);
+        if (categoryAttributes == null) {
+            out.writeInt(-1);
+        } else {
+            out.writeInt(categoryAttributes.size());
+            for (Map.Entry<Long, String> e : categoryAttributes.entrySet()) {
+                out.writeLong(e.getKey());
+                out.writeString(e.getValue());
+            }
+        }
+        out.writeTypedList(splits);
+        out.writeLong(unsplitAmount);
+    }
+
+    private Transaction(Parcel in) {
+        id = in.readLong();
+        parentId = in.readLong();
+        dateTime = in.readLong();
+        provider = in.readString();
+        accuracy = in.readFloat();
+        longitude = in.readDouble();
+        latitude = in.readDouble();
+        note = in.readString();
+        originalFromAmount = in.readLong();
+        fromAmount = in.readLong();
+        toAmount = in.readLong();
+        isTemplate = in.readInt();
+        templateName = in.readString();
+        recurrence = in.readString();
+        notificationOptions = in.readString();
+        String statusName = in.readString();
+        status = statusName != null ? TransactionStatus.valueOf(statusName) : null;
+        attachedPicture = in.readString();
+        isCCardPayment = in.readInt();
+        lastRecurrence = in.readLong();
+        updatedOn = in.readLong();
+        remoteKey = in.readString();
+        categoryId = in.readLong();
+        projectId = in.readLong();
+        locationId = in.readLong();
+        fromAccountId = in.readLong();
+        toAccountId = in.readLong();
+        payeeId = in.readLong();
+        blobKey = in.readString();
+        originalCurrencyId = in.readLong();
+        int attributes = in.readInt();
+        if (attributes >= 0) {
+            categoryAttributes = new HashMap<>();
+            for (int i = 0; i < attributes; i++) {
+                long key = in.readLong();
+                categoryAttributes.put(key, in.readString());
+            }
+        }
+        splits = in.createTypedArrayList(CREATOR);
+        unsplitAmount = in.readLong();
+    }
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    public static final Creator<Transaction> CREATOR = new Creator<>() {
+        @Override
+        public Transaction createFromParcel(Parcel in) {
+            return new Transaction(in);
+        }
+
+        @Override
+        public Transaction[] newArray(int size) {
+            return new Transaction[size];
+        }
+    };
 
     public static Transaction fromBlotterCursor(Cursor c) {
         long id = c.getLong(BlotterColumns._id.ordinal());

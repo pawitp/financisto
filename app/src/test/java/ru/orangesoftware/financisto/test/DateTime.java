@@ -1,47 +1,40 @@
 package ru.orangesoftware.financisto.test;
 
-import java.util.Calendar;
-import java.util.Date;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
 
 /**
- * Created by IntelliJ IDEA.
- * User: Denis Solonenko
- * Date: 2/8/11 8:32 PM
+ * A point in time in the default time zone, for building test data. The {@code at...} methods
+ * change it and return it.
  */
 public class DateTime {
 
-    public static DateTime NULL_DATE = new DateTime(){
-        @Override
-        public Date asDate() {
-            return new Date(0);
-        }
-
+    public static DateTime NULL_DATE = new DateTime(LocalDateTime.now()) {
         @Override
         public long asLong() {
             return 0;
         }
     };
 
-    private final Calendar c = Calendar.getInstance();
+    private LocalDateTime dateTime;
 
-    private DateTime() {}
+    private DateTime(LocalDateTime dateTime) {
+        this.dateTime = dateTime;
+    }
 
     public static DateTime today() {
-        return new DateTime();
+        return new DateTime(LocalDateTime.now());
     }
 
     public static DateTime date(int year, int month, int day) {
-        DateTime dt = new DateTime();
-        dt.c.set(Calendar.YEAR, year);
-        dt.c.set(Calendar.MONTH, month-1);
-        dt.c.set(Calendar.DAY_OF_MONTH, day);
-        return dt.atMidnight();
+        return new DateTime(LocalDate.of(year, month, day).atStartOfDay());
     }
 
     public static DateTime fromTimestamp(long timestamp) {
-        DateTime dt = new DateTime();
-        dt.c.setTimeInMillis(timestamp);
-        return dt;
+        return new DateTime(LocalDateTime.ofInstant(Instant.ofEpochMilli(timestamp), ZoneId.systemDefault()));
     }
 
     public DateTime atMidnight() {
@@ -57,19 +50,12 @@ public class DateTime {
     }
 
     public DateTime at(int hh, int mm, int ss, int ms) {
-        c.set(Calendar.HOUR_OF_DAY, hh);
-        c.set(Calendar.MINUTE, mm);
-        c.set(Calendar.SECOND, ss);
-        c.set(Calendar.MILLISECOND, ms);
+        dateTime = dateTime.with(LocalTime.of(hh, mm, ss, ms * 1_000_000));
         return this;
     }
 
     public long asLong() {
-        return c.getTimeInMillis();
-    }
-
-    public Date asDate() {
-        return c.getTime();
+        return dateTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
     }
 
 }

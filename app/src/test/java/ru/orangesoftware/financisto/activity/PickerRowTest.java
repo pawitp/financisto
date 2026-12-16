@@ -1,7 +1,6 @@
 package ru.orangesoftware.financisto.activity;
 
 import android.app.Dialog;
-import android.database.MatrixCursor;
 import android.graphics.Paint;
 import android.os.Bundle;
 import android.text.Spanned;
@@ -31,6 +30,7 @@ import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.icons.EntityIcon;
 import ru.orangesoftware.financisto.icons.IconColor;
 import ru.orangesoftware.financisto.icons.IconPicker;
+import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.Currency;
 import ru.orangesoftware.financisto.model.Project;
 import ru.orangesoftware.financisto.model.TransactionStatus;
@@ -107,19 +107,27 @@ public class PickerRowTest {
         assertEquals("wallet:magenta", picker.choice());
     }
 
+    private static Account account(long id, String title, String type) {
+        Account a = new Account();
+        a.id = id;
+        a.title = title;
+        a.type = type;
+        return a;
+    }
+
     @Test
     public void account_picker_rows_have_a_radio() {
-        MatrixCursor cursor = new MatrixCursor(new String[]{"_id", "e_title"});
-        cursor.addRow(new Object[]{1, "Bank"});
-        cursor.addRow(new Object[]{2, "Cash"});
-        assertRadioRows(TransactionUtils.createAccountAdapter(activity, cursor), "Bank", "Cash");
+        ListAdapter adapter = TransactionUtils.createAccountAdapter(activity,
+                Arrays.asList(account(1, "Bank", "BANK"), account(2, "Cash", "CASH")));
+        // an icon, a space and the title
+        assertRadioRows(adapter, "\uFFFC\u2002Bank", "\uFFFC\u2002Cash");
+        assertEquals("the item id is the account's", 2, adapter.getItemId(1));
     }
 
     @Test
     public void account_icon_precedes_title_and_preserves_the_radio() {
-        MatrixCursor cursor = new MatrixCursor(new String[]{"_id", "e_title", "e_type", "e_icon_style"});
-        cursor.addRow(new Object[]{1, "Account A", "ELECTRONIC", null});
-        ListAdapter adapter = TransactionUtils.createAccountAdapter(activity, cursor);
+        ListAdapter adapter = TransactionUtils.createAccountAdapter(activity,
+                Arrays.asList(account(1, "Account A", "ELECTRONIC")));
         CheckedTextView row = (CheckedTextView) adapter.getView(0, null, new ListView(activity));
         Spanned label = (Spanned) row.getText();
         ImageSpan[] icons = label.getSpans(0, 1, ImageSpan.class);

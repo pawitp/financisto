@@ -58,6 +58,14 @@ public abstract class EntityManager {
         return databaseHelper.getWritableDatabase();
     }
 
+    /**
+     * Closes this manager's own connection. Only for a manager nothing else shares, such as a
+     * background job's: the screens' managers keep theirs open.
+     */
+    public void closeConnection() {
+        databaseHelper.close();
+    }
+
     private static EntityDefinition parseDefinition(Class<?> clazz) {
         if (!clazz.isAnnotationPresent(Entity.class)) {
             throw new IllegalArgumentException("Class " + clazz + " is not an @Entity");

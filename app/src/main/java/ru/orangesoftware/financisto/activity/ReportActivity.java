@@ -12,7 +12,6 @@ package ru.orangesoftware.financisto.activity;
 
 import ru.orangesoftware.financisto.databinding.ReportBinding;
 import ru.orangesoftware.financisto.databinding.TotalTextBinding;
-import ru.orangesoftware.financisto.utils.BackgroundTask;
 
 import android.app.ListActivity;
 import android.content.Context;
@@ -44,6 +43,8 @@ import ru.orangesoftware.financisto.filter.Criteria;
 import ru.orangesoftware.financisto.filter.WhereFilter;
 import ru.orangesoftware.financisto.graph.GraphUnit;
 import ru.orangesoftware.financisto.icons.EntityIcon;
+import ru.orangesoftware.financisto.jobs.JobListener;
+import ru.orangesoftware.financisto.jobs.Jobs;
 import ru.orangesoftware.financisto.model.Project;
 import ru.orangesoftware.financisto.model.Total;
 import ru.orangesoftware.financisto.report.IncomeExpense;
@@ -67,7 +68,6 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
 	private ImageButton bFilter;
     private ImageButton bToggle;
     private Report currentReport;
-    private ReportAsyncTask reportTask;
 	
 	private WhereFilter filter = WhereFilter.empty();
     private boolean saveFilter = false;
@@ -99,6 +99,7 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
 
         ImageButton bPieChart = binding.bPieChart;
         bPieChart.setOnClickListener(v -> showPieChart());
+        observeJobs();
 
 		Intent intent = getIntent();
 		if (intent != null) {
@@ -139,8 +140,80 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
         bToggle.setContentDescription(incomeExpenseTitle);
     }
 
+    private static final String REPORT = "report";
+    private static final String PIE_CHART = "pieChart";
+
+    private void observeJobs() {
+        Jobs jobs = Jobs.of(this);
+        jobs.observe(REPORT, this, new JobListener<ReportData>() {
+            @Override
+            public void onRunning() {
+                setBusy(true);
+                binding.empty.setText(R.string.calculating);
+            }
+
+            @Override
+            public void onSuccess(ReportData data) {
+                showReport(data);
+            }
+
+            @Override
+            public void onFinished() {
+                setBusy(jobs.isRunning(PIE_CHART));
+            }
+        });
+        jobs.observe(PIE_CHART, this, new JobListener<Intent>() {
+            @Override
+            public void onRunning() {
+                setBusy(true);
+            }
+
+            @Override
+            public void onSuccess(Intent intent) {
+                startActivity(intent);
+            }
+
+            @Override
+            public void onFinished() {
+                setBusy(jobs.isRunning(REPORT));
+            }
+        });
+    }
+
     private void showPieChart() {
-        new PieChartGeneratorTask().execute();
+        Report report = currentReport;
+        WhereFilter filter = WhereFilter.copyOf(this.filter);
+        String title = getString(report.reportType.titleId);
+        // read on the UI thread, for the chart's header
+        String period = binding.period.getVisibility() == View.VISIBLE ? binding.period.getText().toString() : null;
+        boolean showIncome = incomeExpenseState == IncomeExpense.INCOME;
+        Jobs.of(this).start(PIE_CHART, job -> {
+            ReportData data = report.getReportForChart(job.db(), filter);
+            assignReportIcons(job.db(), report, data);
+            List<String> icons = new ArrayList<>();
+            List<String> names = new ArrayList<>();
+            List<Long> amounts = new ArrayList<>();
+            for (GraphUnit unit : data.units) {
+                addSlice(names, amounts, icons, unit, unit.getIncomeExpense().income);
+                addSlice(names, amounts, icons, unit, unit.getIncomeExpense().expense);
+            }
+            long[] values = new long[amounts.size()];
+            for (int i = 0; i < values.length; i++) {
+                values[i] = amounts.get(i);
+            }
+            return PieChartActivity.intent(job.context(), title, period, report.getCurrency().id,
+                    names.toArray(new String[0]), values, showIncome)
+                    .putExtra(PieChartActivity.EXTRA_ICONS, icons.toArray(new String[0]));
+        });
+    }
+
+    private static void addSlice(List<String> names, List<Long> amounts, List<String> icons, GraphUnit unit, BigDecimal amount) {
+        long value = amount.longValue();
+        if (value != 0) {
+            names.add(unit.name);
+            icons.add(unit.icon == null ? null : unit.icon.key());
+            amounts.add(value);
+        }
     }
 
     private void showOrRemoveTotals() {
@@ -175,15 +248,25 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
 	}
 
 	private void selectReport() {
-        cancelCurrentReportTask();
-        reportTask = new ReportAsyncTask(currentReport, incomeExpenseState);
-        reportTask.execute();
+        Report report = currentReport;
+        // set here, not in the job: the pie chart job reads it too
+        report.setIncomeExpense(incomeExpenseState);
+        WhereFilter filter = WhereFilter.copyOf(this.filter);
+        Jobs.of(this).start(REPORT, job -> {
+            ReportData data = report.getReport(job.db(), filter);
+            assignReportIcons(job.db(), report, data);
+            return data;
+        });
 	}
 
-    private void cancelCurrentReportTask() {
-        if (reportTask != null) {
-            reportTask.cancel(true);
-        }
+    private void showReport(ReportData data) {
+        displayTotal(data.total);
+        binding.empty.setText(R.string.empty_report);
+        ReportAdapter adapter = new ReportAdapter(this, data.units);
+        adapter.setOnItemClickListener((view, position, id) -> onListItemClick(id));
+        listView.setAdapter(adapter);
+        ItemLists.showEmptyView(listView, binding.empty);
+        applyAnimationToListView();
     }
 
     private void applyFilter() {
@@ -216,7 +299,6 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
 
     @Override
 	protected void onDestroy() {
-        cancelCurrentReportTask();
 		db.close();
 		super.onDestroy();
 	}
@@ -271,45 +353,7 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
         }
     }
 
-    private class ReportAsyncTask extends BackgroundTask<Void, Void, ReportData> {
-
-        private final Report report;
-        private final IncomeExpense incomeExpense;
-
-        private ReportAsyncTask(Report report, IncomeExpense incomeExpense) {
-            this.report = report;
-            this.incomeExpense = incomeExpense;
-        }
-
-        @Override
-        protected void onPreExecute() {
-            setBusy(true);
-            binding.empty.setText(R.string.calculating);
-        }
-
-        @Override
-        protected ReportData doInBackground(Void...voids) {
-            report.setIncomeExpense(incomeExpense);
-            ReportData data = report.getReport(db, WhereFilter.copyOf(filter));
-            assignReportIcons(report, data);
-            return data;
-        }
-
-        @Override
-        protected void onPostExecute(ReportData data) {
-            setBusy(false);
-            displayTotal(data.total);
-            binding.empty.setText(R.string.empty_report);
-            ReportAdapter adapter = new ReportAdapter(ReportActivity.this, data.units);
-            adapter.setOnItemClickListener((view, position, id) -> onListItemClick(id));
-            listView.setAdapter(adapter);
-            ItemLists.showEmptyView(listView, binding.empty);
-            applyAnimationToListView();
-        }
-
-    }
-
-    private void assignReportIcons(Report source, ReportData data) {
+    private static void assignReportIcons(DatabaseAdapter db, Report source, ReportData data) {
         android.util.LongSparseArray<EntityIcon> icons;
         if (source.reportType == ReportType.BY_CATEGORY || source.reportType == ReportType.BY_SUB_CATEGORY) {
             icons = EntityIcon.categories(db);
@@ -322,58 +366,4 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
         for (GraphUnit unit : data.units) unit.icon = icons.get(unit.id);
     }
 
-    private class PieChartGeneratorTask extends BackgroundTask<Void, Void, Intent> {
-
-        private String period;
-        private boolean showIncome;
-
-        @Override
-        protected void onPreExecute() {
-            setBusy(true);
-            // read on the UI thread, for the chart's header
-            period = binding.period.getVisibility() == View.VISIBLE ? binding.period.getText().toString() : null;
-            showIncome = incomeExpenseState == IncomeExpense.INCOME;
-        }
-
-        @Override
-        protected Intent doInBackground(Void... voids) {
-            return createPieChart();
-        }
-
-        private Intent createPieChart() {
-            ReportData report = currentReport.getReportForChart(db, WhereFilter.copyOf(filter));
-            assignReportIcons(currentReport, report);
-            List<String> icons = new ArrayList<>();
-            List<String> names = new ArrayList<>();
-            List<Long> amounts = new ArrayList<>();
-            for (GraphUnit unit : report.units) {
-                addSlice(names, amounts, icons, unit, unit.getIncomeExpense().income);
-                addSlice(names, amounts, icons, unit, unit.getIncomeExpense().expense);
-            }
-            long[] values = new long[amounts.size()];
-            for (int i = 0; i < values.length; i++) {
-                values[i] = amounts.get(i);
-            }
-            return PieChartActivity.intent(ReportActivity.this, getString(currentReport.reportType.titleId), period,
-                    currentReport.getCurrency().id, names.toArray(new String[0]), values,
-                    showIncome).putExtra(PieChartActivity.EXTRA_ICONS, icons.toArray(new String[0]));
-        }
-
-        private void addSlice(List<String> names, List<Long> amounts, List<String> icons, GraphUnit unit, BigDecimal amount) {
-            long value = amount.longValue();
-            if (value != 0) {
-                names.add(unit.name);
-                icons.add(unit.icon == null ? null : unit.icon.key());
-                amounts.add(value);
-            }
-        }
-
-        @Override
-        protected void onPostExecute(Intent intent) {
-            setBusy(false);
-            startActivity(intent);
-        }
-
-    }
-    
 }

@@ -8,6 +8,8 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.documentfile.provider.DocumentFile;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.LifecycleOwner;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.tabs.TabLayout;
@@ -17,46 +19,72 @@ import java.util.Arrays;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.backup.Backup;
 import ru.orangesoftware.financisto.databinding.RestoreBackupBinding;
-import ru.orangesoftware.financisto.dialog.BusyDialog;
-import ru.orangesoftware.financisto.export.BackupExportTask;
-import ru.orangesoftware.financisto.export.BackupImportTask;
+import ru.orangesoftware.financisto.dialog.BusyJobListener;
+import ru.orangesoftware.financisto.export.BackupExportJob;
+import ru.orangesoftware.financisto.export.BackupImportJob;
 import ru.orangesoftware.financisto.export.Export;
+import ru.orangesoftware.financisto.export.ImportExportJob;
 import ru.orangesoftware.financisto.export.dropbox.Dropbox;
-import ru.orangesoftware.financisto.export.dropbox.DropboxBackupTask;
-import ru.orangesoftware.financisto.export.dropbox.DropboxRestoreTask;
-import ru.orangesoftware.financisto.utils.BackgroundTask;
+import ru.orangesoftware.financisto.export.dropbox.DropboxBackupJob;
+import ru.orangesoftware.financisto.export.dropbox.DropboxRestoreJob;
+import ru.orangesoftware.financisto.jobs.JobListener;
+import ru.orangesoftware.financisto.jobs.Jobs;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.utils.SafStorageHelper;
 
 import static android.content.DialogInterface.BUTTON_NEUTRAL;
 import static android.content.DialogInterface.BUTTON_POSITIVE;
 
+/**
+ * Backing up and restoring from the menu. The work runs in jobs of the menu fragment, so a backup
+ * or restore that is running when the screen is recreated still reports when it ends.
+ */
 final class BackupDialogs {
 
-    static void backUp(Activity activity) {
-        boolean upload = MyPreferences.isDropboxUploadBackups(activity);
-        BusyDialog progress = BusyDialog.show(activity, null, activity.getString(R.string.backup_database_inprogress));
-        BackupExportTask task = new BackupExportTask(activity, progress, upload);
-        task.setShowResultMessage(false);
-        task.setListener(result -> {
-            BackupExportTask.Result backup = (BackupExportTask.Result) result;
-            String file = backup.file();
-            int message = backup.uploadFailed() ? R.string.backup_upload_failed
-                    : upload ? R.string.backup_saved_both : R.string.backup_saved_local;
-            MaterialAlertDialogBuilder saved = new MaterialAlertDialogBuilder(activity)
-                    .setTitle(R.string.backup_saved)
-                    .setMessage(activity.getString(message, file))
-                    .setPositiveButton(R.string.close, null)
-                    .setNeutralButton(R.string.backup_share, (d, which) -> share(activity, file));
-            if ((!upload || backup.uploadFailed()) && MyPreferences.isDropboxAuthorized(activity)) {
-                saved.setNegativeButton(R.string.backup_upload, (d, which) -> {
-                    BusyDialog busy = BusyDialog.show(activity, null, activity.getString(R.string.dropbox_uploading_file));
-                    new DropboxBackupTask(activity, busy).execute(file);
-                });
+    private static final String BACKUP = "backup";
+    private static final String UPLOAD = "dropboxUpload";
+    private static final String RESTORE = "restore";
+    private static final String FILES = "backupFiles";
+
+    /** Shows the backup and restore jobs' progress and results. Call when the fragment's view is created. */
+    static void observe(Fragment host) {
+        Activity activity = host.requireActivity();
+        LifecycleOwner owner = host.getViewLifecycleOwner();
+        Jobs jobs = Jobs.of(host);
+        jobs.observe(BACKUP, owner, busy(activity, owner, R.string.backup_database_inprogress, result -> {
+            if (ImportExportJob.showResult(activity, result, null)) {
+                showBackedUp(host, (BackupExportJob.Result) result);
             }
-            saved.show();
-        });
-        task.execute();
+        }));
+        jobs.observe(UPLOAD, owner, busy(activity, owner, R.string.dropbox_uploading_file,
+                result -> ImportExportJob.showResult(activity, result, String.valueOf(result))));
+        jobs.observe(RESTORE, owner, busy(activity, owner, R.string.restore_database_inprogress,
+                result -> ImportExportJob.showResult(activity, result, activity.getString(R.string.restore_database_success))));
+    }
+
+    private static JobListener<Object> busy(Activity activity, LifecycleOwner owner, int message, JobListener<Object> listener) {
+        return new BusyJobListener<>(activity, owner, activity.getString(message), null, listener);
+    }
+
+    static void backUp(Fragment host) {
+        boolean upload = MyPreferences.isDropboxUploadBackups(host.requireContext());
+        Jobs.of(host).start(BACKUP, new BackupExportJob(upload));
+    }
+
+    private static void showBackedUp(Fragment host, BackupExportJob.Result backup) {
+        Activity activity = host.requireActivity();
+        String file = backup.file();
+        int message = backup.uploadFailed() ? R.string.backup_upload_failed
+                : backup.upload() ? R.string.backup_saved_both : R.string.backup_saved_local;
+        MaterialAlertDialogBuilder saved = new MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.backup_saved)
+                .setMessage(activity.getString(message, file))
+                .setPositiveButton(R.string.close, null)
+                .setNeutralButton(R.string.backup_share, (d, which) -> share(activity, file));
+        if ((!backup.upload() || backup.uploadFailed()) && MyPreferences.isDropboxAuthorized(activity)) {
+            saved.setNegativeButton(R.string.backup_upload, (d, which) -> Jobs.of(host).start(UPLOAD, new DropboxBackupJob(file)));
+        }
+        saved.show();
     }
 
     private static void share(Activity activity, String file) {
@@ -72,15 +100,18 @@ final class BackupDialogs {
         activity.startActivity(Intent.createChooser(send, activity.getString(R.string.backup_share)));
     }
 
+    private final Fragment host;
     private final Activity activity;
     private final Runnable pickFolder;
     private final Runnable preferences;
     private final RestoreBackupBinding view;
     private final AlertDialog dialog;
-    private BackgroundTask<Void, Void, String[]> loading;
+    private Runnable stopListening;
+    private boolean dropbox;
 
-    BackupDialogs(Activity activity, Runnable pickFolder, Runnable preferences) {
-        this.activity = activity;
+    BackupDialogs(Fragment host, Runnable pickFolder, Runnable preferences) {
+        this.host = host;
+        this.activity = host.requireActivity();
         this.pickFolder = pickFolder;
         this.preferences = preferences;
         view = RestoreBackupBinding.inflate(activity.getLayoutInflater());
@@ -94,7 +125,12 @@ final class BackupDialogs {
     }
 
     void show() {
-        dialog.setOnDismissListener(d -> cancelLoading());
+        Jobs jobs = Jobs.of(host);
+        stopListening = jobs.observe(FILES, host.getViewLifecycleOwner(), (JobListener<String[]>) this::showLoaded);
+        dialog.setOnDismissListener(d -> {
+            jobs.cancel(FILES);
+            stopListening.run();
+        });
         dialog.show();
         view.sources.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override public void onTabSelected(TabLayout.Tab tab) { load(tab.getPosition() == 1); }
@@ -104,12 +140,10 @@ final class BackupDialogs {
         load(false);
     }
 
-    private void cancelLoading() {
-        if (loading != null) loading.cancel(false);
-    }
-
     private void load(boolean dropbox) {
-        cancelLoading();
+        Jobs jobs = Jobs.of(host);
+        jobs.cancel(FILES);
+        this.dropbox = dropbox;
         dialog.getButton(BUTTON_POSITIVE).setEnabled(false);
         dialog.getButton(BUTTON_NEUTRAL).setVisibility(View.GONE);
         view.files.setVisibility(View.GONE);
@@ -126,30 +160,26 @@ final class BackupDialogs {
             return;
         }
         view.progress.setVisibility(View.VISIBLE);
-        loading = new BackgroundTask<Void, Void, String[]>() {
-            @Override
-            protected String[] doInBackground(Void... params) {
-                try {
-                    return dropbox ? new Dropbox(activity).listFiles().toArray(new String[0])
-                            : Backup.listBackups(activity);
-                } catch (Exception e) {
-                    return null;
-                }
+        jobs.start(FILES, job -> {
+            try {
+                return dropbox ? new Dropbox(job.context()).listFiles().toArray(new String[0])
+                        : Backup.listBackups(job.context());
+            } catch (Exception e) {
+                return null;
             }
+        });
+    }
 
-            @Override
-            protected void onPostExecute(String[] files) {
-                if (!dialog.isShowing() || activity.isDestroyed() || activity.isFinishing()) return;
-                view.progress.setVisibility(View.GONE);
-                if (files == null || files.length == 0) {
-                    view.message.setText(files != null ? R.string.restore_empty
-                            : dropbox ? R.string.dropbox_error : R.string.backup_missing);
-                    view.message.setVisibility(View.VISIBLE);
-                    return;
-                }
-                showFiles(files, dropbox);
-            }
-        }.execute();
+    private void showLoaded(String[] files) {
+        if (!dialog.isShowing()) return;
+        view.progress.setVisibility(View.GONE);
+        if (files == null || files.length == 0) {
+            view.message.setText(files != null ? R.string.restore_empty
+                    : dropbox ? R.string.dropbox_error : R.string.backup_missing);
+            view.message.setVisibility(View.VISIBLE);
+            return;
+        }
+        showFiles(files, dropbox);
     }
 
     private void setup(int message, int action, Runnable launch) {
@@ -186,12 +216,7 @@ final class BackupDialogs {
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.restore, (d, which) -> {
                     dialog.dismiss();
-                    BusyDialog busy = BusyDialog.show(activity, null, activity.getString(R.string.restore_database_inprogress));
-                    if (dropbox) {
-                        new DropboxRestoreTask(activity, busy, file).execute();
-                    } else {
-                        new BackupImportTask(activity, busy).execute(file);
-                    }
+                    Jobs.of(host).start(RESTORE, dropbox ? new DropboxRestoreJob(file) : new BackupImportJob(file));
                 }).show();
     }
 }

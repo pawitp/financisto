@@ -56,7 +56,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
     protected final List<Account> quickAccounts = new java.util.ArrayList<>();
     private EditorChoices categoryChoices;
     private TextView splitAction;
-    protected Cursor accountCursor;
+    protected List<Account> accounts;
     protected ListAdapter accountAdapter;
 
     /** Zoned, so an unchanged time keeps its offset when the clocks go back. */
@@ -150,18 +150,17 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         }
 
         Transaction restored = savedInstanceState == null ? null
-                : savedInstanceState.getSerializable(FORM_STATE, Transaction.class);
+                : savedInstanceState.getParcelable(FORM_STATE, Transaction.class);
         if (restored != null) {
             transaction = restored;
         }
 
         if (transaction.id == -1) {
-            accountCursor = db.getAllActiveAccounts();
+            accounts = db.getAllActiveAccountsList();
         } else {
-            accountCursor = db.getAccountsForTransaction(transaction);
+            accounts = db.getAccountsForTransactionList(transaction);
         }
-        manageCursor(accountCursor);
-        accountAdapter = TransactionUtils.createAccountAdapter(this, accountCursor);
+        accountAdapter = TransactionUtils.createAccountAdapter(this, accounts);
 
         dateTime = ZonedDateTime.now(DateUtils.zone());
 
@@ -204,9 +203,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         LinearLayout layout = findViewById(R.id.list);
 
         usage = new EditorChoices.Usage(db.db(), this instanceof TransferActivity);
-        accountCursor.moveToPosition(-1);
-        while (accountCursor.moveToNext()) quickAccounts.add(EntityManager.loadFromCursor(accountCursor, Account.class));
-        accountCursor.moveToPosition(-1);
+        quickAccounts.addAll(accounts);
         rateView = new RateLayoutView(this, x, findViewById(R.id.editor_amounts));
 
 
@@ -279,7 +276,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         if (rateView == null) return; // finished in onCreate
         Transaction form = readForm();
         form.splits = null; // the split editor saves its own rows
-        outState.putSerializable(FORM_STATE, form);
+        outState.putParcelable(FORM_STATE, form);
         outState.putBoolean(FORM_INCOME, !rateView.isExpense());
         outState.putBoolean(FORM_TYPING, rateView.isTypingAmount());
     }
@@ -392,8 +389,8 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         projectSelector.onClick(id);
         categorySelector.onClick(id);
         if (id == R.id.account) {
-            x.select(this, R.id.account, R.string.account, accountCursor, accountAdapter,
-                    AccountColumns.ID, getSelectedAccountId());
+            x.selectItemId(this, R.id.account, R.string.account, accountAdapter,
+                    MyEntity.indexOf(accounts, getSelectedAccountId()));
         }
     }
 

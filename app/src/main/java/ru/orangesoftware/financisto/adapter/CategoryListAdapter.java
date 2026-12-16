@@ -10,34 +10,37 @@
  ******************************************************************************/
 package ru.orangesoftware.financisto.adapter;
 
-import ru.orangesoftware.financisto.icons.EntityIcon;
-
-import android.util.LongSparseArray;
-
-import ru.orangesoftware.financisto.db.DatabaseHelper.CategoryViewColumns;
-import ru.orangesoftware.financisto.model.Category;
 import android.content.Context;
-import android.database.Cursor;
+import android.util.LongSparseArray;
 import android.view.View;
-import android.widget.ResourceCursorAdapter;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
-public class CategoryListAdapter extends ResourceCursorAdapter {
-	
+import androidx.annotation.NonNull;
+
+import java.util.List;
+
+import ru.orangesoftware.financisto.icons.EntityIcon;
+import ru.orangesoftware.financisto.model.Category;
+
+/** Categories to pick from, indented under their parents, each with its icon. */
+public class CategoryListAdapter extends MyEntityAdapter<Category> {
+
 	private final LongSparseArray<EntityIcon> icons;
 
-	public CategoryListAdapter(Context context, int layout, Cursor c, LongSparseArray<EntityIcon> icons) {
-		super(context, layout, c, 0);
+	public CategoryListAdapter(Context context, int layout, List<Category> categories, LongSparseArray<EntityIcon> icons) {
+		super(context, layout, android.R.id.text1, categories);
 		this.icons = icons;
 	}
 
+	@NonNull
 	@Override
-	public void bindView(View view, Context context, Cursor cursor) {
-		int level = cursor.getInt(CategoryViewColumns.level.ordinal());
-		String title = cursor.getString(CategoryViewColumns.title.ordinal());
-		TextView labelView = view.findViewById(android.R.id.text1);
-		EntityIcon icon = icons.get(cursor.getLong(CategoryViewColumns._id.ordinal()));
-		labelView.setText(EntityIcon.label(context, icon, Category.getTitle(title, level)));
+	public View getView(int position, View convertView, @NonNull ViewGroup parent) {
+		View row = super.getView(position, convertView, parent);
+		Category category = getItem(position);
+		TextView labelView = row.findViewById(android.R.id.text1);
+		labelView.setText(EntityIcon.label(getContext(), icons.get(category.id), Category.getTitle(category.title, category.level)));
+		return row;
 	}
-	
+
 }

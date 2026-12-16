@@ -8,7 +8,6 @@
 
 package ru.orangesoftware.financisto.db;
 
-import android.os.Handler;
 import android.util.Log;
 import ru.orangesoftware.financisto.model.*;
 import ru.orangesoftware.financisto.rates.ExchangeRate;
@@ -31,7 +30,7 @@ public class BudgetsTotalCalculator {
 
     private final DatabaseAdapter db;
     private final List<Budget> budgets;
-    /** What each budget has spent, or its rate error: the shown budgets change only on the UI thread. */
+    /** What each budget has spent, or its rate error. */
     private final Map<Budget, Total> spentTotals = new IdentityHashMap<>();
 
     public BudgetsTotalCalculator(DatabaseAdapter db, List<Budget> budgets) {
@@ -39,41 +38,31 @@ public class BudgetsTotalCalculator {
         this.budgets = budgets;
     }
 
-    public void updateBudgets(Handler handler) {
+    /**
+     * Works out what each budget has spent and fills in its amounts. The budgets must be this
+     * calculator's own, not ones a list is showing.
+     */
+    public void updateBudgets() {
         long t0 = System.currentTimeMillis();
         try {
             Map<Long, Category> categories = MyEntity.asMap(db.getCategoriesList(true));
             Map<Long, Project> projects = MyEntity.asMap(db.getAllProjectsList(true));
             ExchangeRateProvider rates = db.getHistoryRates();
-            for (final Budget b : budgets) {
+            for (Budget b : budgets) {
                 Total total = db.fetchBudgetTotal(categories, projects, rates, b);
                 spentTotals.put(b, total);
-                final long spent = total.isError() ? 0 : total.balance;
-                final TotalError rateError = total.error;
-                final String categoriesText = getChecked(categories, b.categories);
-                final String projectsText = getChecked(projects, b.projects);
-                if (handler == null) {
-                    b.spent = spent;
-                    b.rateError = rateError;
-                } else {
-                    handler.post(new Runnable() {
-                        @Override
-                        public void run() {
-                            b.updated = true;
-                            b.spent = spent;
-                            b.rateError = rateError;
-                            b.categoriesText = categoriesText;
-                            b.projectsText = projectsText;
-                        }
-                    });
-                }
+                b.spent = total.isError() ? 0 : total.balance;
+                b.rateError = total.error;
+                b.categoriesText = getChecked(categories, b.categories);
+                b.projectsText = getChecked(projects, b.projects);
+                b.updated = true;
             }
         } finally {
             long t1 = System.currentTimeMillis();
             Log.d("BUDGET UPDATE", (t1 - t0) + "ms");
         }
     }
-    
+
     public Total[] calculateTotals() {
         Map<Currency, Total> totals = new HashMap<Currency, Total>();
         for (Budget b : budgets) {

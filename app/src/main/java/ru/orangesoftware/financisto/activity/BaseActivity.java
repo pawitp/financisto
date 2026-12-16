@@ -1,20 +1,15 @@
 package ru.orangesoftware.financisto.activity;
 
 import android.content.Intent;
-import android.database.Cursor;
 import android.os.Bundle;
 
 import android.view.Gravity;
-import android.widget.CursorAdapter;
-import android.widget.ListAdapter;
 import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 
-import java.util.ArrayList;
-import java.util.List;
 
 import ru.orangesoftware.financisto.utils.MyPreferences;
 
@@ -25,7 +20,6 @@ import ru.orangesoftware.financisto.utils.MyPreferences;
 public abstract class BaseActivity extends AppCompatActivity implements ResultStarter {
 
     private final ResultLauncher resultLauncher = new ResultLauncher(this, this::onResult);
-    private final List<Cursor> managedCursors = new ArrayList<>();
     private ProgressBar busyIndicator;
 
 
@@ -39,36 +33,6 @@ public abstract class BaseActivity extends AppCompatActivity implements ResultSt
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         resultLauncher.save(outState);
-    }
-
-    @Override
-    protected void onDestroy() {
-        for (Cursor c : managedCursors) {
-            c.close();
-        }
-        managedCursors.clear();
-        super.onDestroy();
-    }
-
-    /**
-     * Closes the cursor when the activity is destroyed: replaces the deprecated
-     * {@code startManagingCursor}.
-     */
-    public Cursor manageCursor(Cursor cursor) {
-        if (cursor != null) {
-            managedCursors.add(cursor);
-        }
-        return cursor;
-    }
-
-    /**
-     * Shows a freshly queried cursor in a cursor adapter, closing the old one: replaces the
-     * deprecated {@code Cursor.requery()}.
-     */
-    public Cursor replaceCursor(ListAdapter adapter, Cursor newCursor) {
-        manageCursor(newCursor);
-        ((CursorAdapter) adapter).changeCursor(newCursor);
-        return newCursor;
     }
 
     @Override

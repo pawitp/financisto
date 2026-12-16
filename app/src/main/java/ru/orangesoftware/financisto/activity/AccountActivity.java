@@ -17,6 +17,9 @@ import ru.orangesoftware.financisto.icons.EntityIcon;
 import ru.orangesoftware.financisto.databinding.AccountBinding;
 import android.content.Intent;
 import android.database.Cursor;
+
+import java.util.ArrayList;
+import java.util.List;
 import android.os.Bundle;
 import androidx.core.content.ContextCompat;
 import android.text.InputFilter;
@@ -33,11 +36,13 @@ import android.widget.Toast;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.adapter.EntityEnumAdapter;
+import ru.orangesoftware.financisto.adapter.MyEntityAdapter;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.model.AccountType;
 import ru.orangesoftware.financisto.model.CardIssuer;
 import ru.orangesoftware.financisto.model.Currency;
 import ru.orangesoftware.financisto.model.ElectronicPaymentType;
+import ru.orangesoftware.financisto.model.MyEntity;
 import ru.orangesoftware.financisto.model.Transaction;
 import ru.orangesoftware.financisto.utils.EntityEnum;
 import ru.orangesoftware.financisto.utils.TransactionUtils;
@@ -58,7 +63,7 @@ public class AccountActivity extends AbstractActivity {
     private AmountInput amountInput;
     private EditText accountTitle;
 
-    private Cursor currencyCursor;
+    private List<Currency> currencies;
     private TextView currencyText;
     private View accountTypeNode;
     private View cardIssuerNode;
@@ -72,7 +77,7 @@ public class AccountActivity extends AbstractActivity {
     private EntityEnumAdapter<AccountType> accountTypeAdapter;
     private EntityEnumAdapter<CardIssuer> cardIssuerAdapter;
     private EntityEnumAdapter<ElectronicPaymentType> electronicPaymentAdapter;
-    private ListAdapter currencyAdapter;
+    private MyEntityAdapter<Currency> currencyAdapter;
 
     private IconPicker icons;
     private Account account = new Account();
@@ -116,9 +121,8 @@ public class AccountActivity extends AbstractActivity {
         issuerNode = x.addEditNode(layout, R.string.issuer, issuerName);
         setVisibility(issuerNode, View.GONE);
 
-        currencyCursor = db.getAllCurrencies("name");
-        manageCursor(currencyCursor);
-        currencyAdapter = TransactionUtils.createCurrencyAdapter(this, currencyCursor);
+        currencies = new ArrayList<>(db.getAllCurrenciesList("name"));
+        currencyAdapter = TransactionUtils.createCurrencyAdapter(this, currencies);
 
         Intent intent = getIntent();
         if (intent != null) {
@@ -217,11 +221,19 @@ public class AccountActivity extends AbstractActivity {
             x.selectPosition(this, R.id.electronic_payment_type, R.string.electronic_payment_type, electronicPaymentAdapter,
                     provider == null ? -1 : provider.ordinal());
         } else if (id == R.id.currency) {
-            x.select(this, R.id.currency, R.string.currency, currencyCursor, currencyAdapter,
-                    "_id", account.currency != null ? account.currency.id : -1);
+            x.selectItemId(this, R.id.currency, R.string.currency, currencyAdapter,
+                    MyEntity.indexOf(currencies, account.currency != null ? account.currency.id : -1));
         } else if (id == R.id.currency_add) {
             addNewCurrency();
         }
+    }
+
+    private void reloadCurrencies() {
+        List<Currency> loaded = db.getAllCurrenciesList("name");
+        currencyAdapter.setNotifyOnChange(false);
+        currencyAdapter.clear();
+        currencyAdapter.addAll(loaded);
+        currencyAdapter.notifyDataSetChanged();
     }
 
     private void addNewCurrency() {
@@ -230,7 +242,7 @@ public class AccountActivity extends AbstractActivity {
                 Intent intent = new Intent(AccountActivity.this, CurrencyActivity.class);
                 startForResult(intent, NEW_CURRENCY_REQUEST);
             } else {
-                currencyCursor = replaceCursor(currencyAdapter, db.getAllCurrencies("name"));
+                reloadCurrencies();
                 selectCurrency(currencyId);
             }
         }).show();
@@ -333,7 +345,7 @@ public class AccountActivity extends AbstractActivity {
         if (resultCode == RESULT_OK) {
             switch (requestCode) {
                 case NEW_CURRENCY_REQUEST:
-                    currencyCursor = replaceCursor(currencyAdapter, db.getAllCurrencies("name"));
+                    reloadCurrencies();
                     long currencyId = data.getLongExtra(CurrencyActivity.CURRENCY_ID_EXTRA, -1);
                     if (currencyId != -1) {
                         selectCurrency(currencyId);

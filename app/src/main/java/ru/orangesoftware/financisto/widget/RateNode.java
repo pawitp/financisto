@@ -9,11 +9,12 @@
 package ru.orangesoftware.financisto.widget;
 
 import androidx.fragment.app.FragmentActivity;
-import ru.orangesoftware.financisto.utils.BackgroundTask;
 
 import android.app.Activity;
-import ru.orangesoftware.financisto.dialog.BusyDialog;
-import android.content.Context;
+import ru.orangesoftware.financisto.dialog.BusyJobListener;
+import ru.orangesoftware.financisto.jobs.JobListener;
+import ru.orangesoftware.financisto.jobs.Jobs;
+import android.util.Log;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
@@ -24,6 +25,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.text.DecimalFormat;
+import java.util.function.Supplier;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.activity.ActivityLayout;
@@ -89,7 +91,8 @@ public class RateNode {
         });
         bDownload = rateInfoNode.findViewById(R.id.rateDownload);
         bDownload.setContentDescription(layout.getContext().getString(R.string.editor_download_rate));
-        bDownload.setOnClickListener(v -> new RateDownloadTask().execute());
+        bDownload.setOnClickListener(v -> downloadRate());
+        observeRateDownload();
     }
 
     public void disableAll() {
@@ -147,56 +150,58 @@ public class RateNode {
         rateInfo.setVisibility(sb.length() == 0 ? View.GONE : View.VISIBLE);
     }
 
-    private class RateDownloadTask extends BackgroundTask<Void, Void, ExchangeRate> {
+    private static final String DOWNLOAD = "rateDownload";
 
-        private BusyDialog progressDialog;
+    private void downloadRate() {
+        Currency fromCurrency = owner.getCurrencyFrom();
+        Currency toCurrency = owner.getCurrencyTo();
+        if (fromCurrency == null || toCurrency == null) {
+            return;
+        }
+        Jobs.of(owner.getActivity()).start(DOWNLOAD, job ->
+                MyPreferences.createExchangeRatesProvider(job.context()).getRate(fromCurrency, toCurrency));
+    }
 
-        @Override
-        protected ExchangeRate doInBackground(Void... args) {
-            Currency fromCurrency = owner.getCurrencyFrom();
-            Currency toCurrency = owner.getCurrencyTo();
-            if (fromCurrency != null && toCurrency != null) {
-                return getProvider().getRate(fromCurrency, toCurrency);
+    /**
+     * Follows a download into a recreated screen: the busy dialog and the disabled fields come
+     * back, and the rate fills in when it arrives.
+     */
+    private void observeRateDownload() {
+        FragmentActivity activity = owner.getActivity();
+        Jobs jobs = Jobs.of(activity);
+        Supplier<CharSequence> message = () -> activity.getString(R.string.downloading_rate,
+                owner.getCurrencyFrom(), owner.getCurrencyTo());
+        jobs.observe(DOWNLOAD, activity, new BusyJobListener<>(activity, activity, message,
+                () -> jobs.cancel(DOWNLOAD), new JobListener<ExchangeRate>() {
+            @Override
+            public void onRunning() {
+                owner.onBeforeRateDownload();
             }
-            return null;
-        }
 
-        @Override
-        protected void onPreExecute() {
-            showProgressDialog();
-            owner.onBeforeRateDownload();
-        }
-
-        private void showProgressDialog() {
-            Context context = owner.getActivity();
-            String message = context.getString(R.string.downloading_rate, owner.getCurrencyFrom(), owner.getCurrencyTo());
-            progressDialog = BusyDialog.show(context, null, message, true, dialogInterface -> cancel(true));
-        }
-
-        @Override
-        protected void onCancelled() {
-            super.onCancelled();
-            owner.onAfterRateDownload();
-        }
-
-        @Override
-        protected void onPostExecute(ExchangeRate result) {
-            progressDialog.dismiss();
-            owner.onAfterRateDownload();
-            if (result != null) {
-                if (result.isOk()) {
-                    setRate(result.rate);
-                    owner.onSuccessfulRateDownload();
-                } else {
-                    Toast.makeText(owner.getActivity(), result.getErrorMessage(), Toast.LENGTH_LONG).show();
+            @Override
+            public void onSuccess(ExchangeRate result) {
+                owner.onAfterRateDownload();
+                if (result != null) {
+                    if (result.isOk()) {
+                        setRate(result.rate);
+                        owner.onSuccessfulRateDownload();
+                    } else {
+                        Toast.makeText(activity, result.getErrorMessage(), Toast.LENGTH_LONG).show();
+                    }
                 }
             }
-        }
 
-        private ExchangeRateProvider getProvider() {
-            return MyPreferences.createExchangeRatesProvider(owner.getActivity());
-        }
+            @Override
+            public void onFailure(Throwable error) {
+                Log.e("Financisto", "Unable to download the rate", error);
+                owner.onAfterRateDownload();
+            }
 
+            @Override
+            public void onCancelled() {
+                owner.onAfterRateDownload();
+            }
+        }));
     }
 
     private final TextWatcher rateWatcher = new TextWatcher() {
