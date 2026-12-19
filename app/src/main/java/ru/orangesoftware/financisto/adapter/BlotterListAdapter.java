@@ -88,6 +88,7 @@ public class BlotterListAdapter extends CursorItemAdapter<BlotterListAdapter.Blo
 
     @Override
     protected void bind(BlotterViewHolder holder, Cursor cursor) {
+        holder.centerView.setTextColor(textColor);
         bindView(holder, context, cursor);
     }
 
@@ -177,7 +178,6 @@ public class BlotterListAdapter extends CursorItemAdapter<BlotterListAdapter.Blo
         String category = getCategoryTitle(cursor, categoryId);
         String text = generateTransactionTitle(sb, note, categoryId, category);
         noteView.setText(text);
-        noteView.setTextColor(textColor);
     }
 
     private String getCategoryTitle(Cursor cursor, long categoryId) {

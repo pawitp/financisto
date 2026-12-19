@@ -45,7 +45,6 @@ public class TransactionsListAdapter extends BlotterListAdapter {
         } else {
             String title = cursor.getString(BlotterColumns.from_account_title.ordinal());
             v.topView.setText(title);
-            v.centerView.setTextColor(context.getColor(R.color.ui_text));
         }
 
         long categoryId = cursor.getLong(BlotterColumns.category_id.ordinal());
