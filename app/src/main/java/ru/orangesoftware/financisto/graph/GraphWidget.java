@@ -62,15 +62,18 @@ public class GraphWidget extends View {
 		int w = getWidth()-getPaddingLeft()-getPaddingRight()-style.indent;
 		GraphUnit u = this.unit;
 		String name = u.name;
+		// The name row is as tall as the icon; the icon and the capitals of the name share its centre
+		int rowHeight = nameRowHeight(style);
 		int textX = x;
-        if (icon != null) {
-            int size = style.nameHeight + style.textDy;
-            icon.setBounds(x, y, x + size, y + size);
-            icon.draw(canvas);
-            textX += size + style.textDy;
-        }
-        canvas.drawText(name, textX, y+style.nameHeight, style.namePaint);
-		y += style.nameHeight+style.textDy;
+		if (icon != null) {
+			// Material icons leave 2/24 of their box empty on each side: start the glyph where the bars start
+			int inset = rowHeight / 12;
+			icon.setBounds(x - inset, y, x - inset + rowHeight, y + rowHeight);
+			icon.draw(canvas);
+			textX += rowHeight - inset + style.textDy;
+		}
+		canvas.drawText(name, textX, y + (rowHeight + style.nameHeight) / 2f, style.namePaint);
+		y += rowHeight + style.textDy;
 		for (Amount a : u) {
 			long amount = a.amount;
 			int lineWidth = Math.max(1, (int)(1.0*Math.abs(amount)/maxAmount*(w-style.textDy-maxAmountWidth)));
@@ -94,9 +97,13 @@ public class GraphWidget extends View {
 		GraphStyle style = this.unit.style;
 		int specWidth = MeasureSpec.getSize(widthMeasureSpec);
 		int h = 0;
-		h += style.nameHeight + style.textDy;
+		h += nameRowHeight(style) + style.textDy;
 		h += (style.lineHeight+style.dy)*unit.size();
 		setMeasuredDimension(specWidth, getPaddingTop()+h+getPaddingBottom());
+	}
+
+	private static int nameRowHeight(GraphStyle style) {
+		return style.nameHeight + 2 * style.textDy;
 	}
 
 }
