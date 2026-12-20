@@ -1,7 +1,5 @@
 package ru.orangesoftware.financisto.model;
 
-import androidx.preference.PreferenceManager;
-
 import org.junit.Test;
 
 import java.time.YearMonth;
@@ -43,7 +41,6 @@ public class ReportDataByPeriodTest extends AbstractDbTest {
         sgdAccount = AccountBuilder.createDefault(db, sgd);
         categories = CategoryBuilder.createDefaultHierarchy(db);
         CurrencyCache.initialize(db);
-        includeTransfers(false);
     }
 
     @Test
@@ -86,27 +83,21 @@ public class ReportDataByPeriodTest extends AbstractDbTest {
     }
 
     @Test
-    public void an_account_chart_has_both_halves_of_its_transfers_whatever_the_preference() {
-        TransactionBuilder.withDb(db).account(usdAccount).dateTime(DateTime.date(2026, 3, 10)).amount(-100).create();
+    public void leaves_out_transfers() {
+        Category a1 = categories.get("A1");
+        Category a2 = categories.get("A2");
+        TransactionBuilder.withDb(db).account(usdAccount).category(a2).dateTime(DateTime.date(2026, 3, 10)).amount(-100).create();
         TransferBuilder.withDb(db).fromAccount(usdAccount).toAccount(otherUsdAccount).fromAmount(-700).toAmount(700)
                 .dateTime(DateTime.date(2026, 3, 10)).create();
+        TransactionBuilder.withDb(db).account(usdAccount).dateTime(DateTime.date(2026, 3, 11)).amount(-1000)
+                .withSplit(a1, -600)
+                .withTransferSplit(otherUsdAccount, -400, 400)
+                .create();
+        db.db().execSQL("update transactions set category_id = " + a2.id + " where to_account_id > 0");
 
-        assertEquals(-800, valueIn(byAccount(usdAccount), MARCH), 0.5);
-        assertEquals(700, valueIn(byAccount(otherUsdAccount), MARCH), 0.5);
-    }
-
-    @Test
-    public void a_category_chart_has_transfers_only_when_the_preference_includes_them() {
-        // to an account left out of totals, so only the sending half counts
-        Account savingsAccount = AccountBuilder.withDb(db).title("Savings").currency(usd).doNotIncludeIntoTotals().create();
-        Category savings = categories.get("A2");
-        TransferBuilder.withDb(db).fromAccount(usdAccount).toAccount(savingsAccount).fromAmount(-700).toAmount(700)
-                .dateTime(DateTime.date(2026, 3, 10)).create();
-        db.db().execSQL("update transactions set category_id = " + savings.id);
-
-        assertEquals(0, valueIn(byCategory(savings, usd), MARCH), 0.5);
-        includeTransfers(true);
-        assertEquals(-700, valueIn(byCategory(savings, usd), MARCH), 0.5);
+        assertEquals(-700, valueIn(byAccount(usdAccount), MARCH), 0.5);
+        assertEquals(0, valueIn(byAccount(otherUsdAccount), MARCH), 0.5);
+        assertEquals(-100, valueIn(byCategory(a2, usd), MARCH), 0.5);
     }
 
     @Test
@@ -149,11 +140,6 @@ public class ReportDataByPeriodTest extends AbstractDbTest {
             if (v.getMonth().equals(month)) return v.getValue();
         }
         throw new AssertionError("no " + month);
-    }
-
-    private void includeTransfers(boolean include) {
-        assertTrue(PreferenceManager.getDefaultSharedPreferences(context).edit()
-                .putBoolean("include_transfers_into_reports", include).commit());
     }
 
 }

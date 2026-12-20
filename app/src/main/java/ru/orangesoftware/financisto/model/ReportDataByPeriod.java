@@ -17,7 +17,6 @@ import ru.orangesoftware.financisto.db.DatabaseHelper.TransactionColumns;
 import ru.orangesoftware.financisto.db.TransactionsTotalCalculator;
 import ru.orangesoftware.financisto.db.UnableToCalculateRateException;
 import ru.orangesoftware.financisto.rates.ExchangeRateProvider;
-import ru.orangesoftware.financisto.utils.MyPreferences;
 
 /**
  * Report data builder that considers filters in a given period.
@@ -115,11 +114,9 @@ public class ReportDataByPeriod {
 	/**
 	 * Monthly totals of the transactions whose filter column (account, category or project) is one
 	 * of the given ids, in the given currency. Amounts in other currencies are converted at the rate
-	 * on their date; one without a rate is left out and noted in {@link #getRateError()}. Like the
-	 * other reports it counts split parts (not their parents) and both halves of a transfer, and
-	 * leaves out transfers unless the preferences include them and accounts that are not included in
-	 * totals. An account's own chart has all of its money in and out: transfers too, and whether
-	 * or not the account is included in totals.
+	 * on their date; one without a rate is left out and noted in {@link #getRateError()}. It counts
+	 * split parts (not their parents) and never transfers, like every report. Except
+	 * in an account's own chart, accounts that are not included in totals are left out.
 	 *
 	 * @param startDate The first month of the report period
 	 * @param periodLength The number of months in the report period
@@ -145,13 +142,10 @@ public class ReportDataByPeriod {
 			where.append(i == 0 ? "?" : ",?");
 			args.add(String.valueOf(filterId[i]));
 		}
-		where.append(")");
-		boolean accountChart = TransactionColumns.from_account_id.name().equals(filterColumn);
-		if (!accountChart) {
+		// no transfers: they move money without earning or spending it (this covers transfer split parts)
+		where.append(") and is_transfer = 0");
+		if (!TransactionColumns.from_account_id.name().equals(filterColumn)) {
 			where.append(" and from_account_is_include_into_totals = 1");
-			if (!MyPreferences.isIncludeTransfersIntoReports(context)) {
-				where.append(" and is_transfer = 0");
-			}
 		}
 		// the columns TransactionsTotalCalculator.getAmountFromCursor reads, in its order
 		String[] columns = {"datetime", "from_account_currency_id", "from_amount", "to_account_currency_id", "to_amount",

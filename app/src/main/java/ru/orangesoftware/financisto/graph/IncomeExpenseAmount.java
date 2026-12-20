@@ -14,8 +14,8 @@ public class IncomeExpenseAmount {
     public BigDecimal income = BigDecimal.ZERO;
     public BigDecimal expense = BigDecimal.ZERO;
 
-    public void add(BigDecimal amount, boolean forceIncome) {
-        if (forceIncome || amount.longValue() > 0) {
+    public void add(BigDecimal amount) {
+        if (amount.longValue() > 0) {
             income  = income.add(amount);
         } else {
             expense = expense.add(amount);

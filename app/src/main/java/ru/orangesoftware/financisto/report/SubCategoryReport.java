@@ -100,7 +100,7 @@ public class SubCategoryReport extends Report {
 				roots.add(u);
 				lastId = a.id;
 			}
-			u.addAmount(a.amount, skipTransfers && a.isTransfer != 0);
+			u.addAmount(a.amount);
 			if (a.hasChildren()) {
 				u.setChildren(createTree(a.children, level+1));
 				u = null;				
@@ -146,7 +146,6 @@ public class SubCategoryReport extends Report {
 	private static class CategoryAmount extends CategoryEntity<CategoryAmount> {
 		
 		private final BigDecimal amount;
-        private final int isTransfer;
 
         public CategoryAmount(Cursor c, int leftColumnIndex, BigDecimal amount) {
 			this.id = c.getLong(0);
@@ -154,7 +153,6 @@ public class SubCategoryReport extends Report {
 			this.amount = amount;
             this.left = c.getInt(leftColumnIndex);
             this.right = c.getInt(leftColumnIndex+1);
-            this.isTransfer = c.getInt(leftColumnIndex+2);
 		}
 
 	}

@@ -37,7 +37,6 @@ import ru.orangesoftware.financisto.model.Currency;
 import ru.orangesoftware.financisto.model.Total;
 import ru.orangesoftware.financisto.model.TotalError;
 import ru.orangesoftware.financisto.rates.ExchangeRateProvider;
-import ru.orangesoftware.financisto.utils.MyPreferences;
 
 public abstract class Report {
 	
@@ -45,7 +44,6 @@ public abstract class Report {
     public final ReportType reportType;
 	
 	protected final Context context;
-    protected final boolean skipTransfers;
     protected final Currency currency;
 
     protected IncomeExpense incomeExpense = IncomeExpense.BOTH;
@@ -53,7 +51,6 @@ public abstract class Report {
 	public Report(ReportType reportType, Context context, Currency currency) {
         this.reportType = reportType;
         this.context = context;
-		this.skipTransfers = !MyPreferences.isIncludeTransfersIntoReports(context);
         this.style = new GraphStyle.Builder(context).build();
         this.currency = currency;
 	}
@@ -86,10 +83,9 @@ public abstract class Report {
         return new ReportData(units, total);
 	}
 
+    /** Reports never count transfers. */
     protected void filterTransfers(WhereFilter filter) {
-		if (skipTransfers) {
-			filter.put(Criteria.eq(ReportColumns.IS_TRANSFER, "0"));
-		}
+		filter.put(Criteria.eq(ReportColumns.IS_TRANSFER, "0"));
 	}
 
 	protected ArrayList<GraphUnit> getUnitsFromCursor(DatabaseAdapter db, Cursor c) {
@@ -100,7 +96,6 @@ public abstract class Report {
             long lastId = -1;
             while (c.moveToNext()) {
                 long id = getId(c);
-                long isTransfer = c.getLong(c.getColumnIndex(ReportColumns.IS_TRANSFER));
                 if (id != lastId) {
                     if (u != null) {
                         units.add(u);
@@ -116,7 +111,7 @@ public abstract class Report {
                     amount = BigDecimal.ZERO;
                     u.error = TotalError.atDateRateError(e.fromCurrency, e.datetime);
                 }
-				u.addAmount(amount, skipTransfers && isTransfer != 0);
+				u.addAmount(amount);
 			}
 			if (u != null) {
 				units.add(u);

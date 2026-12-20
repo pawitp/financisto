@@ -298,8 +298,6 @@
     <string name="include_credit_summary">Include credits (income or returns) into budget total</string>
 
     <string name="sort_by_title">Sort by title</string>
-    <string name="include_transfers_into_reports">Transfers into reports</string>
-    <string name="include_transfers_into_reports_summary">Include transfers into reports</string>
 
 
     <string name="ui_language">Locale</string>

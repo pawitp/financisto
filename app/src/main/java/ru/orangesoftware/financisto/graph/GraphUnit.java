@@ -40,8 +40,8 @@ public class GraphUnit implements Comparable<GraphUnit>, Iterable<Amount> {
         this.currency = currency;
 	}
 	
-	public void addAmount(BigDecimal amount, boolean forceIncome) {
-        incomeExpenseAmount.add(amount, forceIncome);
+	public void addAmount(BigDecimal amount) {
+        incomeExpenseAmount.add(amount);
 	}
 
     public IncomeExpenseAmount getIncomeExpense() {
