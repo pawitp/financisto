@@ -36,8 +36,8 @@ import ru.orangesoftware.financisto.utils.Utils;
  * sum) rises in the series colour, and the months that went the other way, such as a refund, hang
  * below in grey.
  * <p>
- * Tapping or dragging picks a month: a band behind its column, its amount at the top of the band and
- * its month label in bold. The latest month is picked to start with.
+ * Tapping or dragging picks a month: a band behind its column with the month and its amount at the
+ * top, and its axis label (if it has one) in bold. The latest month is picked to start with.
  */
 public class Report2DChartView extends View {
 
@@ -54,6 +54,7 @@ public class Report2DChartView extends View {
     private final Paint monthPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint yearPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint valuePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint calloutPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint pillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint pillTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -66,6 +67,7 @@ public class Report2DChartView extends View {
 
     private final DateTimeFormatter shortMonth;
     private final DateTimeFormatter longMonth;
+    private final DateTimeFormatter shortMonthYear;
 
     private final Path barPath = new Path();
     private final RectF rect = new RectF();
@@ -110,6 +112,7 @@ public class Report2DChartView extends View {
         Locale locale = getResources().getConfiguration().getLocales().get(0);
         shortMonth = DateTimeFormatter.ofPattern("LLL", locale);
         longMonth = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "LLLLyyyy"), locale);
+        shortMonthYear = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "LLLyyyy"), locale);
 
         seriesColor = context.getColor(R.color.chart_series_1);
         otherColor = context.getColor(R.color.chart_other);
@@ -146,6 +149,10 @@ public class Report2DChartView extends View {
         valuePaint.setTextSize(13 * sp);
         valuePaint.setTypeface(Typeface.DEFAULT_BOLD);
         valuePaint.setTextAlign(Align.CENTER);
+
+        calloutPaint.setColor(secondaryColor);
+        calloutPaint.setTextSize(11 * sp);
+        calloutPaint.setTextAlign(Align.CENTER);
 
         pillPaint.setColor(secondaryColor);
         pillTextPaint.setColor(context.getColor(R.color.ui_background));
@@ -206,7 +213,9 @@ public class Report2DChartView extends View {
         Paint.FontMetrics value = valuePaint.getFontMetrics();
         Paint.FontMetrics month = monthPaint.getFontMetrics();
         Paint.FontMetrics year = yearPaint.getFontMetrics();
-        plotTop = getPaddingTop() + (value.descent - value.ascent) + 18 * dp;
+        Paint.FontMetrics callout = calloutPaint.getFontMetrics();
+        plotTop = getPaddingTop() + 6 * dp + (callout.descent - callout.ascent) + 2 * dp
+                + (value.descent - value.ascent) + 12 * dp;
         plotBottom = getHeight() - getPaddingBottom()
                 - (month.descent - month.ascent) - (year.descent - year.ascent) - 14 * dp;
         if (plotBottom - plotTop < 8 * dp) return;
@@ -345,16 +354,15 @@ public class Report2DChartView extends View {
         Paint.FontMetrics pill = pillTextPaint.getFontMetrics();
         canvas.drawText(meanLabel, rect.centerX(), meanY - (pill.ascent + pill.descent) / 2, pillTextPaint);
 
-        // month labels: every k-th from the latest, and always the picked month, whose neighbours
-        // give way; the year under the first label and wherever it changes
+        // month labels, fixed whatever is picked: every k-th from the latest, the picked one in bold;
+        // the year under the first label and wherever it changes
         Paint.FontMetrics month = monthPaint.getFontMetrics();
         Paint.FontMetrics year = yearPaint.getFontMetrics();
         float monthY = plotBottom + 6 * dp - month.ascent;
         float yearY = monthY + month.descent - year.ascent;
         int lastYear = -1;
         for (int i = 0; i < n; i++) {
-            boolean regular = (n - 1 - i) % labelEvery == 0 && (selected < 0 || Math.abs(i - selected) >= labelEvery);
-            if (i != selected && !regular) continue;
+            if ((n - 1 - i) % labelEvery != 0) continue;
             float cx = plotLeft + slot * (i + 0.5f);
             monthPaint.setTypeface(i == selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             monthPaint.setColor(i == selected ? textColor : secondaryColor);
@@ -366,13 +374,17 @@ public class Report2DChartView extends View {
             }
         }
 
-        // the picked month's amount at the top of its band, kept inside the view
+        // the picked month and its amount at the top of its band, kept inside the view
         if (selected >= 0) {
+            String name = shortMonthYear.format(points.get(selected).getPointData().getMonth());
             String text = Utils.amountToString(currency, Math.round(values[selected]));
             float cx = plotLeft + slot * (selected + 0.5f);
-            float half = valuePaint.measureText(text) / 2;
+            float half = Math.max(valuePaint.measureText(text), calloutPaint.measureText(name)) / 2;
             cx = Math.max(half + 4 * dp, Math.min(getWidth() - half - 4 * dp, cx));
-            canvas.drawText(text, cx, bandTop + 8 * dp - valuePaint.getFontMetrics().ascent, valuePaint);
+            Paint.FontMetrics callout = calloutPaint.getFontMetrics();
+            float nameY = bandTop + 6 * dp - callout.ascent;
+            canvas.drawText(name, cx, nameY, calloutPaint);
+            canvas.drawText(text, cx, nameY + callout.descent + 2 * dp - valuePaint.getFontMetrics().ascent, valuePaint);
         }
     }
 
