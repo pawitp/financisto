@@ -17,6 +17,7 @@
         <ImageButton
             android:id="@+id/bt_filter_previous"
             style="@style/BottomBarButton"
+            android:contentDescription="@string/report_previous_filter"
             android:src="@drawable/ic_previous" />
 
         <TextView
@@ -32,11 +33,13 @@
         <ImageButton
             android:id="@+id/bt_filter_next"
             style="@style/BottomBarButton"
+            android:contentDescription="@string/report_next_filter"
             android:src="@drawable/ic_next" />
 
         <ImageButton
             android:id="@+id/bt_preferences"
             style="@style/BottomBarButton"
+            android:contentDescription="@string/preferences"
             android:src="@drawable/drawer_action_preferences" />
 
     </LinearLayout>
@@ -47,122 +50,79 @@
         android:layout_height="wrap_content"
         android:background="@color/ui_bar"
         android:clickable="true"
+        android:drawableEnd="@drawable/ic_arrow_drop_down"
+        android:drawablePadding="2dp"
+        android:drawableTint="@color/ui_text_secondary"
+        android:foreground="?android:attr/selectableItemBackground"
         android:gravity="center"
-        android:padding="6dip"
+        android:minHeight="48dp"
+        android:paddingStart="56dp"
+        android:paddingEnd="32dp"
         android:text="@string/no_period"
         android:textColor="@color/ui_text"
         android:textStyle="bold" />
 
+    <LinearLayout
+        android:id="@+id/report_summary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="true"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="4dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/report_sum_result"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/ui_text_secondary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/report_mean_result"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:drawableStart="@drawable/chart_mean_key"
+            android:drawablePadding="8dp"
+            android:textColor="@color/ui_text_secondary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/report_rate_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="16dp"
+        android:drawableStart="@drawable/total_error"
+        android:drawablePadding="8dp"
+        android:gravity="center_vertical"
+        android:textColor="@color/ui_text_secondary"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
     <ru.orangesoftware.financisto.view.Report2DChartView
         android:id="@+id/report_2d_chart"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:layout_weight="1"
         android:background="@color/ui_background"
+        android:paddingBottom="8dp"
         android:visibility="gone" />
 
     <TextView
         android:id="@+id/report_empty"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:layout_weight="1"
         android:gravity="center"
         android:text="@string/no_data_to_report" />
 
-    <TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/ui_bar">
-
-        <TableRow>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center|left"
-                android:paddingBottom="1dip"
-                android:paddingLeft="6dip"
-                android:paddingRight="6dip"
-                android:paddingTop="1dip"
-                android:text="@string/max_result_label" />
-
-            <TextView
-                android:id="@+id/report_max_result"
-                android:layout_width="wrap_content"
-                android:layout_weight="5"
-                android:gravity="center|right"
-                android:paddingBottom="1dip"
-                android:paddingLeft="6dip"
-                android:paddingRight="10dip"
-                android:paddingTop="1dip"
-                android:text="@string/report_init_res" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center|left"
-                android:paddingBottom="1dip"
-                android:paddingLeft="10dip"
-                android:paddingRight="6dip"
-                android:paddingTop="1dip"
-                android:text="@string/sum_result_label" />
-
-            <TextView
-                android:id="@+id/report_sum_result"
-                android:layout_width="wrap_content"
-                android:layout_weight="5"
-                android:gravity="center|right"
-                android:paddingBottom="1dip"
-                android:paddingLeft="6dip"
-                android:paddingRight="6dip"
-                android:paddingTop="1dip"
-                android:text="@string/report_init_res" />
-        </TableRow>
-
-        <TableRow>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center|left"
-                android:paddingBottom="1dip"
-                android:paddingLeft="6dip"
-                android:paddingRight="6dip"
-                android:paddingTop="1dip"
-                android:text="@string/min_result_label" />
-
-            <TextView
-                android:id="@+id/report_min_result"
-                android:layout_width="wrap_content"
-                android:layout_weight="5"
-                android:gravity="center|right"
-                android:paddingBottom="1dip"
-                android:paddingLeft="6dip"
-                android:paddingRight="10dip"
-                android:paddingTop="1dip"
-                android:text="@string/report_init_res" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center|left"
-                android:paddingBottom="1dip"
-                android:paddingLeft="10dip"
-                android:paddingRight="6dip"
-                android:paddingTop="1dip"
-                android:text="@string/mean_result_label" />
-
-            <TextView
-                android:id="@+id/report_mean_result"
-                android:layout_width="wrap_content"
-                android:layout_weight="5"
-                android:gravity="center|right"
-                android:paddingBottom="1dip"
-                android:paddingLeft="6dip"
-                android:paddingRight="6dip"
-                android:paddingTop="1dip"
-                android:text="@string/report_init_res" />
-        </TableRow>
-
-    </TableLayout>
 </LinearLayout>

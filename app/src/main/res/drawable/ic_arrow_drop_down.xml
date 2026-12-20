@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drop-down arrow. Material Icons "arrow_drop_down", Apache-2.0; tinted where it is used, otherwise the icon colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/ui_icon"
+        android:pathData="M7,10l5,5 5,-5z" />
+</vector>

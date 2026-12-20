@@ -8,7 +8,15 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Typeface;
 import android.os.Bundle;
+
+import androidx.annotation.NonNull;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.AbsoluteSizeSpan;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.ImageButton;
@@ -21,6 +29,8 @@ import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.graph.Report2DChart;
 import ru.orangesoftware.financisto.model.Currency;
+import ru.orangesoftware.financisto.model.TotalError;
+import ru.orangesoftware.financisto.datetime.DateUtils;
 import ru.orangesoftware.financisto.model.ReportDataByPeriod;
 import ru.orangesoftware.financisto.report.AccountByPeriodReport;
 import ru.orangesoftware.financisto.report.CategoryByPeriodReport;
@@ -42,6 +52,10 @@ public class Report2DChartActivity extends BaseActivity {
 
     // activity result identifier to get results back
     public static final int REPORT_PREFERENCES = 1;
+
+    private static final String STATE_PERIOD = "period";
+    private static final String STATE_FILTER = "filter";
+    private static final String STATE_INITIAL_PREFS = "initial_prefs";
 
     // Data to display
     private Report2DChart reportData;
@@ -75,13 +89,23 @@ public class Report2DChartActivity extends BaseActivity {
         if (intent != null) {
             reportType = ReportType.valueOf(intent.getStringExtra(Report2DChart.REPORT_TYPE));
         }
-        init();
+        init(savedInstanceState);
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_PERIOD, selectedPeriod);
+        if (reportData != null) outState.putLong(STATE_FILTER, reportData.getFilterId());
+        if (initialPrefs != null) outState.putStringArray(STATE_INITIAL_PREFS, initialPrefs);
     }
 
     /**
-     * Initialize activity.
+     * Initialize activity. After a recreation (a rotation, say) it shows the same account, category
+     * or project and period as before, without the notices about the preferences again.
      */
-    private void init() {
+    private void init(Bundle savedInstanceState) {
+        boolean restoring = savedInstanceState != null;
         // database adapter to query data
         db = new DatabaseAdapter(this);
         db.open();
@@ -91,7 +115,9 @@ public class Report2DChartActivity extends BaseActivity {
         currency = getReferenceCurrency();
         // Period of Reference
         int periodLength = getPeriodOfReference();
+        if (restoring) periodLength = savedInstanceState.getInt(STATE_PERIOD, periodLength - 3) + 3;
         selectedPeriod = periodLength - 3;
+        if (restoring) initialPrefs = savedInstanceState.getStringArray(STATE_INITIAL_PREFS);
 
         // check report preferences for reference month different of current month
         setStartPeriod(periodLength);
@@ -110,16 +136,19 @@ public class Report2DChartActivity extends BaseActivity {
         }
 
         if (reportData.hasFilter()) {
+            if (restoring) reportData.showFilter(savedInstanceState.getLong(STATE_FILTER, -1));
             refreshView();
             built = true;
         } else {
             //  There is no <location, project or category> available for filtering data.
-            alertNoFilter(reportData.getNoFilterMessage(this));
+            if (!restoring) alertNoFilter(reportData.getNoFilterMessage(this));
             adjustLabels();
         }
 
-        if (built && (prefCurNotSet || prefPerNotSet)) {
-            alertPreferencesNotSet(prefCurNotSet, prefPerNotSet);
+        // an account's chart is in the account's own currency, so the reference currency does not matter there
+        boolean currencyNotSet = prefCurNotSet && reportType != ReportType.BY_ACCOUNT_BY_PERIOD;
+        if (built && !restoring && (currencyNotSet || prefPerNotSet)) {
+            alertPreferencesNotSet(currencyNotSet, prefPerNotSet);
         }
 
         // previous filter button
@@ -158,7 +187,7 @@ public class Report2DChartActivity extends BaseActivity {
             @Override
             public void onClick(View arg0) {
                 // pop up options to choose the period
-                changePeriodLength(selectedPeriod);
+                changePeriodLength();
             }
         });
         binding.reportPeriod.setFocusable(true);
@@ -212,25 +241,18 @@ public class Report2DChartActivity extends BaseActivity {
 
     /**
      * Display a list of period length options to redefine period, rebuild data and refresh view.
-     *
-     * @param previousPeriod The previous selected period to check if data changed, rebuild data and refresh view.
      */
-    private void changePeriodLength(final int previousPeriod) {
-        final Context context = this;
+    private void changePeriodLength() {
+        // the period changes only on OK; a tapped choice is forgotten on Back or a rotation
+        final int[] chosen = {selectedPeriod};
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.period)
-                .setPositiveButton(R.string.ok, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        processPeriodLengthChange(previousPeriod, true);
-                    }
+                .setPositiveButton(R.string.ok, (dialog, which) -> {
+                    int previousPeriod = selectedPeriod;
+                    selectedPeriod = chosen[0];
+                    processPeriodLengthChange(previousPeriod, true);
                 })
-                .setSingleChoiceItems(reportData.getPeriodStrings(context), selectedPeriod, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        selectedPeriod = which;
-                    }
-                })
+                .setSingleChoiceItems(reportData.getPeriodStrings(this), selectedPeriod, (dialog, which) -> chosen[0] = which)
                 .show();
     }
 
@@ -253,27 +275,18 @@ public class Report2DChartActivity extends BaseActivity {
      * Update the view reflecting data changes
      */
     private void refreshView() {
-        // set data to plot
-        if (reportData.hasDataToPlot()) {
-            binding.reportEmpty.setVisibility(View.GONE);
-            Report2DChartView view = (binding.report2dChart);
-            view.setDataToPlot(reportData.getPoints(),
-                    reportData.getDataBuilder().getMaxValue(),
-                    reportData.getDataBuilder().getMinValue(),
-                    reportData.getDataBuilder().getAbsoluteMaxValue(),
-                    reportData.getDataBuilder().getAbsoluteMinValue(),
-                    reportData.getDataBuilder().getMeanExcludingNulls());
-            binding.report2dChart.setCurrency(currency);
-            binding.report2dChart.setVisibility(View.VISIBLE);
-            // set labels
-            view.refresh();
-        } else {
-            binding.reportEmpty.setVisibility(View.VISIBLE);
-            binding.report2dChart.setVisibility(View.GONE);
+        boolean hasData = reportData.hasDataToPlot();
+        binding.reportEmpty.setVisibility(hasData ? View.GONE : View.VISIBLE);
+        binding.report2dChart.setVisibility(hasData ? View.VISIBLE : View.GONE);
+        binding.reportSummary.setVisibility(hasData ? View.VISIBLE : View.GONE);
+        showRateError(reportData.getDataBuilder() == null ? null : reportData.getDataBuilder().getRateError());
+        if (hasData) {
+            double mean = monthlyMean();
+            binding.report2dChart.setData(reportData.getPoints(), reportData.getCurrency(), mean,
+                    reportType != ReportType.BY_ACCOUNT_BY_PERIOD);
+            fillStatistics(mean, binding.report2dChart.getSign());
         }
-        // adjust report 2D user interface elements
         adjustLabels();
-        fillStatistics();
     }
 
     /**
@@ -287,46 +300,42 @@ public class Report2DChartActivity extends BaseActivity {
         binding.reportPeriod.setText(reportData.getPeriodLengthString(this));
     }
 
-    /**
-     * Fill statistics panel based on report data
-     */
-    private void fillStatistics() {
-        boolean considerNull = MyPreferences.considerNullResultsInReport(this);
-        Double max;
-        Double min;
-        Double mean;
-        Double sum = reportData.getDataBuilder().getSum();
-        if (considerNull) {
-            max = reportData.getDataBuilder().getMaxValue();
-            min = reportData.getDataBuilder().getMinValue();
-            mean = reportData.getDataBuilder().getMean();
-            if ((min * max >= 0)) {
-                // absolute calculation (all points over the x axis)
-                max = reportData.getDataBuilder().getAbsoluteMaxValue();
-                min = reportData.getDataBuilder().getAbsoluteMinValue();
-                mean = Math.abs(mean);
-                sum = Math.abs(sum);
-            }
-        } else {
-            // exclude impact of null values in statistics
-            max = reportData.getDataBuilder().getMaxExcludingNulls();
-            min = reportData.getDataBuilder().getMinExcludingNulls();
-            mean = reportData.getDataBuilder().getMeanExcludingNulls();
-            if ((min * max >= 0)) {
-                // absolute calculation (all points over the x axis)
-                max = reportData.getDataBuilder().getAbsoluteMaxExcludingNulls();
-                min = reportData.getDataBuilder().getAbsoluteMinExcludingNulls();
-                mean = Math.abs(mean);
-                sum = Math.abs(sum);
-            }
+    /** Says which amount was left out for want of an exchange rate, if any was. */
+    private void showRateError(TotalError error) {
+        binding.reportRateError.setVisibility(error == null ? View.GONE : View.VISIBLE);
+        if (error == null) return;
+        binding.reportRateError.setText(getString(R.string.report_rate_missing, error.currency.name,
+                reportData.getCurrency().name, DateUtils.format(DateUtils.getShortDateFormat(this), error.datetime)));
+    }
+
+    /** The monthly average, over every month or only those with entries as the report preferences say. */
+    private double monthlyMean() {
+        ReportDataByPeriod data = reportData.getDataBuilder();
+        return MyPreferences.considerNullResultsInReport(this) ? data.getMean() : data.getMeanExcludingNulls();
+    }
+
+    /** Total and monthly average over the period, turned like the chart (see {@link Report2DChartView}). */
+    private void fillStatistics(double mean, double sign) {
+        Currency c = reportData.getCurrency();
+        binding.reportSumResult.setText(figure(R.string.report_period_total,
+                Utils.amountToString(c, Math.round(reportData.getDataBuilder().getSum() * sign))));
+        binding.reportMeanResult.setText(figure(R.string.report_monthly_average,
+                Utils.amountToString(c, Math.round(mean * sign))));
+    }
+
+    /** The amount large and bold, the words around it small and secondary. */
+    private CharSequence figure(int format, String amount) {
+        String text = getString(format, amount);
+        SpannableString figure = new SpannableString(text);
+        figure.setSpan(new ForegroundColorSpan(getColor(R.color.ui_text_secondary)), 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        int start = text.indexOf(amount);
+        if (start >= 0) {
+            int end = start + amount.length();
+            figure.setSpan(new ForegroundColorSpan(getColor(R.color.ui_text)), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            figure.setSpan(new AbsoluteSizeSpan(22, true), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            figure.setSpan(new StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
-        // chart limits
-        binding.reportMaxResult.setText(Utils.amountToString(reportData.getCurrency(), max.longValue()));
-        binding.reportMinResult.setText(Utils.amountToString(reportData.getCurrency(), min.longValue()));
-        // sum and mean
-        binding.reportMeanResult.setText(Utils.amountToString(reportData.getCurrency(), mean.longValue()));
-        binding.reportMeanResult.setTextColor(getColor(R.color.chart_mean));
-        binding.reportSumResult.setText(Utils.amountToString(reportData.getCurrency(), sum.longValue()));
+        return figure;
     }
 
     /**
@@ -362,7 +371,7 @@ public class Report2DChartActivity extends BaseActivity {
      * @return Default currency
      */
     private Currency getNewDefaultCurrency() {
-        return Currency.defaultCurrency();
+        return db.getHomeCurrency();
     }
 
     private void showPreferences() {

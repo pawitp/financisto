@@ -5,7 +5,7 @@ import java.time.YearMonth;
 import java.util.List;
 
 import ru.orangesoftware.financisto.R;
-import ru.orangesoftware.financisto.db.MyEntityManager;
+import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.icons.EntityIcon;
 import ru.orangesoftware.financisto.db.DatabaseHelper.TransactionColumns;
 import ru.orangesoftware.financisto.graph.Report2DChart;
@@ -22,7 +22,7 @@ import android.content.Context;
  */
 public class ProjectByPeriodReport extends Report2DChart {
 
-    public ProjectByPeriodReport(Context context, MyEntityManager em, YearMonth startPeriod, int periodLength, Currency currency) {
+    public ProjectByPeriodReport(Context context, DatabaseAdapter em, YearMonth startPeriod, int periodLength, Currency currency) {
         super(context, em, startPeriod, periodLength, currency);
     }
 

@@ -7,7 +7,7 @@ import java.time.YearMonth;
 import java.util.List;
 
 import ru.orangesoftware.financisto.R;
-import ru.orangesoftware.financisto.db.MyEntityManager;
+import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.db.DatabaseHelper.TransactionColumns;
 import ru.orangesoftware.financisto.graph.Report2DChart;
 import ru.orangesoftware.financisto.model.Account;
@@ -22,7 +22,7 @@ import android.content.Context;
  */
 public class AccountByPeriodReport extends Report2DChart {
 
-    public AccountByPeriodReport(Context context, MyEntityManager em, YearMonth startPeriod, int periodLength, Currency currency) {
+    public AccountByPeriodReport(Context context, DatabaseAdapter em, YearMonth startPeriod, int periodLength, Currency currency) {
         super(context, em, startPeriod, periodLength, currency);
     }
 
@@ -32,6 +32,14 @@ public class AccountByPeriodReport extends Report2DChart {
         long id = filterIds.get(currentFilterOrder);
         Account account = em.getAccount(id);
         return account == null ? null : EntityIcon.account(account);
+    }
+
+    /** An account's chart is in the account's own currency, so it needs no exchange rates. */
+    @Override
+    public Currency getCurrency() {
+        if (filterIds.isEmpty()) return currency;
+        Account account = em.getAccount(filterIds.get(currentFilterOrder));
+        return account == null || account.currency == null ? currency : account.currency;
     }
 
     @Override

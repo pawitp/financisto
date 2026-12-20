@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Legend key for the dashed monthly-average line in Report2DChartView. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="line">
+    <size
+        android:width="18dp"
+        android:height="8dp" />
+    <stroke
+        android:width="1.5dp"
+        android:color="@color/ui_text_secondary"
+        android:dashWidth="6dp"
+        android:dashGap="4dp" />
+</shape>

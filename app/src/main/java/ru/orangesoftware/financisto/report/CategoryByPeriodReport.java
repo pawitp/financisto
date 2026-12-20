@@ -11,7 +11,7 @@ import java.util.List;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.DatabaseHelper;
-import ru.orangesoftware.financisto.db.MyEntityManager;
+import ru.orangesoftware.financisto.db.DatabaseAdapter;
 import ru.orangesoftware.financisto.db.DatabaseHelper.CategoryColumns;
 import ru.orangesoftware.financisto.db.DatabaseHelper.TransactionColumns;
 import ru.orangesoftware.financisto.graph.Report2DChart;
@@ -36,7 +36,7 @@ public class CategoryByPeriodReport extends Report2DChart {
 
     private LongSparseArray<EntityIcon> icons;
 
-    public CategoryByPeriodReport(Context context, MyEntityManager em, YearMonth startPeriod, int periodLength, Currency currency) {
+    public CategoryByPeriodReport(Context context, DatabaseAdapter em, YearMonth startPeriod, int periodLength, Currency currency) {
         super(context, em, startPeriod, periodLength, currency);
     }
 
@@ -97,6 +97,7 @@ public class CategoryByPeriodReport extends Report2DChart {
      */
     @Override
     protected void build() {
+        if (filterIds == null || filterIds.isEmpty()) return;
         boolean addSubs = MyPreferences.addSubCategoriesToSum(context);
         if (addSubs) {
             SQLiteDatabase db = em.db();
@@ -114,13 +115,13 @@ public class CategoryByPeriodReport extends Report2DChart {
                     i++;
                 }
                 categories[i] = filterIds.get(currentFilterOrder).intValue();
-                data = new ReportDataByPeriod(context, startPeriod, periodLength, currency, columnFilter, categories, em);
+                data = new ReportDataByPeriod(context, startPeriod, periodLength, getCurrency(), columnFilter, categories, em, this::rates);
             } finally {
                 if (cursor != null) cursor.close();
             }
         } else {
             // only root category
-            data = new ReportDataByPeriod(context, startPeriod, periodLength, currency, columnFilter, filterIds.get(currentFilterOrder).intValue(), em);
+            data = new ReportDataByPeriod(context, startPeriod, periodLength, getCurrency(), columnFilter, filterIds.get(currentFilterOrder).intValue(), em, this::rates);
         }
 
         points = new ArrayList<Report2DPoint>();

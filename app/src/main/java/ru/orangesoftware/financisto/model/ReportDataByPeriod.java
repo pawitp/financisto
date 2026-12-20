@@ -1,21 +1,23 @@
 package ru.orangesoftware.financisto.model;
 
-import static ru.orangesoftware.financisto.db.DatabaseHelper.TRANSACTION_TABLE;
+import static ru.orangesoftware.financisto.db.DatabaseHelper.V_BLOTTER_FOR_ACCOUNT_WITH_SPLITS;
 
-import java.util.ArrayList;
-import java.time.YearMonth;
-import java.time.temporal.ChronoUnit;
-import java.util.List;
-
-import ru.orangesoftware.financisto.datetime.DateUtils;
-import ru.orangesoftware.financisto.db.DatabaseHelper;
-import ru.orangesoftware.financisto.db.MyEntityManager;
-import ru.orangesoftware.financisto.db.DatabaseHelper.AccountColumns;
-import ru.orangesoftware.financisto.db.DatabaseHelper.TransactionColumns;
-import ru.orangesoftware.financisto.graph.Report2DChart;
 import android.content.Context;
 import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
+
+import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+
+import ru.orangesoftware.financisto.datetime.DateUtils;
+import ru.orangesoftware.financisto.db.DatabaseAdapter;
+import ru.orangesoftware.financisto.db.DatabaseHelper.TransactionColumns;
+import ru.orangesoftware.financisto.db.TransactionsTotalCalculator;
+import ru.orangesoftware.financisto.db.UnableToCalculateRateException;
+import ru.orangesoftware.financisto.rates.ExchangeRateProvider;
+import ru.orangesoftware.financisto.utils.MyPreferences;
 
 /**
  * Report data builder that considers filters in a given period.
@@ -104,170 +106,89 @@ public class ReportDataByPeriod {
 	 * The data points of the report (period x monthly result)
 	 */
 	private List<PeriodValue> values = new ArrayList<PeriodValue>();
-	
-	/**
-	 * Constructor for report data builder that considers filters in a given period.
-	 * @param periodLength The number of months in the report period
-	 * @param currency The report reference currency
-	 * @param filterColumn The report filtering column in transactions table 
-	 * @param filterId The report filtering id in transactions table 
-	 * @param dbAdapter Database adapter to query data
-	 */
-	public ReportDataByPeriod(Context context, int periodLength, Currency currency, String filterColumn, int[] filterId, MyEntityManager em) {
-		YearMonth startPeriod = Report2DChart.getDefaultStartPeriod(periodLength);
-		init(context, startPeriod, periodLength, currency, filterColumn, filterId, em);
-	}
-	
-	/**
-	 * Constructor for report data builder that considers filters in a given period.
-	 * @param periodLength The number of months in the report period
-	 * @param currency The report reference currency
-	 * @param filterColumn The report filtering column in transactions table 
-	 * @param filterId The report filtering id in transactions table 
-	 * @param dbAdapter Database adapter to query data
-	 */
-	public ReportDataByPeriod(Context context, int periodLength, Currency currency, String filterColumn, int filterId, MyEntityManager em) {
-		YearMonth startPeriod = Report2DChart.getDefaultStartPeriod(periodLength);
-		init(context, startPeriod, periodLength, currency, filterColumn, new int[]{filterId}, em);
-	}
 
 	/**
-	 * Constructor for report data builder that considers filters in a given period.
-	 * @param startDate The first month of the report period
-	 * @param periodLength The number of months in the report period
-	 * @param currency The report reference currency
-	 * @param filterColumn The report filtering column in transactions table 
-	 * @param filterId The report filtering id in transactions table 
-	 * @param dbAdapter Database adapter to query data
+	 * The first amount that could not be converted for want of an exchange rate
 	 */
-	public ReportDataByPeriod(Context context, YearMonth startDate, int periodLength, Currency currency, String filterColumn, int[] filterId, MyEntityManager em) {
-		init(context, startDate, periodLength, currency, filterColumn, filterId, em);
-	}
+	private TotalError rateError;
 	
 	/**
-	 * Constructor for report data builder that considers filters in a given period.
+	 * Monthly totals of the transactions whose filter column (account, category or project) is one
+	 * of the given ids, in the given currency. Amounts in other currencies are converted at the rate
+	 * on their date; one without a rate is left out and noted in {@link #getRateError()}. Like the
+	 * other reports it counts split parts (not their parents) and both halves of a transfer, and
+	 * leaves out transfers unless the preferences include them and accounts that are not included in
+	 * totals. An account's own chart has all of its money in and out: transfers too, and whether
+	 * or not the account is included in totals.
+	 *
 	 * @param startDate The first month of the report period
 	 * @param periodLength The number of months in the report period
-	 * @param currency The report reference currency
-	 * @param filterColumn The report filtering column in transactions table 
-	 * @param filterId The report filtering id in transactions table 
-	 * @param dbAdapter Database adapter to query data
+	 * @param currency The currency of the totals
+	 * @param filterColumn The filtering column: from_account_id, category_id or project_id
+	 * @param filterId The ids to match in the filtering column
+	 * @param db Database adapter to query data
+	 * @param rates Exchange rates, asked for only when an amount is in another currency
 	 */
-	public ReportDataByPeriod(Context context, YearMonth startDate, int periodLength, Currency currency, String filterColumn, int filterId, MyEntityManager em) {
-		init(context, startDate, periodLength, currency, filterColumn, new int[]{filterId}, em);
-	}
-	
-	/**
-	 * Initialize data.
-	 * @param startDate The first month of the report period
-	 * @param periodLength The number of months in the report period
-	 * @param currency The report reference currency
-	 * @param filterColumn The report filtering column in transactions table 
-	 * @param filterId The report filtering id in transactions table 
-	 * @param dbAdapter Database adapter to query data
-	 */
-	private void init(Context context, YearMonth startDate, int periodLength, Currency currency, String filterColumn, int[] filterId, MyEntityManager em) {
+	public ReportDataByPeriod(Context context, YearMonth startDate, int periodLength, Currency currency, String filterColumn, int[] filterId,
+							  DatabaseAdapter db, Supplier<ExchangeRateProvider> rates) {
 		this.context = context;
 		this.periodLength = periodLength;
 		this.startDate = startDate;
-		
-		SQLiteDatabase db = em.db();
-		Cursor cursor = null;
-
 		fillEmptyList(startDate, periodLength);
 
-		try {
-			// search accounts for which the reference currency is the given currency
-			int[] accounts = getAccountsByCurrency(currency, db);
-			if (accounts.length==0) {
-				max=min=0;
-				absMax=absMin=0;
-				return;
+		StringBuilder where = new StringBuilder("category_id != -1 and datetime >= ? and datetime < ? and ")
+				.append(filterColumn).append(" in (");
+		List<String> args = new ArrayList<>();
+		args.add(String.valueOf(DateUtils.startOfDay(startDate.atDay(1))));
+		args.add(String.valueOf(DateUtils.startOfDay(startDate.plusMonths(periodLength).atDay(1))));
+		for (int i = 0; i < filterId.length; i++) {
+			where.append(i == 0 ? "?" : ",?");
+			args.add(String.valueOf(filterId[i]));
+		}
+		where.append(")");
+		boolean accountChart = TransactionColumns.from_account_id.name().equals(filterColumn);
+		if (!accountChart) {
+			where.append(" and from_account_is_include_into_totals = 1");
+			if (!MyPreferences.isIncludeTransfersIntoReports(context)) {
+				where.append(" and is_transfer = 0");
 			}
-			
-			// prepare query based on given report parameters
-			String where = getWhereClause(filterColumn, filterId, accounts);
-			String[] pars = getWherePars(startDate, periodLength, filterId, accounts);
-			// query data
-			cursor = db.query(TRANSACTION_TABLE, new String[]{filterColumn, TransactionColumns.from_amount.name(), TransactionColumns.datetime.name(), TransactionColumns.datetime.name()},
-					   where, pars, null, null, TransactionColumns.datetime.name());
-			// extract data and fill statistics
-			extractData(cursor); 
-
-		} finally {
-			if (cursor!=null) cursor.close();
 		}
+		// the columns TransactionsTotalCalculator.getAmountFromCursor reads, in its order
+		String[] columns = {"datetime", "from_account_currency_id", "from_amount", "to_account_currency_id", "to_amount",
+				"original_currency_id", "original_from_amount", "is_transfer"};
+		double[] totals = new double[periodLength];
+		try (Cursor c = db.db().query(V_BLOTTER_FOR_ACCOUNT_WITH_SPLITS, columns, where.toString(),
+				args.toArray(new String[0]), null, null, "datetime")) {
+			while (c.moveToNext()) {
+				int month = (int) ChronoUnit.MONTHS.between(startDate, YearMonth.from(DateUtils.toLocalDate(c.getLong(0))));
+				if (month < 0 || month >= periodLength) continue;
+				try {
+					// an amount in the chart's currency needs no rates (getAmountFromCursor returns it first)
+					ExchangeRateProvider r = c.getLong(1) == currency.id ? null : rates.get();
+					totals[month] += TransactionsTotalCalculator.getAmountFromCursor(db, c, currency, r, 0).doubleValue();
+				} catch (UnableToCalculateRateException e) {
+					if (rateError == null) rateError = TotalError.atDateRateError(e.fromCurrency, e.datetime);
+				}
+			}
+		}
+		for (int i = 0; i < periodLength; i++) {
+			values.set(i, new PeriodValue(startDate.plusMonths(i), Math.round(totals[i])));
+		}
+		calculateStatistics();
 	}
 
 	/**
-	 * Build a where clause based on the following format:
-	 * <filteredColumn>=? and (datetime>=? and datetime<?) and (from_account_id=? or from_account_id=? ...)
-	 * 
-	 * @param filterColumn The report filter (account, category, location or project)
-	 * @param accounts List of account ids for which the reference currency is the report reference currency.
-	 * */
-	private String getWhereClause(String filterColumn, int[] filterId, int[] accounts) {
-		StringBuffer accountsWhere = new StringBuffer();
-		// no templates and scheduled transactions
-		accountsWhere.append(TransactionColumns.is_template +"=0");
-		
-		// report filtering (account, category, location or project)
-		accountsWhere.append(" and (");
-		for (int i=0;i<filterId.length;i++) 
-		{
-			if(i!=0)
-				accountsWhere.append(" or ");
-			accountsWhere.append(filterColumn+"=? ");
-		}
-		accountsWhere.append(")");
-		
-		// period
-		accountsWhere.append(" and ("+TransactionColumns.datetime +">=? and "+TransactionColumns.datetime +"<?)");
-		
-		// list of accounts for which the reference currency is the report reference currency
-		if(accounts.length>0)
-			accountsWhere.append(" and (");
-		for (int i=0; i<accounts.length; i++)
-		{
-			if(i!=0)
-				accountsWhere.append(" or ");
-			accountsWhere.append(TransactionColumns.from_account_id +"=? ");
-		}
-		if(accounts.length>0)
-			accountsWhere.append(")");
-		return accountsWhere.toString();
+	 * @param filterId The id to match in the filtering column
+	 * @see #ReportDataByPeriod(Context, YearMonth, int, Currency, String, int[], DatabaseAdapter, Supplier)
+	 */
+	public ReportDataByPeriod(Context context, YearMonth startDate, int periodLength, Currency currency, String filterColumn, int filterId,
+							  DatabaseAdapter db, Supplier<ExchangeRateProvider> rates) {
+		this(context, startDate, periodLength, currency, filterColumn, new int[]{filterId}, db, rates);
 	}
-	
-	/**
-	 * Build the parameters of the where clause based on the following format:
-	 * <filteredColumn>=? and (datetime>=? and datetime<?) and (from_account_id=? or from_account_id=? ...)
-	 * 
-	 * @param startDate The first month of the report period
-	 * @param periodLength The number of months of the report period
-	 * @param filterId The id of the filtering column (account, category, location or project)
-	 * @param accounts The ids of accounts to be considered in this query
-	 * */
-	private String[] getWherePars(YearMonth startDate, int periodLength, int[] filterId, int[] accounts) {
-		String[] pars = new String[filterId.length + 2 + accounts.length];
 
-		// The id of the filtered column
-		int i=0;
-		for (i=0; i<filterId.length ;i++)
-			pars[i] = Long.toString(filterId[i]);
-		
-		// The first month of the period in time millis
-		pars[i] = String.valueOf(DateUtils.startOfDay(startDate.atDay(1)));
-		
-		// The first instant after the period (exclusive) in time millis
-		i++;
-		pars[i] = String.valueOf(DateUtils.startOfDay(startDate.plusMonths(periodLength).atDay(1)));
-		
-		// Account ids to be considered in this query due the report reference currency
-		for (int j=0; j<accounts.length; j++) {
-			pars[j+i+1] = Long.toString(accounts[j]);
-		}
-		
-		return pars;
+	/** The first amount left out for want of an exchange rate, or null if every amount was converted. */
+	public TotalError getRateError() {
+		return rateError;
 	}
 
 	/**
@@ -283,47 +204,8 @@ public class ReportDataByPeriod {
 		}		
 	}
 
-	/**
-	 * Build data points to plot chart.
-	 * 
-	 * @param c Cursor with filtered transactions data.
-	 */
-	private void extractData(Cursor c) {
-	/*
-	 * Algorithm
-	 *   Transactions data are ordered by date: newer first.
-	 *   The first loop threat month by month, the second one threat the monthly transactions in order to get the monthly result.
-	 *   When a transaction of a different month comes, change month and step into first loop.
-	 *   After getting data, generate statistics based on results.
-	 * */
-		// First loop: month by month
-		while (c.moveToNext()) {
-			
-			// get month of reference  
-			YearMonth month = getMonthInTransaction(c);
-			
-			double result=0;
-			boolean stepMonth = false;
-			// get result from transactions in the reference month
-			do {
-				YearMonth transactionMonth = getMonthInTransaction(c);
- 				if (!transactionMonth.equals(month)) {
- 					stepMonth = true;
-					break;
-				}
- 				result += c.getDouble(c.getColumnIndex(TransactionColumns.from_amount.name()));
-			} while(c.moveToNext());
-			
-			// If step month, get back to transaction of the new month in cursor.
-			if (stepMonth)
-				c.moveToPrevious();
-			
-			// store the result of the month
-			PeriodValue periodValue = new PeriodValue(month, result);
-			int monthPosition = (int) ChronoUnit.MONTHS.between(startDate, month);
-			values.set(monthPosition, periodValue); 
-		}
-		
+	/** Min, max, sum and means of the monthly totals. */
+	private void calculateStatistics() {
 		// Generating statistics
 		max = values.get(0).getValue();
 		min = values.get(0).getValue();
@@ -366,44 +248,6 @@ public class ReportDataByPeriod {
 			absMaxNonNull = 0;
 			meanNonNull = 0;
 		}
-	}
-	
-	/**
-	 * Get the month of a given transaction in the given cursor.
-	 * @param c The transactions cursor.
-	 * @return The month of the transaction.
-	 */
-	private YearMonth getMonthInTransaction(Cursor c) {
-		return YearMonth.from(DateUtils.toLocalDate(c.getLong(c.getColumnIndex(TransactionColumns.datetime.name()))));
-	}
-		
-	/**
-	 * Get the accounts in database for which the reference currency is the given currency.
-	 * 
-	 * @param currency The report reference currency.
-	 * @param db Database to query data from.
-	 * 
-	 * @return A list of ids of accounts for which the reference currency is the given report currency.
-	 */
-	public int[] getAccountsByCurrency(Currency currency, SQLiteDatabase db)
-	{
-		int accounts[] = new int[0];
-		
-		String where = AccountColumns.CURRENCY_ID+"=?";
-		Cursor c = null;
-		try {
-			c = db.query(DatabaseHelper.ACCOUNT_TABLE, new String[]{AccountColumns.ID}, 
-					   where, new String[]{Long.toString(currency.id)}, null, null, null);
-			accounts = new int[c.getCount()];
-			int index=0;
-			while (c.moveToNext()) {
-				accounts[index] = c.getInt(0);
-				index++;
-			} 
-		} finally {
-			if(c!=null) c.close();
-		}
-		return accounts;
 	}
 	
 	/**

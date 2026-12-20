@@ -7,7 +7,8 @@ import java.time.YearMonth;
 import java.util.List;
 
 import ru.orangesoftware.financisto.R;
-import ru.orangesoftware.financisto.db.MyEntityManager;
+import ru.orangesoftware.financisto.db.DatabaseAdapter;
+import ru.orangesoftware.financisto.rates.ExchangeRateProvider;
 import ru.orangesoftware.financisto.model.Currency;
 import ru.orangesoftware.financisto.model.PeriodValue;
 import ru.orangesoftware.financisto.model.ReportDataByPeriod;
@@ -34,7 +35,8 @@ public abstract class Report2DChart {
     protected ReportDataByPeriod data;
     protected List<Report2DPoint> points;
 
-    protected MyEntityManager em;
+    protected DatabaseAdapter em;
+    private ExchangeRateProvider rates;
     protected Context context;
 
     /**
@@ -44,7 +46,7 @@ public abstract class Report2DChart {
      * @param periodLength The number of months to plot the chart
      * @param currency     The reference currency to filter transactions in same currency
      */
-    public Report2DChart(Context context, MyEntityManager em, int periodLength, Currency currency) {
+    public Report2DChart(Context context, DatabaseAdapter em, int periodLength, Currency currency) {
         setDefaultStartPeriod(periodLength);
         init(context, em, startPeriod, periodLength, currency);
     }
@@ -57,7 +59,7 @@ public abstract class Report2DChart {
      * @param periodLength The number of months to plot the chart
      * @param currency     The reference currency to filter transactions in same currency
      */
-    public Report2DChart(Context context, MyEntityManager em, YearMonth startPeriod, int periodLength, Currency currency) {
+    public Report2DChart(Context context, DatabaseAdapter em, YearMonth startPeriod, int periodLength, Currency currency) {
         init(context, em, startPeriod, periodLength, currency);
     }
 
@@ -70,7 +72,7 @@ public abstract class Report2DChart {
      * @param periodLength The number of months to plot the chart
      * @param currency     The reference currency to filter transactions in same currency
      */
-    public void rebuild(Context context, MyEntityManager em, YearMonth startPeriod, int periodLength, Currency currency) {
+    public void rebuild(Context context, DatabaseAdapter em, YearMonth startPeriod, int periodLength, Currency currency) {
         init(context, em, startPeriod, periodLength, currency);
     }
 
@@ -95,12 +97,13 @@ public abstract class Report2DChart {
         return YearMonth.now().minusMonths(periodLength - 1);
     }
 
-    private void init(Context context, MyEntityManager em, YearMonth startPeriod, int periodLength, Currency currency) {
+    private void init(Context context, DatabaseAdapter em, YearMonth startPeriod, int periodLength, Currency currency) {
         this.context = context;
         this.em = em;
         this.startPeriod = startPeriod;
         this.periodLength = periodLength;
         this.currency = currency;
+        this.rates = null;
 
         periods = new int[22];
         periodStrings = new String[22];
@@ -136,6 +139,26 @@ public abstract class Report2DChart {
     public EntityIcon getFilterIcon() { return null; }
 
     public abstract String getFilterName();
+
+    /** The id of the shown account, category or project, or -1 if there is none. */
+    public long getFilterId() {
+        return filterIds.isEmpty() ? -1 : filterIds.get(currentFilterOrder);
+    }
+
+    /** Shows the account, category or project with this id, if it is in the list; returns whether it moved. */
+    public boolean showFilter(long id) {
+        int order = filterIds.indexOf(id);
+        if (order < 0 || order == currentFilterOrder) return false;
+        currentFilterOrder = order;
+        build();
+        return true;
+    }
+
+    /** Exchange rates, loaded when an amount first needs converting and kept until a rebuild. */
+    protected ExchangeRateProvider rates() {
+        if (rates == null) rates = em.getHistoryRates();
+        return rates;
+    }
 
     /**
      * Move the cursor to next element of filters list, if not the last element.
@@ -173,7 +196,8 @@ public abstract class Report2DChart {
     }
 
     /**
-     * @return The chart currency
+     * @return The currency of the chart's amounts: the report currency, unless a report shows its
+     * filter in a currency of its own (an account in its currency)
      */
     public Currency getCurrency() {
         return currency;
@@ -194,7 +218,7 @@ public abstract class Report2DChart {
      */
     protected void build() {
         if (filterIds != null && filterIds.size() > 0) {
-            data = new ReportDataByPeriod(context, startPeriod, periodLength, currency, columnFilter, filterIds.get(currentFilterOrder).intValue(), em);
+            data = new ReportDataByPeriod(context, startPeriod, periodLength, getCurrency(), columnFilter, filterIds.get(currentFilterOrder).intValue(), em, this::rates);
             points = new ArrayList<>();
             List<PeriodValue> pvs = data.getPeriodValues();
 
