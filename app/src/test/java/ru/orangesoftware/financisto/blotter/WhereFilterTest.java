@@ -79,4 +79,14 @@ public class WhereFilterTest {
         Assert.assertEquals("from_account_id =? AND (parent_id=0 OR is_transfer=-1)", filter.getSelection());
         Assert.assertArrayEquals(new String[]{"1"}, filter.getSelectionArgs());
     }
+
+    @Test
+    public void should_keep_commas_in_a_text_filter() {
+        WhereFilter saved = WhereFilter.empty().contains(BlotterFilter.NOTE, "milk, bread,");
+        Intent intent = new Intent();
+        saved.toIntent(intent);
+        WhereFilter read = WhereFilter.fromIntent(intent);
+        Assert.assertEquals(saved.getSelection(), read.getSelection());
+        Assert.assertArrayEquals(new String[]{"%milk, bread,%"}, read.getSelectionArgs());
+    }
 }

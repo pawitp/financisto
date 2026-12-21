@@ -240,4 +240,39 @@ public class AccountPurgeTest extends AbstractDbTest {
         assertFinalBalanceForAccount(account, accountTotal);
     }
 
+    @Test
+    public void should_count_a_transfer_into_the_account_when_it_is_the_last_one_purged() {
+        Account a = AccountBuilder.createDefault(db);
+        Account other = AccountBuilder.createDefault(db);
+        TransactionBuilder.withDb(db).dateTime(date(2012, 5, 1)).account(a).amount(100).create();
+        TransferBuilder.withDb(db).dateTime(date(2012, 5, 2)).fromAccount(other).fromAmount(-50).toAccount(a).toAmount(50).create();
+        TransactionBuilder.withDb(db).dateTime(date(2012, 5, 10)).account(a).amount(7).create();
+        db.purgeAccountAtDate(a, date(2012, 5, 5).asLong());
+        assertPurgedTo(a, 150, 157);
+        assertAccountTotal(other, -50);
+    }
+
+    @Test
+    public void should_purge_an_account_with_only_transfers_into_it() {
+        Account a = AccountBuilder.createDefault(db);
+        Account other = AccountBuilder.createDefault(db);
+        TransferBuilder.withDb(db).dateTime(date(2012, 5, 1)).fromAccount(other).fromAmount(-20).toAccount(a).toAmount(20).create();
+        // a transfer part of a split counts for the target account too
+        TransactionBuilder.withDb(db).dateTime(date(2012, 5, 2)).account(other).amount(-30).withTransferSplit(a, -30, 30).create();
+        TransactionBuilder.withDb(db).dateTime(date(2012, 5, 10)).account(a).amount(7).create();
+        db.purgeAccountAtDate(a, date(2012, 5, 5).asLong());
+        assertPurgedTo(a, 50, 57);
+        assertAccountTotal(other, -50);
+    }
+
+    /** One opening entry and one later transaction are left, also after everything is calculated again. */
+    private void assertPurgedTo(Account a, long opening, long total) {
+        for (int i = 0; i < 2; i++) {
+            assertAccountTotal(a, total);
+            assertAccountBlotter(a, total - opening, opening);
+            assertAccountRunningBalance(a, total, opening);
+            db.recalculateAccountsBalances();
+            db.rebuildRunningBalances();
+        }
+    }
 }

@@ -252,4 +252,19 @@ public class DatabaseAdapterTest extends AbstractDbTest {
         assertEquals(TransactionStatus.UR, updated.status);
     }
 
+    @Test
+    public void should_round_split_parts_in_another_currency_so_that_they_add_up_to_the_parent() {
+        Currency c = CurrencyBuilder.withDb(db).name("JPY").title("JPY").symbol("Y").create();
+        Transaction t = TransactionBuilder.withDb(db).account(a1).amount(-1000).originalAmount(c, -3000)
+                .withSplit(categoriesMap.get("A1"), -1000)
+                .withSplit(categoriesMap.get("A2"), -1000)
+                .withSplit(categoriesMap.get("B"), -1000).create();
+        long sum = 0;
+        for (Transaction part : db.getSplitsForTransaction(t.id)) {
+            assertEquals(-333, part.fromAmount, 1);
+            assertEquals(-1000, part.originalFromAmount);
+            sum += part.fromAmount;
+        }
+        assertEquals(-1000, sum);
+    }
 }

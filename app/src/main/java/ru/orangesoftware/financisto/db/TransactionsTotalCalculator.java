@@ -53,10 +53,17 @@ public class TransactionsTotalCalculator {
     };
 
     private final DatabaseAdapter db;
+    private final String balanceView;
     private final WhereFilter filter;
 
     public TransactionsTotalCalculator(DatabaseAdapter db, WhereFilter filter) {
+        this(db, V_BLOTTER_FOR_ACCOUNT_WITH_SPLITS, filter);
+    }
+
+    /** @param balanceView the view that {@link #getTransactionsBalance()} and {@link #getAccountTotal()} add up */
+    public TransactionsTotalCalculator(DatabaseAdapter db, String balanceView, WhereFilter filter) {
         this.db = db;
+        this.balanceView = balanceView;
         this.filter = filter;
     }
 
@@ -65,7 +72,7 @@ public class TransactionsTotalCalculator {
         if (filter.getAccountId() == -1) {
             filter = excludeAccountsNotIncludedInTotalsAndSplits(filter);
         }
-        try (Cursor c = db.db().query(V_BLOTTER_FOR_ACCOUNT_WITH_SPLITS, BALANCE_PROJECTION,
+        try (Cursor c = db.db().query(balanceView, BALANCE_PROJECTION,
                 filter.getSelection(), filter.getSelectionArgs(),
                 BALANCE_GROUPBY, null, null)) {
             int count = c.getCount();

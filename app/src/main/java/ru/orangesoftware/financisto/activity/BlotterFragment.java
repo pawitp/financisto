@@ -75,7 +75,7 @@ public class BlotterFragment extends AbstractListFragment {
     protected TotalCalculation createTotalCalculation() {
         WhereFilter filter = WhereFilter.copyOf(blotterFilter);
         if (filter.getAccountId() > 0) {
-            return new AccountTotalCalculation(filter);
+            return isAccountBlotter ? new AccountTotalCalculation(filter) : AccountTotalCalculation.ofFilteredBlotter(filter);
         } else {
             return new BlotterTotalCalculation(filter);
         }
@@ -184,7 +184,9 @@ public class BlotterFragment extends AbstractListFragment {
 
                     recreateCursor();
                     applyFilter();
-                    saveFilter();
+                    if (saveFilter) {
+                        saveFilter();
+                    }
                 }
             });
 
@@ -211,6 +213,7 @@ public class BlotterFragment extends AbstractListFragment {
     private void showTotals() {
         Intent intent = new Intent(requireContext(), BlotterTotalsDetailsActivity.class);
         blotterFilter.toIntent(intent);
+        intent.putExtra(BlotterFilterActivity.IS_ACCOUNT_FILTER, isAccountBlotter);
         startForResult(intent, -1);
     }
 

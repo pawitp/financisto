@@ -138,4 +138,18 @@ public class ExchangeRateTest extends AbstractDbTest {
         assertEquals(2, db.findRates(c3).size());
     }
 
+    @Test
+    public void should_replace_the_rate_of_the_day_an_edited_rate_is_moved_to() {
+        Currency from = CurrencyBuilder.withDb(db).name("AAA").title("AAA").symbol("A").create();
+        Currency to = CurrencyBuilder.withDb(db).name("BBB").title("BBB").symbol("B").create();
+        RateBuilder.withDb(db).from(from).to(to).at(DateTime.date(2012, 5, 1)).rate(1.25).create();
+        RateBuilder.withDb(db).from(from).to(to).at(DateTime.date(2012, 5, 2)).rate(2).create();
+        ExchangeRate moved = RateBuilder.inMemory().from(from).to(to).at(DateTime.date(2012, 5, 1)).rate(4).create();
+        db.replaceRate(moved, DateTime.date(2012, 5, 2).atMidnight().asLong());
+        List<ExchangeRate> rates = db.findRates(from);
+        assertEquals(1, rates.size());
+        assertEquals(4, rates.get(0).rate, 0.00001);
+        assertEquals(DateTime.date(2012, 5, 1).atMidnight().asLong(), rates.get(0).date);
+        assertEquals(0.25, db.findRates(to).get(0).rate, 0.00001);
+    }
 }

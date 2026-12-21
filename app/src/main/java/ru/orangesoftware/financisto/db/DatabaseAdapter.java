@@ -293,6 +293,7 @@ public class DatabaseAdapter extends MyEntityManager {
     private void insertSplits(Transaction parent) {
         List<Transaction> splits = parent.splits;
         if (splits != null) {
+            long originalTotal = 0;
             for (Transaction split : splits) {
                 split.id = -1;
                 split.parentId = parent.id;
@@ -301,7 +302,14 @@ public class DatabaseAdapter extends MyEntityManager {
                 split.payeeId = parent.payeeId;
                 split.isTemplate = parent.isTemplate;
                 split.status = parent.status;
-                updateSplitOriginalAmount(parent, split);
+                if (parent.originalCurrencyId > 0) {
+                    split.originalCurrencyId = parent.originalCurrencyId;
+                    split.originalFromAmount = split.fromAmount;
+                    // the running total is what gets rounded, so that the parts add up to the parent
+                    long before = calculateAmountInAccountCurrency(parent, originalTotal);
+                    originalTotal += split.originalFromAmount;
+                    split.fromAmount = calculateAmountInAccountCurrency(parent, originalTotal) - before;
+                }
                 long splitId = insertTransaction(split);
                 insertAttributes(splitId, split.categoryAttributes);
             }
@@ -323,17 +331,9 @@ public class DatabaseAdapter extends MyEntityManager {
         return splits;
     }
 
-    private void updateSplitOriginalAmount(Transaction parent, Transaction split) {
-        if (parent.originalCurrencyId > 0) {
-            split.originalCurrencyId = parent.originalCurrencyId;
-            split.originalFromAmount = split.fromAmount;
-            split.fromAmount = calculateAmountInAccountCurrency(parent, split.fromAmount);
-        }
-    }
-
     private long calculateAmountInAccountCurrency(Transaction parent, long amount) {
         double rate = getRateFromParent(parent);
-        return (long) (rate * amount);
+        return Math.round(rate * amount);
     }
 
     private double getRateFromParent(Transaction parent) {
@@ -1211,6 +1211,8 @@ public class DatabaseAdapter extends MyEntityManager {
 
     private void replaceRateInTransaction(ExchangeRate rate, long originalDate, SQLiteDatabase db) {
         deleteRateInTransaction(rate.fromCurrencyId, rate.toCurrencyId, originalDate, db);
+        // a rate moved to a day that already has one takes its place
+        deleteRateInTransaction(rate.fromCurrencyId, rate.toCurrencyId, DateUtils.atMidnight(rate.date), db);
         saveBothRatesInTransaction(rate, db);
     }
 
@@ -1483,9 +1485,13 @@ public class DatabaseAdapter extends MyEntityManager {
                 new String[]{String.valueOf(a.id), String.valueOf(t.id)});
     }
 
+    /**
+     * The last transaction that changed the account's balance up to the end of the day, transfers into
+     * the account included.
+     */
     public long findNearestOlderTransactionId(Account account, long date) {
         return DatabaseUtils.rawFetchId(this,
-                "select _id from v_blotter where from_account_id=? and datetime<=? order by datetime desc, _id desc limit 1",
+                "select transaction_id from running_balance where account_id=? and datetime<=? order by datetime desc, transaction_id desc limit 1",
                 new String[]{String.valueOf(account.id), String.valueOf(DateUtils.atDayEnd(date))});
     }
 

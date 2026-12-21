@@ -106,9 +106,14 @@ public class Criteria {
         } else if (BlotterFilter.CATEGORY_ID.equals(col)) {
             return SingleCategoryCriteria.fromStringExtra(extra);
         } else {
+            WhereFilter.Operation operation = WhereFilter.Operation.valueOf(a[1]);
+            if (operation == WhereFilter.Operation.LIKE) {
+                // free text, a single value that may have commas of its own
+                return new Criteria(col, operation, extra.split(",", 3)[2]);
+            }
             String[] values = new String[a.length - 2];
             System.arraycopy(a, 2, values, 0, values.length);
-            return new Criteria(col, WhereFilter.Operation.valueOf(a[1]), values);
+            return new Criteria(col, operation, values);
         }
     }
 

@@ -29,7 +29,8 @@ public class BlotterTotalsDetailsActivity extends AbstractTotalsDetailsActivity 
         filter.remove(BlotterFilter.BUDGET_ID);
         if (filter.getAccountId() > 0) {
             shouldShowHomeCurrencyTotal = false;
-            return new AccountTotalCalculation(filter);
+            boolean isAccountBlotter = intent.getBooleanExtra(BlotterFilterActivity.IS_ACCOUNT_FILTER, false);
+            return isAccountBlotter ? new AccountTotalCalculation(filter) : AccountTotalCalculation.ofFilteredBlotter(filter);
         } else {
             return new BlotterTotalCalculation(filter);
         }
