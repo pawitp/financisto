@@ -35,8 +35,12 @@ public class HttpClientWrapper {
     }
 
     public String getAsString(String url) throws Exception {
-        Response response = get(url);
-        return response.body().string();
+        try {
+            Response response = get(url);
+            return response.body().string();
+        } catch (IOException e) {
+            throw new ConnectionException(e);
+        }
     }
 
     protected Response get(String url) throws IOException {

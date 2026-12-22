@@ -13,6 +13,7 @@ import ru.orangesoftware.financisto.export.ImportExportException;
 import ru.orangesoftware.financisto.model.Currency;
 import ru.orangesoftware.financisto.rates.ExchangeRateProvider;
 import ru.orangesoftware.financisto.rates.ExchangeRateProviderFactory;
+import ru.orangesoftware.financisto.rates.HistoricalRateProvider;
 
 public class MyPreferences {
 
@@ -360,15 +361,21 @@ public class MyPreferences {
         return factory.createProvider(sharedPreferences);
     }
 
+    public static HistoricalRateProvider createHistoricalRatesProvider(Context context) {
+        return ExchangeRateProviderFactory.createHistoricalProvider(PreferenceManager.getDefaultSharedPreferences(context));
+    }
+
     private static ExchangeRateProviderFactory getExchangeRateProviderFactory(SharedPreferences sharedPreferences) {
-        String provider = sharedPreferences.getString("exchange_rate_provider", ExchangeRateProviderFactory.freeCurrency.name());
+        String provider = sharedPreferences.getString("exchange_rate_provider", ExchangeRateProviderFactory.frankfurter.name());
         if ("flowzr".equals(provider)) provider = ExchangeRateProviderFactory.freeCurrency.name();
         return ExchangeRateProviderFactory.valueOf(provider);
     }
 
+    /** Whether today's or past rates come from OpenExchangeRates, which needs an App ID. */
     public static boolean isOpenExchangeRatesProviderSelected(Context context) {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return getExchangeRateProviderFactory(sharedPreferences) == ExchangeRateProviderFactory.openexchangerates;
+        return getExchangeRateProviderFactory(sharedPreferences) == ExchangeRateProviderFactory.openexchangerates
+                || ExchangeRateProviderFactory.isOpenExchangeRatesSelectedForPast(sharedPreferences);
     }
 
     private static boolean getBoolean(Context context, String name, boolean defaultValue) {

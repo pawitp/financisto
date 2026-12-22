@@ -196,16 +196,21 @@
 
     <PreferenceCategory android:title="@string/exchange_rates">
         <ListPreference
-            android:defaultValue="freeCurrency"
+            android:defaultValue="frankfurter"
             android:entries="@array/exchange_rate_provider_entities"
             android:entryValues="@array/exchange_rate_provider_values"
             android:key="exchange_rate_provider"
             android:summary="@string/exchange_rate_provider_summary"
             android:title="@string/exchange_rate_provider" />
+        <ListPreference
+            android:defaultValue="frankfurter"
+            android:entries="@array/exchange_rate_history_provider_entities"
+            android:entryValues="@array/exchange_rate_history_provider_values"
+            android:key="exchange_rate_history_provider"
+            android:summary="@string/exchange_rate_history_provider_summary"
+            android:title="@string/exchange_rate_history_provider" />
         <EditTextPreference
-            android:enabled="false"
             android:key="openexchangerates_app_id"
-            android:summary="@string/openexchangerates_app_id_summary"
             android:title="@string/openexchangerates_app_id" />
     </PreferenceCategory>
 

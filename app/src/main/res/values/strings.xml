@@ -320,7 +320,18 @@
     <string name="unsplit_amount_greater_than_zero">There is still some amount left un-split…</string>
     <string name="delete_transaction_parent_confirm">This transaction is a part of split. Do you want to delete the parent transaction?</string>
     <string name="downloading_rate" formatted="false">Downloading %s/%s conversion rate…</string>
-    <string name="downloading_rates">Downloading conversion rates for %s…</string>
+    <string name="downloading_rates">Downloading today\'s rates for %s…</string>
+    <string name="downloading_past_rates">Downloading past rates, %1$,d of %2$,d dates…</string>
+    <string name="past_rates_added">Past rates added: %,d</string>
+    <string name="waiting_for_past_rates">Waiting for Frankfurter\'s request limit, %1$,d of %2$,d dates…</string>
+    <string name="past_rates_unavailable">Past rates not available: %1$,d (%2$s)</string>
+    <string name="past_rates_limited">Monthly request limit for past rates reached. Refresh again after it resets to get the rest.</string>
+    <string name="past_rates_failed">Past rates not downloaded: %s</string>
+    <string name="past_rates_rest_failed">The rest were not downloaded: %s</string>
+    <string name="past_rates_no_home_currency">Set a default currency to download past rates.</string>
+    <string name="latest_rate">1 %1$s = %2$s %3$s</string>
+    <string name="rates_connection_failed">Couldn\'t connect. Check your internet connection and try again.</string>
+    <string name="rate_connection_failed">couldn\'t connect</string>
 
     <string name="unsplit_adjust_amount">Set to splits\' total</string>
     <string name="unsplit_adjust_evenly">Spread evenly</string>
@@ -447,10 +458,13 @@
     <string name="period_this_and_next_month">This and next month</string>
     <string name="period_next_3_months">Next 3 months</string>
 
-    <string name="exchange_rate_provider">Exchange Rate Provider</string>
-    <string name="exchange_rate_provider_summary">Select provider to download exchange rates</string>
+    <string name="exchange_rate_provider">Today\'s rates</string>
+    <string name="exchange_rate_provider_summary">%s</string>
+    <string name="exchange_rate_history_provider">Past rates</string>
+    <string name="exchange_rate_history_provider_summary">%s. Refresh fills in the rates missing on past transaction dates.</string>
     <string name="openexchangerates_app_id" translatable="false">OpenExchangeRates App ID</string>
     <string name="openexchangerates_app_id_summary">Please register a free account on OpenExchangeRates and provide your App ID</string>
+    <string name="downloading_rates_failed">Exchange rates not downloaded</string>
     <string name="downloading_rates_result">Downloaded exchange rates</string>
 
 

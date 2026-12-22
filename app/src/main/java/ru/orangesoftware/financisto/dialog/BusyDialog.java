@@ -1,6 +1,8 @@
 package ru.orangesoftware.financisto.dialog;
 
 import androidx.appcompat.app.AlertDialog;
+import ru.orangesoftware.financisto.R;
+
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -39,12 +41,15 @@ public class BusyDialog {
         lp.setMarginStart(padding);
         layout.addView(messageView, lp);
 
-        dialog = new MaterialAlertDialogBuilder(context)
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context)
                 .setTitle(title)
                 .setView(layout)
                 .setCancelable(cancelable)
-                .setOnCancelListener(cancelListener)
-                .create();
+                .setOnCancelListener(cancelListener);
+        if (cancelable) {
+            builder.setNegativeButton(R.string.cancel, (d, which) -> d.cancel());
+        }
+        dialog = builder.create();
         dialog.setCanceledOnTouchOutside(false);
     }
 

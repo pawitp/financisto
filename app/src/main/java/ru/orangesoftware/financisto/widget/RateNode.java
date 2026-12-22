@@ -201,7 +201,7 @@ public class RateNode {
                         setRate(result.rate);
                         owner.onSuccessfulRateDownload();
                     } else {
-                        Toast.makeText(activity, result.getErrorMessage(), Toast.LENGTH_LONG).show();
+                        Toast.makeText(activity, result.getErrorMessage(activity), Toast.LENGTH_LONG).show();
                     }
                 }
             }

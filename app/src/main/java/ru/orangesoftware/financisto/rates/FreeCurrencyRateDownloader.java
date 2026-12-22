@@ -31,7 +31,7 @@ public class FreeCurrencyRateDownloader extends AbstractMultipleRatesDownloader 
             rate.rate = Double.parseDouble(s);
             return rate;
         } catch (Exception e) {
-            rate.error = "Unable to get exchange rates: "+e.getMessage();
+            rate.setError(e);
         }
         return rate;
     }

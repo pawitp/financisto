@@ -1,12 +1,16 @@
 package ru.orangesoftware.financisto.http;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class FakeHttpClientWrapper extends HttpClientWrapper {
 
     public final Map<String, String> responses = new HashMap<String, String>();
+    public final List<String> requests = new ArrayList<>();
     public Exception error;
+    public Runnable onRequest = () -> { };
 
     public FakeHttpClientWrapper() {
         super(null);
@@ -14,6 +18,8 @@ public class FakeHttpClientWrapper extends HttpClientWrapper {
 
     @Override
     public String getAsString(String url) throws Exception {
+        requests.add(url);
+        onRequest.run();
         if (error != null) {
             throw error;
         }

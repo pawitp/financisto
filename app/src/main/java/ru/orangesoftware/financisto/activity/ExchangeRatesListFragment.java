@@ -9,7 +9,9 @@
 package ru.orangesoftware.financisto.activity;
 
 import ru.orangesoftware.financisto.databinding.ExchangeRateListBinding;
+import ru.orangesoftware.financisto.databinding.ExchangeRateListItemBinding;
 import androidx.annotation.Nullable;
+import android.util.Log;
 import android.view.LayoutInflater;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -28,18 +30,19 @@ import android.widget.ImageButton;
 import android.widget.Spinner;
 import android.widget.SpinnerAdapter;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
 
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.adapter.ItemListAdapter;
-import ru.orangesoftware.financisto.adapter.GenericViewHolder;
 import ru.orangesoftware.financisto.model.Currency;
 import ru.orangesoftware.financisto.rates.ExchangeRate;
-import ru.orangesoftware.financisto.rates.ExchangeRateProvider;
-import ru.orangesoftware.financisto.utils.CurrencyCache;
+import ru.orangesoftware.financisto.rates.MissingRates;
+import ru.orangesoftware.financisto.rates.RefreshResult;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 
 import static ru.orangesoftware.financisto.utils.Utils.formatRateDate;
@@ -250,7 +253,12 @@ public class ExchangeRatesListFragment extends AbstractListFragment {
                 return null;
             }
             job.db().saveDownloadedRates(rates);
-            return rates;
+            Context context = job.context();
+            MissingRates.Result past = new MissingRates(job.db(), MyPreferences.createHistoricalRatesProvider(context), LocalDate.now())
+                    .download(job::isCancelled, (done, total, waiting) ->
+                            job.progress(context.getString(waiting ? R.string.waiting_for_past_rates
+                                    : R.string.downloading_past_rates, done, total)));
+            return new RefreshResult(currencies, rates, past);
         });
     }
 
@@ -258,9 +266,25 @@ public class ExchangeRatesListFragment extends AbstractListFragment {
         Jobs jobs = Jobs.of(this);
         String message = getString(R.string.downloading_rates, asString(currencies));
         jobs.observe(DOWNLOAD, getViewLifecycleOwner(), new BusyJobListener<>(requireContext(), getViewLifecycleOwner(),
-                message, () -> jobs.cancel(DOWNLOAD), (JobListener<List<ExchangeRate>>) rates -> {
-            if (rates != null) {
-                showResult(rates);
+                message, () -> jobs.cancel(DOWNLOAD), new JobListener<RefreshResult>() {
+            @Override
+            public void onSuccess(RefreshResult result) {
+                if (result != null) {
+                    showMessage(result.title(requireContext()), result.message(requireContext()));
+                    updateAdapter();
+                }
+            }
+
+            @Override
+            public void onFailure(Throwable error) {
+                Log.e("ExchangeRates", "Refresh failed", error);
+                showMessage(getString(R.string.downloading_rates_failed), String.valueOf(error.getMessage()));
+                updateAdapter();
+            }
+
+            @Override
+            public void onCancelled() {
+                // the requests that finished until then are saved
                 updateAdapter();
             }
         }));
@@ -275,27 +299,24 @@ public class ExchangeRatesListFragment extends AbstractListFragment {
         return sb.toString();
     }
 
-    private void showResult(List<ExchangeRate> result) {
-        StringBuilder sb = new StringBuilder();
-        for (ExchangeRate rate : result) {
-            Currency fromCurrency = CurrencyCache.getCurrency(db, rate.fromCurrencyId);
-            Currency toCurrency = CurrencyCache.getCurrency(db, rate.toCurrencyId);
-            sb.append(fromCurrency.name).append(" -> ").append(toCurrency.name);
-            if (rate.isOk()) {
-                sb.append(" = ").append(ExchangeRate.format(rate.rate));
-            } else {
-                sb.append(" ! ").append(rate.getErrorMessage());
-            }
-            sb.append(String.format("%n%n"));
-        }
+    private void showMessage(String title, String message) {
         new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.downloading_rates_result)
-                .setMessage(sb.toString())
-                .setNeutralButton(R.string.ok, null)
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton(R.string.ok, null)
                 .create().show();
     }
 
-    private class ExchangeRateListAdapter extends ItemListAdapter<GenericViewHolder> {
+    private static class RateViewHolder extends RecyclerView.ViewHolder {
+        final ExchangeRateListItemBinding binding;
+
+        RateViewHolder(ExchangeRateListItemBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
+        }
+    }
+
+    private static class ExchangeRateListAdapter extends ItemListAdapter<RateViewHolder> {
 
         private final List<ExchangeRate> rates;
 
@@ -320,15 +341,15 @@ public class ExchangeRatesListFragment extends AbstractListFragment {
         }
 
         @Override
-        protected GenericViewHolder createHolder(@NonNull ViewGroup parent, int viewType) {
-            return new GenericViewHolder(inflater.inflate(R.layout.generic_list_item, parent, false));
+        protected RateViewHolder createHolder(@NonNull ViewGroup parent, int viewType) {
+            return new RateViewHolder(ExchangeRateListItemBinding.inflate(inflater, parent, false));
         }
 
         @Override
-        public void onBindViewHolder(@NonNull GenericViewHolder v, int position) {
+        public void onBindViewHolder(@NonNull RateViewHolder v, int position) {
             ExchangeRate rate = getItem(position);
-            v.lineView.setText(formatRateDate(context, rate.date));
-            v.amountView.setText(ExchangeRate.format(rate.rate));
+            v.binding.date.setText(formatRateDate(context, rate.date));
+            v.binding.rate.setText(ExchangeRate.format(rate.rate));
         }
     }
 

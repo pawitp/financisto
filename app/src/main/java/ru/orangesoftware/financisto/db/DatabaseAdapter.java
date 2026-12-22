@@ -1241,10 +1241,29 @@ public class DatabaseAdapter extends MyEntityManager {
         }
     }
 
+    /** Saves rates in both directions where there is none for the date yet. Returns how many were added. */
+    public int addMissingRates(List<ExchangeRate> rates) {
+        SQLiteDatabase db = db();
+        int added = 0;
+        db.beginTransaction();
+        try {
+            for (ExchangeRate r : rates) {
+                r.date = DateUtils.atMidnight(r.date);
+                if (db.insertWithOnConflict(EXCHANGE_RATES_TABLE, null, r.toValues(), SQLiteDatabase.CONFLICT_IGNORE) != -1) {
+                    added++;
+                }
+                db.insertWithOnConflict(EXCHANGE_RATES_TABLE, null, r.flip().toValues(), SQLiteDatabase.CONFLICT_IGNORE);
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        return added;
+    }
+
     public ExchangeRate findRate(Currency fromCurrency, Currency toCurrency, long date) {
-        long day = DateUtils.atMidnight(date);
-        Cursor c = db().query(EXCHANGE_RATES_TABLE, ExchangeRateColumns.NORMAL_PROJECTION, ExchangeRateColumns.NORMAL_PROJECTION_WHERE,
-                new String[]{String.valueOf(fromCurrency.id), String.valueOf(toCurrency.id), String.valueOf(day)}, null, null, null);
+        Cursor c = db().query(EXCHANGE_RATES_TABLE, ExchangeRateColumns.NORMAL_PROJECTION, ExchangeRateColumns.DAY_WHERE,
+                dayArgs(fromCurrency.id, toCurrency.id, date), null, null, "rowid desc");
         try {
             if (c.moveToFirst()) {
                 return ExchangeRate.fromCursor(c);
@@ -1326,11 +1345,14 @@ public class DatabaseAdapter extends MyEntityManager {
     }
 
     private void deleteRateInTransaction(long fromCurrencyId, long toCurrencyId, long date, SQLiteDatabase db) {
-        long d = DateUtils.atMidnight(date);
-        db.delete(EXCHANGE_RATES_TABLE, ExchangeRateColumns.DELETE_CLAUSE,
-                new String[]{String.valueOf(fromCurrencyId), String.valueOf(toCurrencyId), String.valueOf(d)});
-        db.delete(EXCHANGE_RATES_TABLE, ExchangeRateColumns.DELETE_CLAUSE,
-                new String[]{String.valueOf(toCurrencyId), String.valueOf(fromCurrencyId), String.valueOf(d)});
+        db.delete(EXCHANGE_RATES_TABLE, ExchangeRateColumns.DAY_WHERE, dayArgs(fromCurrencyId, toCurrencyId, date));
+        db.delete(EXCHANGE_RATES_TABLE, ExchangeRateColumns.DAY_WHERE, dayArgs(toCurrencyId, fromCurrencyId, date));
+    }
+
+    private static String[] dayArgs(long fromCurrencyId, long toCurrencyId, long date) {
+        long[] range = ExchangeRate.savedRange(date);
+        return new String[]{String.valueOf(fromCurrencyId), String.valueOf(toCurrencyId),
+                String.valueOf(range[0]), String.valueOf(range[1])};
     }
 
     public Total getAccountsTotalInHomeCurrency() {

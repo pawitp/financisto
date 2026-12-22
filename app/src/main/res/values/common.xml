@@ -143,13 +143,25 @@
     </string-array>
 
     <string-array name="exchange_rate_provider_entities">
+        <item>Frankfurter</item>
         <item>OpenExchangeRates</item>
         <item>FreeCurrency</item>
     </string-array>
 
     <string-array name="exchange_rate_provider_values">
+        <item>frankfurter</item>
         <item>openexchangerates</item>
         <item>freeCurrency</item>
+    </string-array>
+
+    <string-array name="exchange_rate_history_provider_entities">
+        <item>Frankfurter</item>
+        <item>OpenExchangeRates</item>
+    </string-array>
+
+    <string-array name="exchange_rate_history_provider_values">
+        <item>frankfurter</item>
+        <item>openexchangerates</item>
     </string-array>
 
     <string name="electronic_type_paypal" translatable="false">PayPal</string>

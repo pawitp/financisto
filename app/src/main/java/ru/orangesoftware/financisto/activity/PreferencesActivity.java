@@ -17,6 +17,7 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.text.format.DateUtils;
 import android.widget.Toast;
 
@@ -139,13 +140,23 @@ public class PreferencesActivity extends AppCompatActivity
                 linkToDropbox();
                 return true;
             });
-            Preference pOpenExchangeRatesAppId = requirePreference("openexchangerates_app_id");
-            requirePreference("exchange_rate_provider").setOnPreferenceChangeListener((preference, newValue) -> {
-                pOpenExchangeRatesAppId.setEnabled(
-                        ExchangeRateProviderFactory.openexchangerates.name().equals(newValue));
+            EditTextPreference pOpenExchangeRatesAppId = requirePreference("openexchangerates_app_id");
+            pOpenExchangeRatesAppId.setSummaryProvider(preference -> TextUtils.isEmpty(pOpenExchangeRatesAppId.getText())
+                    ? getString(R.string.openexchangerates_app_id_summary) : pOpenExchangeRatesAppId.getText());
+            ListPreference pTodayRates = requirePreference("exchange_rate_provider");
+            ListPreference pPastRates = requirePreference("exchange_rate_history_provider");
+            String openExchangeRates = ExchangeRateProviderFactory.openexchangerates.name();
+            pTodayRates.setOnPreferenceChangeListener((preference, newValue) -> {
+                pOpenExchangeRatesAppId.setVisible(openExchangeRates.equals(newValue)
+                        || openExchangeRates.equals(pPastRates.getValue()));
                 return true;
             });
-            pOpenExchangeRatesAppId.setEnabled(MyPreferences.isOpenExchangeRatesProviderSelected(requireContext()));
+            pPastRates.setOnPreferenceChangeListener((preference, newValue) -> {
+                pOpenExchangeRatesAppId.setVisible(openExchangeRates.equals(newValue)
+                        || openExchangeRates.equals(pTodayRates.getValue()));
+                return true;
+            });
+            pOpenExchangeRatesAppId.setVisible(MyPreferences.isOpenExchangeRatesProviderSelected(requireContext()));
             linkToDropbox();
             setCurrentDatabaseBackupFolder();
             setupSync();

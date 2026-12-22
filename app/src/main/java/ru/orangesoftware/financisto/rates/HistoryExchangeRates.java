@@ -26,6 +26,8 @@ public class HistoryExchangeRates implements ExchangeRateProvider, ExchangeRates
     @Override
     public void addRate(ExchangeRate r) {
         SortedSet<ExchangeRate> s = getRates(r.fromCurrencyId, r.toCurrencyId);
+        // of two rates of a day, saved in two time zones, the newer one counts
+        s.remove(r);
         s.add(r);
     }
 
