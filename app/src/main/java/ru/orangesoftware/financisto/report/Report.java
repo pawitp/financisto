@@ -80,6 +80,7 @@ public abstract class Report {
                 filter.getSelection(), filter.getSelectionArgs(), null, null, "_id");
 		ArrayList<GraphUnit> units = getUnitsFromCursor(db, c);
         Total total = calculateTotal(units);
+        removeEmptyUnits(units);
         return new ReportData(units, total);
 	}
 
@@ -88,6 +89,7 @@ public abstract class Report {
 		filter.put(Criteria.eq(ReportColumns.IS_TRANSFER, "0"));
 	}
 
+	/** Keeps units without amounts: one may still carry a missing rate, which the total has to show. */
 	protected ArrayList<GraphUnit> getUnitsFromCursor(DatabaseAdapter db, Cursor c) {
 		try {
             ExchangeRateProvider rates = db.getHistoryRates();
@@ -109,7 +111,9 @@ public abstract class Report {
                     amount = TransactionsTotalCalculator.getAmountFromCursor(db, c, currency, rates, c.getColumnIndex(ReportColumns.DATETIME));
                 } catch (UnableToCalculateRateException e) {
                     amount = BigDecimal.ZERO;
-                    u.error = TotalError.atDateRateError(e.fromCurrency, e.datetime);
+                    if (isReported(c)) {
+                        u.error = TotalError.atDateRateError(e.fromCurrency, e.datetime);
+                    }
                 }
 				u.addAmount(amount);
 			}
@@ -119,7 +123,6 @@ public abstract class Report {
             for (GraphUnit unit : units) {
                 unit.flatten(incomeExpense);
             }
-            removeEmptyUnits(units);
             Collections.sort(units);
 			return units;
 		} finally {
@@ -127,7 +130,20 @@ public abstract class Report {
 		}
 	}
 
-    private void removeEmptyUnits(ArrayList<GraphUnit> units) {
+    /** Whether the row's amount is on the side, income or expense, that the report shows. */
+    protected boolean isReported(Cursor c) {
+        long amount = c.getLong(c.getColumnIndexOrThrow(ReportColumns.FROM_AMOUNT));
+        switch (incomeExpense) {
+            case INCOME:
+                return amount > 0;
+            case EXPENSE:
+                return amount < 0;
+            default:
+                return amount != 0;
+        }
+    }
+
+    protected void removeEmptyUnits(ArrayList<GraphUnit> units) {
         Iterator<GraphUnit> unit = units.iterator();
         while (unit.hasNext()) {
             GraphUnit u = unit.next();
@@ -140,10 +156,10 @@ public abstract class Report {
     protected Total calculateTotal(List<? extends GraphUnit> units) {
         Total total = new Total(currency, true);
         for (GraphUnit u : units) {
+            if (u.error != null) {
+                return new Total(currency, u.error);
+            }
             for (Amount a : u) {
-                if (u.error != null) {
-                    return new Total(currency, u.error);
-                }
                 long amount = a.amount;
                 if (amount > 0) {
                     total.amount += amount;

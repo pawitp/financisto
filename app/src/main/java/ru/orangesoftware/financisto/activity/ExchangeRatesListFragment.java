@@ -28,7 +28,6 @@ import android.widget.ImageButton;
 import android.widget.Spinner;
 import android.widget.SpinnerAdapter;
 
-import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -64,8 +63,6 @@ public class ExchangeRatesListFragment extends AbstractListFragment {
 
     private static final int ADD_RATE = 1;
     private static final int EDIT_RATE = 1;
-
-    private final DecimalFormat nf = new DecimalFormat("0.00000");
 
     private Spinner fromCurrencySpinner;
     private Spinner toCurrencySpinner;
@@ -285,7 +282,7 @@ public class ExchangeRatesListFragment extends AbstractListFragment {
             Currency toCurrency = CurrencyCache.getCurrency(db, rate.toCurrencyId);
             sb.append(fromCurrency.name).append(" -> ").append(toCurrency.name);
             if (rate.isOk()) {
-                sb.append(" = ").append(nf.format(rate.rate));
+                sb.append(" = ").append(ExchangeRate.format(rate.rate));
             } else {
                 sb.append(" ! ").append(rate.getErrorMessage());
             }
@@ -331,7 +328,7 @@ public class ExchangeRatesListFragment extends AbstractListFragment {
         public void onBindViewHolder(@NonNull GenericViewHolder v, int position) {
             ExchangeRate rate = getItem(position);
             v.lineView.setText(formatRateDate(context, rate.date));
-            v.amountView.setText(nf.format(rate.rate));
+            v.amountView.setText(ExchangeRate.format(rate.rate));
         }
     }
 

@@ -28,7 +28,6 @@ import ru.orangesoftware.financisto.rates.ExchangeRateProvider;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Iterator;
 import java.util.List;
 
 import static ru.orangesoftware.financisto.db.DatabaseHelper.V_REPORT_SUB_CATEGORY;
@@ -61,19 +60,23 @@ public class SubCategoryReport extends Report {
                 @Override
                 public CategoryAmount createNode(Cursor c) {
                     BigDecimal amount;
+                    TotalError error = null;
                     try {
                         amount = TransactionsTotalCalculator.getAmountFromCursor(db, c, currency, rates, c.getColumnIndex(DatabaseHelper.ReportColumns.DATETIME));
                     } catch (UnableToCalculateRateException e) {
                         amount = BigDecimal.ZERO;
+                        if (isReported(c)) {
+                            error = TotalError.atDateRateError(e.fromCurrency, e.datetime);
+                        }
                     }
-                    return new CategoryAmount(c, leftColumnIndex, amount);
+                    return new CategoryAmount(c, leftColumnIndex, amount, error);
                 }
             });
 
             ArrayList<GraphUnitTree> roots = createTree(amounts, 0);
             ArrayList<GraphUnit> units = new ArrayList<GraphUnit>();
-            flattenTree(roots, units);
             Total total = calculateTotal(roots);
+            flattenTree(roots, units);
             return new ReportData(units, total);
         } finally {
             c.close();
@@ -101,18 +104,16 @@ public class SubCategoryReport extends Report {
 				lastId = a.id;
 			}
 			u.addAmount(a.amount);
+			if (a.error != null) {
+				u.error = a.error;
+			}
 			if (a.hasChildren()) {
 				u.setChildren(createTree(a.children, level+1));
 				u = null;				
 			}
 		}
-        Iterator<GraphUnitTree> i = roots.iterator();
-        while (i.hasNext()) {
-            GraphUnitTree root = i.next();
+        for (GraphUnitTree root : roots) {
             root.flatten(incomeExpense);
-            if (root.size() == 0) {
-                i.remove();
-            }
         }
 		Collections.sort(roots);
 		return roots;
@@ -120,6 +121,9 @@ public class SubCategoryReport extends Report {
 
 	private void flattenTree(List<GraphUnitTree> tree, List<GraphUnit> units) {
 		for (GraphUnitTree t : tree) {
+			if (t.size() == 0) {
+				continue;
+			}
 			units.add(t);
 			if (t.hasChildren()) {
 				flattenTree(t.children, units);
@@ -146,11 +150,13 @@ public class SubCategoryReport extends Report {
 	private static class CategoryAmount extends CategoryEntity<CategoryAmount> {
 		
 		private final BigDecimal amount;
+		private final TotalError error;
 
-        public CategoryAmount(Cursor c, int leftColumnIndex, BigDecimal amount) {
+        public CategoryAmount(Cursor c, int leftColumnIndex, BigDecimal amount, TotalError error) {
 			this.id = c.getLong(0);
             this.title = c.getString(1);
 			this.amount = amount;
+			this.error = error;
             this.left = c.getInt(leftColumnIndex);
             this.right = c.getInt(leftColumnIndex+1);
 		}

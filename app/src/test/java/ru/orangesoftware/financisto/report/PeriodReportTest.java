@@ -1,9 +1,18 @@
 package ru.orangesoftware.financisto.report;
 
+import android.content.Intent;
+import android.view.View;
+import android.widget.TextView;
+
 import org.junit.Test;
+import org.robolectric.Robolectric;
+import org.robolectric.shadows.ShadowLooper;
 
 import java.util.List;
 
+import ru.orangesoftware.financisto.R;
+import ru.orangesoftware.financisto.activity.ReportActivity;
+import ru.orangesoftware.financisto.activity.ReportsListFragment;
 import ru.orangesoftware.financisto.graph.GraphUnit;
 import ru.orangesoftware.financisto.test.DateTime;
 import ru.orangesoftware.financisto.test.RateBuilder;
@@ -92,6 +101,32 @@ public class PeriodReportTest extends AbstractReportTest {
         //then
         assertIncome(units.get(0), -3150);
         assertExpense(units.get(0), 0);
+    }
+
+    @Test
+    public void a_period_with_nothing_but_missing_rates_makes_the_total_unavailable() {
+        TransactionBuilder.withDb(db).account(a3).dateTime(DateTime.today()).amount(-900).create();
+        ReportData data = createReport().getReport(db, filter);
+        assertTrue(data.total.isError());
+        assertTrue(data.units.isEmpty());
+    }
+
+    @Test
+    public void the_screen_shows_the_total_only_when_a_rate_is_missing() {
+        TransactionBuilder.withDb(db).account(a1).dateTime(DateTime.today()).amount(-1000).create();
+        assertEquals(View.GONE, openTotal().getVisibility());
+        TransactionBuilder.withDb(db).account(a3).dateTime(DateTime.today()).amount(-900).create();
+        TextView total = openTotal();
+        assertEquals(View.VISIBLE, total.getVisibility());
+        assertEquals(getContext().getString(R.string.not_available), total.getText().toString());
+    }
+
+    private TextView openTotal() {
+        Intent intent = new Intent(getContext(), ReportActivity.class)
+                .putExtra(ReportsListFragment.EXTRA_REPORT_TYPE, ReportType.BY_PERIOD.name());
+        ReportActivity activity = Robolectric.buildActivity(ReportActivity.class, intent).setup().get();
+        ShadowLooper.idleMainLooper();
+        return activity.findViewById(R.id.total);
     }
 
     @Override

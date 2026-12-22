@@ -346,8 +346,11 @@ public class ReportActivity extends BaseActivity implements RefreshSupportedActi
     }
 
     private void displayTotal(Total total) {
-        if (currentReport.shouldDisplayTotal()) {
-            TextView totalText = TotalTextBinding.bind(binding.getRoot()).total;
+        // a report without a total still says when a rate is missing
+        boolean display = currentReport.shouldDisplayTotal() || total.isError();
+        TextView totalText = TotalTextBinding.bind(binding.getRoot()).total;
+        totalText.setVisibility(display ? View.VISIBLE : View.GONE);
+        if (display) {
             Utils u = new Utils(this);
             u.setTotal(totalText, total);
         }

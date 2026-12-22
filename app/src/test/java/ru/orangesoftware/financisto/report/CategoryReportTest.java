@@ -36,6 +36,20 @@ public class CategoryReportTest extends AbstractReportTest {
         assertIncome(units.get(1), 500);
     }
 
+    @Test
+    public void a_category_with_nothing_but_missing_rates_makes_the_total_unavailable() {
+        TransactionBuilder.withDb(db).account(a1).category(categories.get("A")).dateTime(DateTime.today()).amount(-100).create();
+        TransactionBuilder.withDb(db).account(a3).category(categories.get("B")).dateTime(DateTime.today()).amount(-900).create();
+        ReportData data = report.getReport(db, filter);
+        assertEquals("SGD", data.total.error.currency.name);
+        assertEquals(1, data.units.size());
+        // the expense without a rate is not part of an income report
+        report.setIncomeExpense(IncomeExpense.INCOME);
+        assertFalse(report.getReport(db, filter).total.isError());
+        report.setIncomeExpense(IncomeExpense.EXPENSE);
+        assertTrue(report.getReport(db, filter).total.isError());
+    }
+
     @Override
     protected Report createReport() {
         return new CategoryReport(getContext(), c1);

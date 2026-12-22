@@ -104,6 +104,26 @@ public class SubCategoryReportTest extends AbstractReportTest {
         assertIncome(unit, income);
     }
 
+    @Test
+    public void a_missing_rate_makes_the_total_unavailable() {
+        TransactionBuilder.withDb(db).account(a1).category(categories.get("A1")).dateTime(DateTime.today()).amount(-100).create();
+        assertFalse(report.getReport(db, filter).total.isError());
+        TransactionBuilder.withDb(db).account(a3).category(categories.get("A2")).dateTime(DateTime.today()).amount(-900).create();
+        ReportData data = report.getReport(db, filter);
+        assertEquals("SGD", data.total.error.currency.name);
+        assertEquals(2, data.units.size());
+        assertUnit(data.units.get(0), "A", -100, 0);
+        assertUnit(data.units.get(1), "A1", -100, 0);
+    }
+
+    @Test
+    public void a_category_with_nothing_but_missing_rates_makes_the_total_unavailable() {
+        TransactionBuilder.withDb(db).account(a3).category(categories.get("A1")).dateTime(DateTime.today()).amount(-900).create();
+        ReportData data = report.getReport(db, filter);
+        assertTrue(data.total.isError());
+        assertTrue(data.units.isEmpty());
+    }
+
     @Override
     protected Report createReport() {
         return new SubCategoryReport(getContext(), c1);

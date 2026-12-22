@@ -24,7 +24,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.text.DecimalFormat;
 import java.util.function.Supplier;
 
 import ru.orangesoftware.financisto.R;
@@ -39,8 +38,6 @@ public class RateNode {
 
     public static final int EDIT_RATE = 112;
 
-    private final DecimalFormat nf = new DecimalFormat("0.00000");
-
     private final RateNodeOwner owner;
     private final ActivityLayout x;
     private final LinearLayout layout;
@@ -49,6 +46,10 @@ public class RateNode {
 
     private TextView rateInfo;
     private EditText rate;
+
+    // The field shows a rounded rate; the exact one stands for as long as that text is unchanged.
+    private double exactRate;
+    private String exactRateText;
 
     private ImageButton bCalc;
     private ImageButton bDownload;
@@ -78,8 +79,12 @@ public class RateNode {
         bCalc.setOnClickListener(v -> {
             FragmentActivity activity = owner.getActivity();
 
-            CalculatorInput input = CalculatorInput.newInstance(String.valueOf(getRate()));
+            String shown = getRate() == 0 ? "0" : Utils.text(rate).replace(',', '.');
+            CalculatorInput input = CalculatorInput.newInstance(shown);
             input.setListener(amount -> {
+                if (amount.equals(shown)) {
+                    return;
+                }
                 try {
                     setRate(Double.parseDouble(amount));
                     updateRateInfo();
@@ -111,6 +116,9 @@ public class RateNode {
         try {
             String rateText = Utils.text(rate);
             if (rateText != null) {
+                if (rateText.equals(exactRateText)) {
+                    return exactRate;
+                }
                 rateText = rateText.replace(',', '.');
                 return Double.parseDouble(rateText);
             }
@@ -123,13 +131,20 @@ public class RateNode {
     void clearRate() {
         rate.removeTextChangedListener(rateWatcher);
         rate.setText(null);
+        exactRateText = null;
         rate.addTextChangedListener(rateWatcher);
         updateRateInfo();
     }
 
     public void setRate(double r) {
         rate.removeTextChangedListener(rateWatcher);
-        rate.setText(r == 0 ? null : nf.format(Math.abs(r)));
+        if (r == 0 || !Double.isFinite(r)) {
+            exactRateText = null;
+        } else {
+            exactRate = Math.abs(r);
+            exactRateText = ExchangeRate.format(exactRate);
+        }
+        rate.setText(exactRateText);
         rate.addTextChangedListener(rateWatcher);
     }
 
@@ -143,8 +158,8 @@ public class RateNode {
             label.setText(layout.getContext().getString(R.string.editor_rate, currencyTo.name, currencyFrom.name));
         }
         if (currencyFrom != null && currencyTo != null && r > 0 && Double.isFinite(r)) {
-            sb.append("1").append(currencyFrom.name).append("=").append(nf.format(r)).append(currencyTo.name).append(", ");
-            sb.append("1").append(currencyTo.name).append("=").append(nf.format(1.0 / r)).append(currencyFrom.name);
+            sb.append("1").append(currencyFrom.name).append("=").append(ExchangeRate.format(r)).append(currencyTo.name).append(", ");
+            sb.append("1").append(currencyTo.name).append("=").append(ExchangeRate.format(1.0 / r)).append(currencyFrom.name);
         }
         rateInfo.setText(sb.toString());
         rateInfo.setVisibility(sb.length() == 0 ? View.GONE : View.VISIBLE);

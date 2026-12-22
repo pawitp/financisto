@@ -8,6 +8,8 @@
 
 package ru.orangesoftware.financisto.rates;
 
+import java.text.DecimalFormat;
+
 import android.content.ContentValues;
 import android.database.Cursor;
 import ru.orangesoftware.financisto.db.DatabaseHelper;
@@ -43,6 +45,15 @@ public class ExchangeRate implements Comparable<ExchangeRate> {
         values.put(DatabaseHelper.ExchangeRateColumns.rate_date.name(), date);
         values.put(DatabaseHelper.ExchangeRateColumns.rate.name(), rate);
         return values;
+    }
+
+    /** Five decimals, or as many more as a small rate needs to show six significant digits. */
+    public static String format(double rate) {
+        DecimalFormat nf = new DecimalFormat("0.00000");
+        if (rate != 0 && Double.isFinite(rate)) {
+            nf.setMaximumFractionDigits(Math.max(5, 5 - (int) Math.floor(Math.log10(Math.abs(rate)))));
+        }
+        return nf.format(rate);
     }
 
     public long fromCurrencyId;

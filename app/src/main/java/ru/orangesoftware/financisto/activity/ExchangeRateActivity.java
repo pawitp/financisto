@@ -16,6 +16,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.wdullaer.materialdatetimepicker.date.DatePickerDialog;
 
@@ -64,6 +65,10 @@ public class ExchangeRateActivity extends AbstractActivity implements RateNodeOw
         Button bOK = binding.buttons.bOK;
         bOK.setOnClickListener(arg0 -> {
             ExchangeRate rate = createRateFromUI();
+            if (rate.rate <= 0) {
+                Toast.makeText(this, R.string.exchange_rate_required, Toast.LENGTH_LONG).show();
+                return;
+            }
             db.replaceRate(rate, originalDate);
             Intent data = new Intent();
             setResult(RESULT_OK, data);

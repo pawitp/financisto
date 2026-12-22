@@ -57,11 +57,12 @@ public class PeriodReport extends Report {
             Cursor c = db.db().query(V_REPORT_PERIOD, ReportColumns.NORMAL_PROJECTION,
                     newFilter.getSelection(), newFilter.getSelectionArgs(), null, null, null);
             ArrayList<GraphUnit> u = getUnitsFromCursor(db, c);
-            if (u.size() > 0 && u.get(0).size() > 0) {
+            if (u.size() > 0) {
                 units.add(u.get(0));
             }
         }
         Total total = calculateTotal(units);
+        removeEmptyUnits(units);
 		return new ReportData(units, total);
 	}
 
