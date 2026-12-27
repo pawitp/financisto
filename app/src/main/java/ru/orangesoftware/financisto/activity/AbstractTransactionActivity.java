@@ -362,9 +362,10 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         categorySelector.createDummyNode();
         categoryChoices = new EditorChoices(layout, R.string.category, R.id.category, 2, 4,
                 item -> {
-                    if (item.id == 0 || item.id == categorySelector.getSelectedCategoryId()) categorySelector.clearCategory();
+                    if (item.id == categorySelector.getSelectedCategoryId()) categorySelector.clearCategory();
                     else categorySelector.selectCategory(item.id);
                 });
+        categoryChoices.offerCreate(R.string.new_category, () -> categorySelector.onClick(R.id.category_add));
         if (allowSplit) {
             splitAction = categoryChoices.action(R.id.category_split, R.string.editor_split, () -> {
                 if (categorySelector.isSplitCategorySelected()) categorySelector.clearCategory();
@@ -374,7 +375,7 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
         refreshCategoryChoices();
     }
 
-    private void refreshCategoryChoices() {
+    protected void refreshCategoryChoices() {
         categoryChoices.populate(db.getCategoriesList(false), usage.categories,
                 c -> categorySelector.iconFor(c.id, EntityIcon.DEFAULT_CATEGORY));
         categoryChoices.select(categorySelector.getSelectedCategoryId());

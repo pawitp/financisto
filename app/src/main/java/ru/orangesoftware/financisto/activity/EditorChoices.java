@@ -46,6 +46,8 @@ final class EditorChoices extends LinearLayout {
     private final int listId;
     private long selectedId;
     private Dialog picker;
+    private TextView createFirst;
+    private boolean split;
     private record Item(MyEntity entity, EntityIcon icon, String parent) {}
 
     EditorChoices(LinearLayout parent, int label, int listId, int columns, int limit,
@@ -99,10 +101,10 @@ final class EditorChoices extends LinearLayout {
     <T extends MyEntity> void populate(List<T> entities, Map<Long, Integer> counts, Function<T, EntityIcon> icon) {
         items.clear();
         all.clear();
-        if (listId == R.id.category || listId == R.id.project) {
+        if (listId == R.id.project) { // a category is required
             MyEntity none = new MyEntity();
             none.id = 0;
-            none.title = getContext().getString(listId == R.id.category ? R.string.no_category : R.string.no_project);
+            none.title = getContext().getString(R.string.no_project);
             all.add(new Item(none, null, null));
         }
         List<Category> parents = new ArrayList<>();
@@ -125,13 +127,27 @@ final class EditorChoices extends LinearLayout {
         }
         items.sort((a,b) -> Integer.compare(counts.getOrDefault(b.entity.id, 0), counts.getOrDefault(a.entity.id, 0)));
         select(0);
+        updateActions();
+    }
+
+    /** With nothing to choose from yet, the full list gives way to making the first entry. */
+    void offerCreate(int label, Runnable create) {
+        createFirst = action(NO_ID, label, create);
+        createFirst.setPadding(dp(8), 0, dp(8), 0); // the inset short labels get from their minimum width
+        updateActions();
+    }
+
+    private void updateActions() {
+        boolean create = createFirst != null && items.isEmpty();
+        if (createFirst != null) createFirst.setVisibility(create && !split ? VISIBLE : GONE);
+        actions.findViewById(listId).setVisibility(create || split ? GONE : VISIBLE);
     }
 
     void showSplit(boolean split) {
+        this.split = split;
         title.setText(split ? R.string.editor_split_items : R.string.category);
-        int visibility = split ? GONE : VISIBLE;
-        rows.setVisibility(visibility);
-        actions.findViewById(R.id.category).setVisibility(visibility);
+        rows.setVisibility(split ? GONE : VISIBLE);
+        updateActions();
     }
 
     void selectAccount(Account account) {

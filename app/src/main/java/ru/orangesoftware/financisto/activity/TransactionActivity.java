@@ -228,7 +228,7 @@ public class TransactionActivity extends AbstractTransactionActivity {
 
     @Override
     protected boolean onOKClicked() {
-        if (checkSelectedAccount() && rateView.checkConversion() && checkUnsplitAmount() && checkTransferSplits() && checkSelectedEntities()) {
+        if (checkSelectedAccount() && checkCategories() && rateView.checkConversion() && checkUnsplitAmount() && checkTransferSplits() && checkSelectedEntities()) {
             updateTransactionFromUI();
             return true;
         }
@@ -237,6 +237,17 @@ public class TransactionActivity extends AbstractTransactionActivity {
 
     private boolean checkSelectedAccount() {
         return checkSelectedId(getSelectedAccountId(), R.string.select_account);
+    }
+
+    /** The transaction needs a category, and so does each split part that is not a transfer. */
+    private boolean checkCategories() {
+        if (!checkSelectedCategory(categorySelector.getSelectedCategoryId())) return false;
+        if (categorySelector.isSplitCategorySelected()) {
+            for (Transaction split : viewToSplitMap.values()) {
+                if (!split.isTransfer() && !checkSelectedCategory(split.categoryId)) return false;
+            }
+        }
+        return true;
     }
 
     private boolean checkTransferSplits() {
@@ -358,7 +369,9 @@ public class TransactionActivity extends AbstractTransactionActivity {
         if (a != null) {
             if ((!isUpdateBalanceMode || a.lastCategoryId != Category.SPLIT_CATEGORY_ID)
                     && selectLast && isRememberLastCategory && isBlankNewTransaction()
-                    && categorySelector.getSelectedCategoryId() == Category.NO_CATEGORY_ID) {
+                    && categorySelector.getSelectedCategoryId() == Category.NO_CATEGORY_ID
+                    // the account may still name a category deleted since
+                    && db.getCategoryWithParent(a.lastCategoryId).id == a.lastCategoryId) {
                 categorySelector.selectCategory(a.lastCategoryId);
             }
         }
@@ -473,11 +486,11 @@ public class TransactionActivity extends AbstractTransactionActivity {
     protected void onResult(int requestCode, int resultCode, Intent data) {
         super.onResult(requestCode, resultCode, data);
         if (requestCode == SPLIT_REQUEST) {
+            // The part's form may have made the first category, even if the part was then cancelled.
+            categorySelector.refreshCategories();
+            refreshCategoryChoices();
             if (resultCode == RESULT_OK) {
                 Transaction split = Transaction.fromIntentAsSplit(data);
-                if (split.categoryId > 0 && categorySelector.iconFor(split.categoryId, null) == null) {
-                    categorySelector.refreshCategories();
-                }
                 addOrEditSplit(split);
             }
         }

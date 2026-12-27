@@ -39,6 +39,7 @@ import ru.orangesoftware.financisto.model.Transaction;
 import ru.orangesoftware.financisto.suggest.SuggestionDrafts;
 import ru.orangesoftware.financisto.suggest.TrustedApps;
 import ru.orangesoftware.financisto.test.AccountBuilder;
+import ru.orangesoftware.financisto.test.CategoryBuilder;
 import ru.orangesoftware.financisto.test.CurrencyBuilder;
 import ru.orangesoftware.financisto.test.DateTime;
 import ru.orangesoftware.financisto.test.TransactionBuilder;
@@ -457,6 +458,7 @@ public class SuggestionActivityTest extends AbstractDbTest {
         Transaction t = TransactionBuilder.withDb(db).account(visa).amount(-500).dateTime(DateTime.fromTimestamp(T1)).create();
         Transaction draft = db.getTransaction(t.id);
         draft.fromAmount = -700;
+        draft.categoryId = CategoryBuilder.createDefaultHierarchy(db).get("A1").id;
         String key = SuggestionDrafts.put(draft, db.getTransaction(t.id));
         Intent intent = new Intent(context, TransactionActivity.class).putExtra(AbstractTransactionActivity.SUGGESTION_DRAFT_EXTRA, key);
         TransactionActivity form = Robolectric.buildActivity(TransactionActivity.class, intent).setup().get();

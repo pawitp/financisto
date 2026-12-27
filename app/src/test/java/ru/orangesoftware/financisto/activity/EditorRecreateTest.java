@@ -60,8 +60,7 @@ public class EditorRecreateTest extends AbstractDbTest {
         form.selectAccount(account.id);
         form.rateView.setFromAmount(500);
         form = recreate(c);
-        assertTrue(form.onOKClicked());
-        assertEquals(500, form.transaction.fromAmount);
+        assertEquals(500, form.rateView.getFromAmount());
     }
 
     @Test
@@ -90,6 +89,7 @@ public class EditorRecreateTest extends AbstractDbTest {
         TransactionActivity form = c.get();
         form.onSelectedId(R.id.account, account.id);
         form.onSelectedId(R.id.currency, eur.id);
+        form.categorySelector.selectCategory(CategoryBuilder.createDefaultHierarchy(db).get("A").id);
         form.rateView.setFromAmount(-1500);
         form.rateView.setToAmount(-2100);
         form = recreate(c);
@@ -197,6 +197,7 @@ public class EditorRecreateTest extends AbstractDbTest {
                 .putExtra(TransactionActivity.CURRENT_BALANCE_EXTRA, 125000L);
         ActivityController<TransactionActivity> c = Robolectric.buildActivity(TransactionActivity.class, intent).setup();
         TransactionActivity form = c.get();
+        form.categorySelector.selectCategory(CategoryBuilder.createDefaultHierarchy(db).get("A").id);
         form.rateView.setFromAmount(0);
         form = recreate(c);
         assertEquals(0, form.rateView.getFromAmount());

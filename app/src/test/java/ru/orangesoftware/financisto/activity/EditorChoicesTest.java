@@ -34,6 +34,9 @@ public class EditorChoicesTest extends AbstractDbTest {
         for (int i = 0; i < items.getChildCount(); i++) {
             assertEquals(2, ((android.view.ViewGroup) items.getChildAt(i)).getChildCount());
         }
+        java.util.ArrayList<View> none = new java.util.ArrayList<>();
+        items.findViewsWithText(none, form.getString(R.string.no_category), View.FIND_VIEWS_WITH_TEXT);
+        assertTrue(none.isEmpty());
         tile(items, "A › A1\nAA1").performClick();
         assertFalse(picker.isShowing());
         assertEquals(deep.id, form.categorySelector.getSelectedCategoryId());
@@ -62,6 +65,7 @@ public class EditorChoicesTest extends AbstractDbTest {
         Transaction split = new Transaction();
         split.fromAccountId = account.id;
         split.fromAmount = split.unsplitAmount = -100;
+        split.categoryId = CategoryBuilder.createDefaultHierarchy(db).get("A").id;
         Intent intent = new Intent(context, SplitTransactionActivity.class);
         split.toIntentAsSplit(intent);
         SplitTransactionActivity form = Robolectric.buildActivity(SplitTransactionActivity.class, intent).setup().get();
@@ -84,6 +88,7 @@ public class EditorChoicesTest extends AbstractDbTest {
         split.fromAccountId = account.id;
         split.projectId = project.id;
         split.fromAmount = split.unsplitAmount = -100;
+        split.categoryId = CategoryBuilder.createDefaultHierarchy(db).get("A").id;
         Intent intent = new Intent(context, SplitTransactionActivity.class);
         split.toIntentAsSplit(intent);
         SplitTransactionActivity form = Robolectric.buildActivity(SplitTransactionActivity.class, intent).setup().get();
@@ -228,7 +233,8 @@ public class EditorChoicesTest extends AbstractDbTest {
     @Test
     public void editingRetainsArchivedProject() {
         Account account = AccountBuilder.createDefault(db);
-        Transaction original = TransactionBuilder.withDb(db).account(account).amount(-1000).project("Old").create();
+        Transaction original = TransactionBuilder.withDb(db).account(account).amount(-1000)
+                .category(CategoryBuilder.createDefaultHierarchy(db).get("A")).project("Old").create();
         db.db().execSQL("UPDATE project SET is_active=0 WHERE _id=?", new Object[]{original.projectId});
         Intent intent = new Intent(context, TransactionActivity.class)
                 .putExtra(AbstractTransactionActivity.TRAN_ID_EXTRA, original.id);
@@ -400,6 +406,7 @@ public class EditorChoicesTest extends AbstractDbTest {
         TransactionActivity form = Robolectric.buildActivity(TransactionActivity.class).setup().get();
         form.onSelectedId(R.id.account, account.id);
         form.onSelectedId(R.id.currency, original.id);
+        form.categorySelector.selectCategory(CategoryBuilder.createDefaultHierarchy(db).get("A").id);
         form.rateView.setFromAmount(-1500);
         form.rateView.setToAmount(-2100);
         assertTrue(form.onOKClicked());

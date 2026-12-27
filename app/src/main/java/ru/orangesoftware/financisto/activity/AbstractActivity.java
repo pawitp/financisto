@@ -19,7 +19,9 @@ import android.widget.Toast;
 
 import java.util.List;
 
+import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.DatabaseAdapter;
+import ru.orangesoftware.financisto.model.Category;
 import ru.orangesoftware.financisto.model.MultiChoiceItem;
 import ru.orangesoftware.financisto.utils.MyPreferences;
 import ru.orangesoftware.financisto.view.NodeInflater;
@@ -77,6 +79,15 @@ public abstract class AbstractActivity extends BaseActivity implements ActivityL
 		}
 		return true;
 	}
+
+    /** The split category, whose id is negative, counts as a choice. */
+    protected boolean checkSelectedCategory(long categoryId) {
+        if (categoryId == Category.NO_CATEGORY_ID) {
+            Toast.makeText(this, R.string.select_category, Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        return true;
+    }
 
 	public static void setVisibility(View v, int visibility) {
 		if (v == null) return;

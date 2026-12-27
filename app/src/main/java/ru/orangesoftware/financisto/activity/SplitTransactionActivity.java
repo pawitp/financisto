@@ -34,11 +34,17 @@ public class SplitTransactionActivity extends AbstractSplitActivity implements C
         categorySelector.setEmptyResId(R.string.no_category);
         categorySelector.createDummyNode();
         choices = new EditorChoices(layout, R.string.category, R.id.category, 2, 4, item -> {
-            if (item.id == 0 || item.id == categorySelector.getSelectedCategoryId()) categorySelector.clearCategory();
+            if (item.id == categorySelector.getSelectedCategoryId()) categorySelector.clearCategory();
             else categorySelector.selectCategory(item.id);
         });
+        choices.offerCreate(R.string.new_category, () -> categorySelector.onClick(R.id.category_add));
+        refreshChoices();
+    }
+
+    private void refreshChoices() {
         choices.populate(db.getCategoriesList(false), usage.categories,
                 c -> categorySelector.iconFor(c.id, EntityIcon.DEFAULT_CATEGORY));
+        choices.select(categorySelector.getSelectedCategoryId());
     }
 
     @Override
@@ -86,6 +92,11 @@ public class SplitTransactionActivity extends AbstractSplitActivity implements C
     }
 
     @Override
+    protected boolean updateFromUI() {
+        return checkSelectedCategory(categorySelector.getSelectedCategoryId()) && super.updateFromUI();
+    }
+
+    @Override
     public void onCategorySelected(Category category, boolean selectLast) {
         choices.select(category.id);
         if (category.isIncome()) {
@@ -117,6 +128,7 @@ public class SplitTransactionActivity extends AbstractSplitActivity implements C
     protected void onResult(int requestCode, int resultCode, Intent data) {
         super.onResult(requestCode, resultCode, data);
         categorySelector.onResult(requestCode, resultCode, data);
+        if (requestCode == R.id.category_add && resultCode == RESULT_OK) refreshChoices();
     }
 
 

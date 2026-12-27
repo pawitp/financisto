@@ -27,6 +27,7 @@ import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.db.AbstractDbTest;
 import ru.orangesoftware.financisto.model.Account;
 import ru.orangesoftware.financisto.test.AccountBuilder;
+import ru.orangesoftware.financisto.test.CategoryBuilder;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -71,6 +72,7 @@ public class ShortcutsTest extends AbstractDbTest {
                 .putExtra(AbstractTransactionActivity.ACCOUNT_ID_EXTRA, account.id);
         AbstractTransactionActivity form = Robolectric.buildActivity(formClass(intent), intent).setup().get();
         ShadowLooper.idleMainLooper();
+        form.categorySelector.selectCategory(CategoryBuilder.createDefaultHierarchy(db).get("A1").id);
         form.findViewById(R.id.bSave).performClick();
         ShadowLooper.idleMainLooper();
 
@@ -97,6 +99,7 @@ public class ShortcutsTest extends AbstractDbTest {
                 .putExtra(AbstractTransactionActivity.ACCOUNT_ID_EXTRA, account.id);
         AbstractTransactionActivity form = Robolectric.buildActivity(formClass(intent), intent).setup().get();
         ShadowLooper.idleMainLooper();
+        form.categorySelector.selectCategory(CategoryBuilder.createDefaultHierarchy(db).get("A1").id);
         form.findViewById(R.id.bSave).performClick();
         ShadowLooper.idleMainLooper();
 
@@ -122,6 +125,7 @@ public class ShortcutsTest extends AbstractDbTest {
                 .putExtra(AbstractTransactionActivity.ACCOUNT_ID_EXTRA, account.id);
         TransactionActivity form = Robolectric.buildActivity(TransactionActivity.class, intent).setup().get();
         ShadowLooper.idleMainLooper();
+        form.categorySelector.selectCategory(CategoryBuilder.createDefaultHierarchy(db).get("A1").id);
         form.findViewById(R.id.bSave).performClick();
         ShadowLooper.idleMainLooper();
 
